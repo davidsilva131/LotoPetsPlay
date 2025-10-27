@@ -41,6 +41,16 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  
+  /* ============================================ */
+  /* Custom Brand Colors - Loto Pets Play        */
+  /* ============================================ */
+  --color-violet-royal: var(--violet-royal);
+  --color-blue-ocean: var(--blue-ocean);
+  --color-green-nature: var(--green-nature);
+  --color-yellow-sun: var(--yellow-sun);
+  --color-orange-fire: var(--orange-fire);
+  --color-red-passion: var(--red-passion);
 }
 
 :root {
@@ -76,6 +86,16 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  
+  /* ============================================ */
+  /* Custom Brand Colors - Loto Pets Play        */
+  /* ============================================ */
+  --violet-royal: #483E8C;      /* Violet Royal - Para elementos destacados y branding */
+  --blue-ocean: #1730C0;        /* Blue Ocean - Para acciones primarias y enlaces */
+  --green-nature: #418C0B;      /* Green Nature - Para estados de éxito y naturaleza */
+  --yellow-sun: #F2D231;        /* Yellow Sun - Para alertas y elementos de atención */
+  --orange-fire: #F28B30;       /* Orange Fire - Para llamadas a la acción secundarias */
+  --red-passion: #F32613;       /* Red Passion - Para errores y elementos urgentes */
 }
 
 .dark {
@@ -110,6 +130,16 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  
+  /* ============================================ */
+  /* Custom Brand Colors - Loto Pets Play        */
+  /* ============================================ */
+  --violet-royal: #483E8C;      /* Violet Royal - Para elementos destacados y branding */
+  --blue-ocean: #1730C0;        /* Blue Ocean - Para acciones primarias y enlaces */
+  --green-nature: #418C0B;      /* Green Nature - Para estados de éxito y naturaleza */
+  --yellow-sun: #F2D231;        /* Yellow Sun - Para alertas y elementos de atención */
+  --orange-fire: #F28B30;       /* Orange Fire - Para llamadas a la acción secundarias */
+  --red-passion: #F32613;       /* Red Passion - Para errores y elementos urgentes */
 }
 
 @layer base {
