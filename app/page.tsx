@@ -1,6 +1,7 @@
-import { Button } from "@/components/ui/button"
-import { StructuredData } from "@/components/seo/structured-data"
+import { StructuredData } from "@/presentation/components/seo/structured-data"
 import { generateOrganizationSchema } from "@/lib/seo"
+import { HeroSection, WinnersSection } from "@/presentation/components/home"
+import Image from "next/image"
 
 export default function Home() {
   const organizationSchema = generateOrganizationSchema()
@@ -19,9 +20,23 @@ export default function Home() {
       <StructuredData data={organizationSchema} />
       <StructuredData data={gameSchema} />
       
-      <main className="min-h-screen">
-        <div>
-          <Button>Jugar Ahora</Button>
+      <main className="min-h-screen relative overflow-hidden">
+        {/* Fondo con imagen */}
+        <div className="absolute inset-0 -z-10">
+          <Image 
+            src="/backgrounds/Back-1.jpg" 
+            alt="Background"
+            fill
+            className="object-cover"
+            priority
+            quality={100}
+          />
+        </div>
+        
+        {/* Contenedor principal */}
+        <div className="container mx-auto px-4 py-8 flex flex-col lg:flex-row items-center justify-between min-h-screen gap-8">
+          <HeroSection />
+          <WinnersSection />
         </div>
       </main>
     </>

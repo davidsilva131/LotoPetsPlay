@@ -1,0 +1,7 @@
+export { HeroSection } from "./hero-section"
+export { WinnersSection } from "./winners-section"
+export { AuthButtons } from "./auth-buttons"
+export { UserStats } from "./user-stats"
+export { SocialLinks } from "./social-links"
+export { FooterLinks } from "./footer-links"
+export { Sponsors } from "./sponsors"

@@ -1,0 +1,3 @@
+export type { IUserStatsRepository } from './IUserStatsRepository'
+export type { IWinnerRepository } from './IWinnerRepository'
+export type { ISocialNetworkRepository } from './ISocialNetworkRepository'
