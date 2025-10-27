@@ -7,7 +7,7 @@ const sponsors = [
     alt: "Lotería del Táchira",
     width: 60,
     height: 60,
-    className: "bg-white rounded-full p-2",
+    className: "",
     containerWidth: "100px"
   },
   {

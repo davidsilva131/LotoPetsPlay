@@ -7,7 +7,7 @@ import { Sponsors } from "./sponsors"
 
 export function HeroSection() {
   return (
-    <section className="flex flex-col items-start justify-center gap-8 lg:w-1/2 lg:ml-20">
+    <section className="flex flex-col items-start justify-center gap-8">
       {/* Logo */}
       <header className="mb-8">
         <Image 

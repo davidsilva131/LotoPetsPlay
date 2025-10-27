@@ -24,7 +24,7 @@ export function WinnersSectionComponent() {
   }, [])
 
   return (
-    <aside className="lg:w-1/2 max-w-md w-full" aria-labelledby="winners-title">
+    <aside className="max-w-md w-full" aria-labelledby="winners-title">
       <div className="bg-transparent border-2 border-[#F2D231] rounded-lg p-6">
         <h2 id="winners-title" className="text-[#F2D231] text-2xl font-bold mb-6 text-center">
           Últimos Ganadores
