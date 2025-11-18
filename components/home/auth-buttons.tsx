@@ -17,15 +17,14 @@ export function AuthButtons() {
       const result = await loginUserUseCase.execute(credentials)
       
       if (result.error) {
-        // Traducir errores comunes
-        let errorMessage = result.error
-        if (result.error.includes('Invalid login credentials')) {
-          errorMessage = 'Credenciales inválidas. Verifica tu email y contraseña.'
-        } else if (result.error.includes('Email not confirmed')) {
-          errorMessage = 'Debes confirmar tu email antes de iniciar sesión.'
+        // Mostrar toast específico según el error
+        if (result.error.includes('Email not confirmed') || result.error.includes('confirmar tu email')) {
+          showToast.emailNotConfirmed()
+        } else if (result.error.includes('Invalid login credentials') || result.error.includes('Credenciales inválidas')) {
+          showToast.authError('Credenciales inválidas. Verifica tu email y contraseña.')
+        } else {
+          showToast.authError(result.error)
         }
-        
-        showToast.authError(errorMessage)
         throw new Error(result.error)
       }
       

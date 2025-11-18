@@ -159,6 +159,14 @@ export class AuthRepository implements IAuthRepository {
       if (error) {
         console.warn('⚠️ Login fallido:', { email: sanitizedEmail, error: error.message })
         
+        // Traducir errores comunes
+        let errorMessage = error.message
+        if (error.message.includes('Email not confirmed')) {
+          errorMessage = 'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.'
+        } else if (error.message.includes('Invalid login credentials')) {
+          errorMessage = 'Credenciales inválidas. Verifica tu email y contraseña.'
+        }
+        
         // Log del fallo de login
         await authLogger.log({
           eventType: AuthEventType.LOGIN_FAILED,
@@ -169,7 +177,7 @@ export class AuthRepository implements IAuthRepository {
         
         return {
           user: null,
-          error: error.message,
+          error: errorMessage,
         };
       }
 
@@ -186,6 +194,27 @@ export class AuthRepository implements IAuthRepository {
         return {
           user: null,
           error: 'Failed to login',
+        };
+      }
+
+      // SEGURIDAD: Verificar que el email esté confirmado
+      if (!data.user.email_confirmed_at) {
+        console.warn('⚠️ Login bloqueado: Email no confirmado')
+        
+        await authLogger.log({
+          eventType: AuthEventType.LOGIN_FAILED,
+          email: sanitizedEmail,
+          userId: data.user.id,
+          success: false,
+          errorMessage: 'Email not confirmed',
+        })
+        
+        // Cerrar la sesión automáticamente
+        await supabase.auth.signOut()
+        
+        return {
+          user: null,
+          error: 'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
         };
       }
 

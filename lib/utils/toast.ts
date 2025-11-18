@@ -136,6 +136,16 @@ export const showToast = {
   },
 
   /**
+   * Toast de email no confirmado
+   */
+  emailNotConfirmed: () => {
+    toast.warning('Email no confirmado', {
+      description: 'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
+      duration: 6000,
+    })
+  },
+
+  /**
    * Toast de contraseña actualizada
    */
   passwordUpdated: () => {
