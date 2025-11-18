@@ -6,6 +6,7 @@ import { LoginModal } from "./login-modal"
 import { RegisterModal } from "./register-modal"
 import type { LoginCredentials, RegisterData } from '@/src/domain/entities'
 import { registerUserUseCase, loginUserUseCase } from '@/src/infrastructure/di/container'
+import { showToast } from '@/lib/utils/toast'
 
 export function AuthButtons() {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
@@ -24,12 +25,12 @@ export function AuthButtons() {
           errorMessage = 'Debes confirmar tu email antes de iniciar sesión.'
         }
         
-        alert(`❌ ${errorMessage}`)
+        showToast.authError(errorMessage)
         throw new Error(result.error)
       }
       
       console.log('Usuario autenticado:', result.user)
-      alert(`✅ ¡Bienvenido ${result.user?.firstName}!`)
+      showToast.loginSuccess(result.user?.firstName || 'Usuario')
       setIsLoginModalOpen(false)
     } catch (error) {
       console.error('Error en login:', error)
@@ -52,15 +53,17 @@ export function AuthButtons() {
           errorMessage = 'Este email o número de documento ya está registrado.'
         } else if (result.error.includes('Password')) {
           errorMessage = 'La contraseña debe tener al menos 8 caracteres.'
+        } else if (result.error.includes('User already registered')) {
+          errorMessage = 'Este correo electrónico ya está registrado.'
         }
         
         console.error('❌ Error en el registro:', errorMessage)
-        alert(`❌ ${errorMessage}`)
+        showToast.authError(errorMessage)
         throw new Error(result.error)
       }
       
       console.log('✅ Usuario registrado exitosamente:', result.user)
-      alert(`✅ ¡Cuenta creada exitosamente! Bienvenido ${result.user?.firstName}!\n\n📧 Revisa tu correo para confirmar tu cuenta.`)
+      showToast.registerSuccess(result.user?.firstName || 'Usuario')
       setIsRegisterModalOpen(false)
     } catch (error) {
       console.error('💥 Error capturado en registro:', error)

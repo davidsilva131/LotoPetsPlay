@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button'
 import { registerSchema, type RegisterFormData } from '@/lib/validations/register.schema'
 import { DocumentType, type RegisterData } from '@/src/domain/entities'
 import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter'
+import { showToast } from '@/lib/utils/toast'
 
 interface RegisterModalProps {
   isOpen: boolean
@@ -71,9 +72,9 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
       if (!canProceed) {
         const resetTime = rateLimiter.getResetTime(clientId)
         const minutes = Math.ceil(resetTime / 60)
-        setRateLimitError(
-          `Has excedido el límite de intentos de registro. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`
-        )
+        const errorMsg = `Has excedido el límite de intentos de registro. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`
+        setRateLimitError(errorMsg)
+        showToast.warning('Límite de intentos excedido', errorMsg)
         setIsLoading(false)
         return
       }
