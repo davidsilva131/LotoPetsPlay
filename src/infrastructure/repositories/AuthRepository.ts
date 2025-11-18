@@ -1,7 +1,15 @@
-import { supabase } from '../config/supabase';
+import { supabase, supabaseAdmin } from '../config/supabase';
 import { IAuthRepository, AuthResponse } from '../../domain/repositories/IAuthRepository';
 import { RegisterData } from '../../domain/entities/RegisterData';
 import { User } from '../../domain/entities/User';
+import { 
+  sanitizeEmail, 
+  sanitizeString, 
+  sanitizePhoneNumber, 
+  sanitizeDocumentNumber,
+  preventSqlInjection 
+} from '@/lib/utils/sanitization';
+import { authLogger, AuthEventType } from '@/lib/utils/auth-logger';
 
 export class AuthRepository implements IAuthRepository {
   constructor() {
@@ -12,26 +20,60 @@ export class AuthRepository implements IAuthRepository {
     console.log('📡 AuthRepository.register - Iniciando registro en Supabase')
     console.log('📡 Datos recibidos:', { email: data.email, firstName: data.firstName })
     
+    // Log del intento de registro
+    await authLogger.log({
+      eventType: AuthEventType.REGISTER_ATTEMPT,
+      email: data.email,
+      success: false,
+    })
+    
     try {
+      // Sanitizar todos los datos de entrada
+      const sanitizedData = {
+        email: sanitizeEmail(data.email),
+        password: data.password, // No sanitizar contraseña, solo validar
+        firstName: sanitizeString(data.firstName),
+        lastName: sanitizeString(data.lastName),
+        phoneNumber: sanitizePhoneNumber(data.phoneNumber),
+        documentType: data.documentType,
+        documentNumber: sanitizeDocumentNumber(data.documentNumber),
+      };
+
+      // Prevenir inyección SQL en campos de texto
+      sanitizedData.email = preventSqlInjection(sanitizedData.email)
+      sanitizedData.firstName = preventSqlInjection(sanitizedData.firstName)
+      sanitizedData.lastName = preventSqlInjection(sanitizedData.lastName)
+
+      console.log('✅ Datos sanitizados correctamente')
+      
       // 1. Registrar usuario en Supabase Auth
       // El trigger automático creará el perfil en la tabla profiles
       console.log('📡 Llamando a supabase.auth.signUp()...')
       const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: data.email,
-        password: data.password,
+        email: sanitizedData.email,
+        password: sanitizedData.password,
         options: {
           data: {
-            first_name: data.firstName,
-            last_name: data.lastName,
-            phone_number: data.phoneNumber,
-            document_type: data.documentType,
-            document_number: data.documentNumber,
+            first_name: sanitizedData.firstName,
+            last_name: sanitizedData.lastName,
+            phone_number: sanitizedData.phoneNumber,
+            document_type: sanitizedData.documentType,
+            document_number: sanitizedData.documentNumber,
           },
         },
       });
 
       if (authError) {
         console.error('❌ Error en signUp:', authError)
+        
+        // Log del fallo de registro
+        await authLogger.log({
+          eventType: AuthEventType.REGISTER_FAILED,
+          email: data.email,
+          success: false,
+          errorMessage: authError.message,
+        })
+        
         return {
           user: null,
           error: authError.message,
@@ -39,6 +81,13 @@ export class AuthRepository implements IAuthRepository {
       }
 
       if (!authData.user) {
+        await authLogger.log({
+          eventType: AuthEventType.REGISTER_FAILED,
+          email: data.email,
+          success: false,
+          errorMessage: 'Failed to create user',
+        })
+        
         return {
           user: null,
           error: 'Failed to create user',
@@ -46,17 +95,32 @@ export class AuthRepository implements IAuthRepository {
       }
 
       console.log('✅ Usuario creado en Supabase Auth:', authData.user.id)
-      console.log('✅ El trigger creará automáticamente el perfil en la tabla profiles')
+      console.log('✅ El perfil se creará automáticamente mediante trigger de base de datos')
+
+      // Log de seguridad (sin información sensible)
+      console.log('🔒 Registro exitoso:', {
+        userId: authData.user.id,
+        email: sanitizedData.email,
+        timestamp: new Date().toISOString(),
+      })
+
+      // Log del éxito de registro
+      await authLogger.log({
+        eventType: AuthEventType.REGISTER_SUCCESS,
+        userId: authData.user.id,
+        email: sanitizedData.email,
+        success: true,
+      })
 
       // 2. Mapear a entidad User
       const user: User = {
         id: authData.user.id,
-        email: data.email,
-        firstName: data.firstName,
-        lastName: data.lastName,
-        phoneNumber: data.phoneNumber,
-        documentType: data.documentType,
-        documentNumber: data.documentNumber,
+        email: sanitizedData.email,
+        firstName: sanitizedData.firstName,
+        lastName: sanitizedData.lastName,
+        phoneNumber: sanitizedData.phoneNumber,
+        documentType: sanitizedData.documentType,
+        documentNumber: sanitizedData.documentNumber,
         createdAt: new Date(),
       };
 
@@ -75,12 +139,34 @@ export class AuthRepository implements IAuthRepository {
 
   async login(email: string, password: string): Promise<AuthResponse> {
     try {
+      // Sanitizar y validar datos de entrada
+      const sanitizedEmail = preventSqlInjection(sanitizeEmail(email))
+      
+      console.log('🔐 Intento de login:', { email: sanitizedEmail, timestamp: new Date().toISOString() })
+      
+      // Log del intento de login
+      await authLogger.log({
+        eventType: AuthEventType.LOGIN_ATTEMPT,
+        email: sanitizedEmail,
+        success: false,
+      })
+      
       const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+        email: sanitizedEmail,
+        password, // Supabase maneja la contraseña de forma segura
       });
 
       if (error) {
+        console.warn('⚠️ Login fallido:', { email: sanitizedEmail, error: error.message })
+        
+        // Log del fallo de login
+        await authLogger.log({
+          eventType: AuthEventType.LOGIN_FAILED,
+          email: sanitizedEmail,
+          success: false,
+          errorMessage: error.message,
+        })
+        
         return {
           user: null,
           error: error.message,
@@ -88,11 +174,30 @@ export class AuthRepository implements IAuthRepository {
       }
 
       if (!data.user) {
+        console.warn('⚠️ Login fallido: No se recibió usuario')
+        
+        await authLogger.log({
+          eventType: AuthEventType.LOGIN_FAILED,
+          email: sanitizedEmail,
+          success: false,
+          errorMessage: 'Failed to login',
+        })
+        
         return {
           user: null,
           error: 'Failed to login',
         };
       }
+
+      console.log('✅ Login exitoso:', { userId: data.user.id, email: sanitizedEmail })
+      
+      // Log del éxito de login
+      await authLogger.log({
+        eventType: AuthEventType.LOGIN_SUCCESS,
+        userId: data.user.id,
+        email: sanitizedEmail,
+        success: true,
+      })
 
       const user: User = {
         id: data.user.id,

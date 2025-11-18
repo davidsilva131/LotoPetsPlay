@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { registerSchema, type RegisterFormData } from '@/lib/validations/register.schema'
 import { DocumentType, type RegisterData } from '@/src/domain/entities'
+import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter'
 
 interface RegisterModalProps {
   isOpen: boolean
@@ -39,6 +40,7 @@ const documentTypeLabels: Record<DocumentType, string> = {
 
 export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: RegisterModalProps) {
   const [isLoading, setIsLoading] = useState(false)
+  const [rateLimitError, setRateLimitError] = useState<string | null>(null)
 
   const {
     register,
@@ -60,6 +62,21 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
   const onSubmit = async (data: RegisterFormData) => {
     try {
       setIsLoading(true)
+      setRateLimitError(null)
+      
+      // Verificar rate limiting (máximo 3 intentos cada 15 minutos)
+      const clientId = getClientIdentifier()
+      const canProceed = rateLimiter.check(clientId, 3, 15 * 60 * 1000)
+      
+      if (!canProceed) {
+        const resetTime = rateLimiter.getResetTime(clientId)
+        const minutes = Math.ceil(resetTime / 60)
+        setRateLimitError(
+          `Has excedido el límite de intentos de registro. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`
+        )
+        setIsLoading(false)
+        return
+      }
       
       const registerData: RegisterData = {
         firstName: data.firstName,
@@ -73,6 +90,9 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
       }
 
       await onRegister?.(registerData)
+      
+      // Si el registro es exitoso, resetear el rate limiter para este usuario
+      rateLimiter.reset(clientId)
       
       reset()
       onClose()
@@ -106,6 +126,16 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
             <DialogDescription className="text-center text-base">
               Completa tus datos para registrarte en Loto Pets Play
             </DialogDescription>
+            {rateLimitError && (
+              <div className="bg-red-50 border-2 border-red-400 text-red-800 px-4 py-3 rounded-lg text-sm">
+                <p className="font-semibold flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                  {rateLimitError}
+                </p>
+              </div>
+            )}
           </DialogHeader>
 
           <div className="space-y-4 py-4">
