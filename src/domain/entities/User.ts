@@ -9,4 +9,6 @@ export interface User {
   documentNumber: string
   createdAt: Date
   isOnline?: boolean
+  balance?: number
+  profileImage?: string
 }

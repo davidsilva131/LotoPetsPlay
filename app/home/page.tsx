@@ -3,11 +3,11 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store/auth-store'
-import { showToast } from '@/lib/utils/toast'
-import { supabase } from '@/src/infrastructure/config/supabase'
+import Image from 'next/image'
+import { Navbar } from '@/components/home'
 
 export default function HomePage() {
-  const { user, logout, isLoading, isAuthenticated } = useAuthStore()
+  const { user, isLoading, isAuthenticated } = useAuthStore()
   const router = useRouter()
 
   useEffect(() => {
@@ -16,25 +16,22 @@ export default function HomePage() {
     if (!isLoading && !isAuthenticated) {
       router.replace('/')
     }
-  }, [isLoading, isAuthenticated, router, user])
-
-  async function handleLogout() {
-    try {
-      const { error } = await supabase.auth.signOut()
-      if (error) throw error
-      
-      logout()
-      showToast.success('Sesión cerrada', 'Has cerrado sesión correctamente')
-      router.push('/')
-    } catch (error) {
-      showToast.error('Error al cerrar sesión')
-    }
-  }
+  }, [isLoading, isAuthenticated, router])
 
   // Mostrar loading mientras verifica sesión
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-linear-to-b from-[#483E8C] via-[#1730C0] to-[#0052FF]">
+      <div className="min-h-screen relative overflow-hidden flex items-center justify-center">
+        <div className="absolute inset-0 -z-10">
+          <Image 
+            src="/backgrounds/Back-1.jpg" 
+            alt="Background"
+            fill
+            className="object-cover"
+            priority
+            quality={100}
+          />
+        </div>
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
           <p className="text-white text-lg">Verificando sesión...</p>
@@ -49,28 +46,23 @@ export default function HomePage() {
   }
 
   return (
-      <div className="min-h-screen bg-linear-to-b from-[#483E8C] via-[#1730C0] to-[#0052FF]">
+      <div className="min-h-screen relative overflow-hidden">
+        {/* Fondo con imagen */}
+        <div className="absolute inset-0 -z-10">
+          <Image 
+            src="/backgrounds/Back-1.jpg" 
+            alt="Background"
+            fill
+            className="object-cover"
+            priority
+            quality={100}
+          />
+        </div>
+        
+        {/* Navbar */}
+        <Navbar />
+        
         <div className="container mx-auto px-4 py-8">
-          {/* Header */}
-          <header className="mb-8">
-            <div className="flex items-center justify-between">
-              <h1 className="text-4xl font-bold text-white">
-                ¡Bienvenido{user?.firstName ? ` ${user.firstName}` : ''} a LotoPets Play! 🎮
-              </h1>
-              <nav className="flex gap-4">
-                <button className="px-6 py-2 bg-white text-[#483E8C] font-semibold rounded-lg hover:bg-gray-100 transition-colors">
-                  Mi Perfil
-                </button>
-                <button 
-                  onClick={handleLogout}
-                  className="px-6 py-2 bg-red-500 text-white font-semibold rounded-lg hover:bg-red-600 transition-colors"
-                >
-                  Cerrar Sesión
-                </button>
-              </nav>
-            </div>
-          </header>
-
           {/* Main Content */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Card: Mis Juegos */}

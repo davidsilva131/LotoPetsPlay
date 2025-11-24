@@ -1,0 +1,129 @@
+'use client'
+
+import Image from 'next/image'
+import { useAuthStore } from '@/lib/store/auth-store'
+import { useRouter } from 'next/navigation'
+import { showToast } from '@/lib/utils/toast'
+import { supabase } from '@/src/infrastructure/config/supabase'
+import { Button } from '@/components/ui/button'
+
+export function Navbar() {
+  const { user, logout } = useAuthStore()
+  const router = useRouter()
+
+  async function handleLogout() {
+    try {
+      const { error } = await supabase.auth.signOut()
+      if (error) throw error
+      
+      logout()
+      showToast.success('Sesión cerrada', 'Has cerrado sesión correctamente')
+      router.push('/')
+    } catch (error) {
+      showToast.error('Error al cerrar sesión')
+    }
+  }
+
+  const handleRecharge = () => {
+    // TODO: Implementar funcionalidad de recarga
+    showToast.info('Funcionalidad en desarrollo')
+  }
+
+  // Formatear saldo
+  const balance = user?.balance || 0
+  const formattedBalance = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 2,
+  }).format(balance)
+
+  return (
+    <nav className="w-full shadow-lg">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-24 py-2">
+          {/* Logo */}
+          <div className="shrink-0">
+            <Image
+              src="/assets/LotoPetsPlay.svg"
+              alt="Loto Pets Play"
+              width={200}
+              height={60}
+              className="h-16 w-auto"
+              priority
+            />
+          </div>
+
+          {/* User Info & Actions */}
+          <div className="flex items-center gap-4">
+            {/* Avatar con hover effect */}
+            <div className="relative group">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden border-3 border-white shadow-lg ring-2 ring-white/20 transition-all group-hover:ring-4 group-hover:ring-white/40">
+                {user?.profileImage ? (
+                  <Image
+                    src={user.profileImage}
+                    alt={user.firstName || 'Usuario'}
+                    fill
+                    className="object-cover transition-transform group-hover:scale-110"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 flex items-center justify-center text-white font-bold text-2xl">
+                    {user?.firstName?.charAt(0) || 'U'}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* User Info Card */}
+            <div className="flex flex-col gap-1.5 bg-white/10 backdrop-blur-sm px-4 py-2.5 rounded-xl border border-white/20 shadow-lg">
+              <div className="flex items-center gap-2">
+                <span className="text-white font-bold text-base uppercase tracking-wide">
+                  {user?.firstName || 'Usuario'}
+                </span>
+                <button 
+                  onClick={() => showToast.info('Funcionalidad en desarrollo')}
+                  className="text-white/70 hover:text-white text-xs underline decoration-dotted underline-offset-2 transition-colors"
+                  title="Editar perfil"
+                >
+                  ✏️
+                </button>
+              </div>
+              
+              <div className="flex items-baseline gap-2">
+                <span className="text-white/60 text-[10px] font-medium uppercase tracking-wider">Saldo:</span>
+                <span className="text-white font-bold text-lg tabular-nums">
+                  {formattedBalance}
+                </span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-col gap-2">
+              {/* Recargar Button */}
+              <button 
+                onClick={handleRecharge}
+                className="bg-linear-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold px-6 py-2 rounded-lg transition-all shadow-md hover:shadow-lg hover:scale-105 active:scale-95 flex items-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                <span className="text-sm">RECARGAR</span>
+              </button>
+
+              {/* Cerrar Sesión Button */}
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                className="border-2 border-white/80 bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-red-600 font-bold px-6 py-2 rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span className="text-sm hidden sm:inline">SALIR</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nav>
+  )
+}

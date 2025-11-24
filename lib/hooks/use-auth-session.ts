@@ -59,9 +59,7 @@ export function useAuthSession() {
           }
         } else {
           console.log('⚠️ [AUTH-SESSION] Sin sesión en Supabase')
-          // No hacer logout automáticamente, dejar que las páginas decidan
-          setLoading(false);
-          return;
+          logout();
         }
       } catch (error) {
         console.error('❌ [AUTH-SESSION] Error al verificar sesión:', error);
