@@ -24,11 +24,12 @@ import { registerSchema, type RegisterFormData } from '@/lib/validations/registe
 import { DocumentType, type RegisterData } from '@/src/domain/entities'
 import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter'
 import { showToast } from '@/lib/utils/toast'
+import { useAuthStore } from '@/lib/store/auth-store'
 
 interface RegisterModalProps {
   isOpen: boolean
   onClose: () => void
-  onRegister?: (data: RegisterData) => void | Promise<void>
+  onRegister?: (data: RegisterData) => void | Promise<void> | Promise<any>
   onOpenLogin?: () => void
 }
 
@@ -42,6 +43,7 @@ const documentTypeLabels: Record<DocumentType, string> = {
 export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: RegisterModalProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [rateLimitError, setRateLimitError] = useState<string | null>(null)
+  const setUser = useAuthStore((state) => state.setUser)
 
   const {
     register,
@@ -90,15 +92,22 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
         confirmPassword: data.confirmPassword,
       }
 
-      await onRegister?.(registerData)
+      // Ejecutar el registro y obtener el resultado
+      const result = await onRegister?.(registerData)
       
-      // Si el registro es exitoso, resetear el rate limiter para este usuario
-      rateLimiter.reset(clientId)
-      
-      reset()
-      onClose()
+      // Si onRegister retorna un usuario, guardarlo en el store
+      if (result && 'user' in result && result.user) {
+        setUser(result.user)
+        
+        // Si el registro es exitoso, resetear el rate limiter para este usuario
+        rateLimiter.reset(clientId)
+        
+        reset()
+        onClose()
+      }
     } catch (error) {
       console.error('Error al registrarse:', error)
+      // No relanzar el error, ya fue manejado por handleRegister
     } finally {
       setIsLoading(false)
     }

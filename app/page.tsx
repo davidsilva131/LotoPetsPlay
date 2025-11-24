@@ -1,9 +1,24 @@
+'use client'
+
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useAuthStore } from '@/lib/store/auth-store'
 import { StructuredData } from "@/presentation/components/seo/structured-data"
 import { generateOrganizationSchema } from "@/lib/seo"
 import { HeroSection, WinnersSection } from "@/presentation/components/home"
 import Image from "next/image"
 
 export default function Home() {
+  const router = useRouter()
+  const { isAuthenticated, isLoading } = useAuthStore()
+
+  useEffect(() => {
+    // Si el usuario ya está autenticado, redirigir a /home
+    if (!isLoading && isAuthenticated) {
+      router.replace('/home')
+    }
+  }, [isAuthenticated, isLoading, router])
+
   const organizationSchema = generateOrganizationSchema()
   
   const gameSchema = {

@@ -53,17 +53,6 @@ const nextConfig: NextConfig = {
       }
     ]
   },
-  
-  // Redirecciones comunes para SEO
-  async redirects() {
-    return [
-      {
-        source: '/home',
-        destination: '/',
-        permanent: true,
-      },
-    ]
-  },
 };
 
 export default nextConfig;

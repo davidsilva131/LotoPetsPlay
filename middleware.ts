@@ -1,12 +1,78 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { createServerClient } from '@supabase/ssr'
 
 /**
- * Middleware de seguridad para Next.js
- * Agrega headers de seguridad y protección CSRF
+ * Middleware de seguridad y autenticación para Next.js
+ * Agrega headers de seguridad, protección CSRF y verifica autenticación
  */
-export function middleware(request: NextRequest) {
-  const response = NextResponse.next()
+export async function middleware(request: NextRequest) {
+  let response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  })
+
+  // Crear cliente de Supabase para verificar sesión
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return request.cookies.get(name)?.value
+        },
+        set(name: string, value: string, options: any) {
+          request.cookies.set({
+            name,
+            value,
+            ...options,
+          })
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          })
+          response.cookies.set({
+            name,
+            value,
+            ...options,
+          })
+        },
+        remove(name: string, options: any) {
+          request.cookies.set({
+            name,
+            value: '',
+            ...options,
+          })
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          })
+          response.cookies.set({
+            name,
+            value: '',
+            ...options,
+          })
+        },
+      },
+    }
+  )
+
+  // Verificar autenticación para rutas protegidas
+  const { data: { session } } = await supabase.auth.getSession()
+
+  // Rutas protegidas que requieren autenticación
+  const protectedRoutes = ['/dashboard', '/profile', '/settings']
+  const isProtectedRoute = protectedRoutes.some(route => 
+    request.nextUrl.pathname.startsWith(route)
+  )
+
+  // Si es una ruta protegida y no hay sesión, redirigir al inicio
+  if (isProtectedRoute && !session) {
+    return NextResponse.redirect(new URL('/', request.url))
+  }
 
   // 1. Headers de seguridad básicos
   response.headers.set('X-DNS-Prefetch-Control', 'on')

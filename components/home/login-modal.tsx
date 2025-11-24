@@ -21,7 +21,7 @@ import { showToast } from '@/lib/utils/toast'
 interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
-  onLogin?: (credentials: LoginCredentials) => void | Promise<void>
+  onLogin?: (credentials: LoginCredentials) => void | Promise<void> | Promise<any>
   onOpenRegister?: () => void
 }
 
@@ -40,10 +40,10 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginMo
   })
 
   const onSubmit = async (data: LoginFormData) => {
+    setIsLoading(true)
+    setRateLimitError(null)
+    
     try {
-      setIsLoading(true)
-      setRateLimitError(null)
-      
       // Verificar rate limiting (máximo 5 intentos cada 15 minutos)
       const clientId = getClientIdentifier()
       const canProceed = rateLimiter.check(clientId + '_login', 5, 15 * 60 * 1000)
@@ -63,6 +63,7 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginMo
         password: data.password,
       }
 
+      // Solo ejecutar onLogin, toda la lógica está en auth-buttons
       await onLogin?.(credentials)
       
       // Si el login es exitoso, resetear el rate limiter
@@ -71,7 +72,8 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginMo
       reset()
       onClose()
     } catch (error) {
-      console.error('Error al iniciar sesión:', error)
+      // Re-lanzar el error para que auth-buttons lo maneje
+      throw error
     } finally {
       setIsLoading(false)
     }

@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -14,16 +14,19 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 // Cliente público para operaciones normales
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey);
 
 // Cliente admin para operaciones que requieren bypasear RLS (solo en server-side)
 export const supabaseAdmin = supabaseServiceRoleKey 
-  ? createClient(supabaseUrl, supabaseServiceRoleKey, {
+  ? createSupabaseClient(supabaseUrl, supabaseServiceRoleKey, {
       auth: {
         autoRefreshToken: false,
         persistSession: false
       }
     })
   : supabase; // Fallback al cliente normal si no hay service role key
+
+// Función helper para crear cliente en componentes
+export const createClient = () => supabase;
 
 console.log('✅ Cliente de Supabase creado correctamente')

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { AuthStoreProvider } from "@/components/providers/auth-store-provider";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -117,8 +118,10 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body className="antialiased">
-        {children}
-        <Toaster />
+        <AuthStoreProvider>
+          {children}
+          <Toaster />
+        </AuthStoreProvider>
       </body>
     </html>
   );
