@@ -8,9 +8,9 @@ interface AnimalRouletteProps {
   isSpinning?: boolean
 }
 
-const ITEM_WIDTH = 220 // ancho de cada item + gap
-const GAP = 16 // gap entre items (gap-4 = 1rem = 16px)
-const TOTAL_ITEM_WIDTH = 208 + GAP // ancho del item (w-52 = 208px) + gap
+const ITEM_WIDTH = 160 // ancho de cada item + gap
+const GAP = 12 // gap entre items (gap-3 = 0.75rem = 12px)
+const TOTAL_ITEM_WIDTH = 152 + GAP // ancho del item (w-38 = 152px) + gap
 
 export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteProps) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -97,21 +97,21 @@ export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteP
   }, [isSpinning])
 
   return (
-    <div className="relative w-full overflow-hidden py-8">
+    <div className="relative w-full overflow-hidden py-6">
       {/* Indicador superior - triángulo */}
       <div className="absolute top-0 left-1/2 transform -translate-x-1/2 z-20">
-        <div className="w-0 h-0 border-l-20 border-l-transparent border-r-20 border-r-transparent border-t-30 border-t-red-500 drop-shadow-lg"></div>
+        <div className="w-0 h-0 border-l-15 border-l-transparent border-r-15 border-r-transparent border-t-20 border-t-red-500 drop-shadow-lg"></div>
       </div>
 
       {/* Indicador inferior - triángulo */}
       <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-20">
-        <div className="w-0 h-0 border-l-20 border-l-transparent border-r-20 border-r-transparent border-b-30 border-b-red-500 drop-shadow-lg"></div>
+        <div className="w-0 h-0 border-l-15 border-l-transparent border-r-15 border-r-transparent border-b-20 border-b-red-500 drop-shadow-lg"></div>
       </div>
 
       {/* Contenedor de items */}
       <div 
         ref={containerRef}
-        className="flex gap-4"
+        className="flex gap-3"
         style={{ 
           transform: `translate3d(-${offset}px, 0, 0)`,
           backfaceVisibility: 'hidden',
@@ -122,11 +122,11 @@ export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteP
         {items.map((animal, index) => (
           <div
             key={`${animal.number}-${index}`}
-            className="shrink-0 w-52"
+            className="shrink-0 w-38"
           >
             <div className="relative group">
               {/* Hexágono de fondo */}
-              <div className="relative h-52 flex items-center justify-center">
+              <div className="relative h-38 flex items-center justify-center">
                 <svg
                   viewBox="0 0 100 100"
                   className="absolute inset-0 w-full h-full drop-shadow-xl"
@@ -139,17 +139,17 @@ export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteP
                 </svg>
 
                 {/* Contenido */}
-                <div className="relative z-10 flex flex-col items-center justify-center gap-2">
-                  <div className="text-6xl transform group-hover:scale-110 transition-transform">
+                <div className="relative z-10 flex flex-col items-center justify-center gap-1">
+                  <div className="text-4xl transform group-hover:scale-110 transition-transform">
                     {animal.icon}
                   </div>
                 </div>
               </div>
 
               {/* Nombre y número */}
-              <div className="text-center mt-2">
-                <div className="text-white font-bold text-lg">{animal.name}</div>
-                <div className="text-gray-400 text-sm">{animal.number}</div>
+              <div className="text-center mt-1">
+                <div className="text-white font-bold text-base">{animal.name}</div>
+                <div className="text-gray-400 text-xs">{animal.number}</div>
               </div>
             </div>
           </div>
@@ -157,8 +157,8 @@ export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteP
       </div>
 
       {/* Gradientes laterales para efecto fade */}
-      <div className="absolute left-0 top-0 bottom-0 w-32 bg-linear-to-r from-[#0a0a0f] to-transparent pointer-events-none z-10"></div>
-      <div className="absolute right-0 top-0 bottom-0 w-32 bg-linear-to-l from-[#0a0a0f] to-transparent pointer-events-none z-10"></div>
+      <div className="absolute left-0 top-0 bottom-0 w-24 bg-linear-to-r from-[#0a0a0f] to-transparent pointer-events-none z-10"></div>
+      <div className="absolute right-0 top-0 bottom-0 w-24 bg-linear-to-l from-[#0a0a0f] to-transparent pointer-events-none z-10"></div>
     </div>
   )
 }

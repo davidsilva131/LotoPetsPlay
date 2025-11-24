@@ -73,24 +73,24 @@ export default function HomePage() {
           <JackpotDisplay />
 
           {/* Advertencia +18 */}
-          <div className="flex items-center justify-center py-3">
-            <div className="flex items-center gap-3 px-6">
+          <div className="flex items-center justify-center py-2 md:py-3 px-2">
+            <div className="flex items-center gap-2 md:gap-3 px-3 md:px-6 py-2 md:py-0">
               <Image 
                 src="/assets/+18.svg" 
                 alt="Mayores de 18 años"
                 width={40}
                 height={40}
-                className="w-10 h-10"
+                className="w-8 h-8 md:w-10 md:h-10 shrink-0"
               />
-              <p className="text-white text-sm font-semibold">
+              <p className="text-white text-xs md:text-sm font-semibold leading-tight">
                 Al acceder a este sitio, confirmas tener más de 18 años.
               </p>
             </div>
           </div>
 
           {/* Sección de la Ruleta */}
-          <div className="container mx-auto px-4 py-8">
-            <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-3xl border border-pink-500/30 p-8 shadow-2xl">
+          <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
+            <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-pink-500/30 p-4 md:p-8 shadow-2xl">
             
 
               {/* Ruleta */}
