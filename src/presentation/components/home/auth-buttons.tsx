@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation'
 import { Button } from "@/components/ui/button"
 import { LoginModal } from "./login-modal"
 import { RegisterModal } from "./register-modal"
-import type { LoginCredentials, RegisterData } from '@/src/domain/entities'
-import { registerUserUseCase, loginUserUseCase } from '@/src/infrastructure/di/container'
+import { ForgotPasswordModal } from "./forgot-password-modal"
+import type { LoginCredentials, RegisterData, PasswordResetRequest } from '@/src/domain/entities'
+import { registerUserUseCase, loginUserUseCase, requestPasswordResetUseCase } from '@/src/infrastructure/di/container'
 import { showToast } from '@/lib/utils/toast'
 import { useAuthStore } from '@/lib/store/auth-store'
 
@@ -14,6 +15,7 @@ export function AuthButtons() {
   console.log('🎯 [AUTH-BUTTONS] Componente montado - VERSION NUEVA CON ZUSTAND')
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false)
+  const [isForgotPasswordModalOpen, setIsForgotPasswordModalOpen] = useState(false)
   const { user, isAuthenticated, logout } = useAuthStore()
   const router = useRouter()
 
@@ -131,14 +133,40 @@ export function AuthButtons() {
     window.location.href = '/'
   }
 
+  const handleForgotPassword = async (data: PasswordResetRequest) => {
+    console.log('📧 [AUTH-BUTTONS] Solicitando reset de contraseña...')
+    
+    const result = await requestPasswordResetUseCase.execute(data)
+    
+    if (result.error) {
+      console.error('❌ [AUTH-BUTTONS] Error al solicitar reset:', result.error)
+      showToast.authError(result.error)
+      throw new Error(result.error)
+    }
+    
+    console.log('✅ [AUTH-BUTTONS] Email de recuperación enviado')
+    showToast.success(
+      'Email enviado',
+      'Revisa tu bandeja de entrada para restablecer tu contraseña'
+    )
+  }
+
   const openLoginModal = () => {
     setIsRegisterModalOpen(false)
+    setIsForgotPasswordModalOpen(false)
     setIsLoginModalOpen(true)
   }
 
   const openRegisterModal = () => {
     setIsLoginModalOpen(false)
+    setIsForgotPasswordModalOpen(false)
     setIsRegisterModalOpen(true)
+  }
+
+  const openForgotPasswordModal = () => {
+    setIsLoginModalOpen(false)
+    setIsRegisterModalOpen(false)
+    setIsForgotPasswordModalOpen(true)
   }
 
   return (
@@ -178,12 +206,20 @@ export function AuthButtons() {
         onClose={() => setIsLoginModalOpen(false)}
         onLogin={handleLogin}
         onOpenRegister={openRegisterModal}
+        onOpenForgotPassword={openForgotPasswordModal}
       />
 
       <RegisterModal
         isOpen={isRegisterModalOpen}
         onClose={() => setIsRegisterModalOpen(false)}
         onRegister={handleRegister}
+        onOpenLogin={openLoginModal}
+      />
+
+      <ForgotPasswordModal
+        isOpen={isForgotPasswordModalOpen}
+        onClose={() => setIsForgotPasswordModalOpen(false)}
+        onSubmit={handleForgotPassword}
         onOpenLogin={openLoginModal}
       />
     </>

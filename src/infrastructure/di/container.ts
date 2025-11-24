@@ -10,6 +10,8 @@ import {
   GetUserStatsUseCase,
   GetLatestWinnersUseCase,
   GetSocialNetworksUseCase,
+  RequestPasswordResetUseCase,
+  ResetPasswordUseCase,
 } from '@/application/use-cases'
 
 import { RegisterUserUseCase } from '@/application/use-cases/RegisterUserUseCase'
@@ -31,6 +33,10 @@ export const getLatestWinnersUseCase = new GetLatestWinnersUseCase(winnerReposit
 export const getSocialNetworksUseCase = new GetSocialNetworksUseCase(socialNetworkRepository)
 export const registerUserUseCase = new RegisterUserUseCase(authRepository)
 export const loginUserUseCase = new LoginUserUseCase(authRepository)
+export const requestPasswordResetUseCase = new RequestPasswordResetUseCase(authRepository)
+export const resetPasswordUseCase = new ResetPasswordUseCase(authRepository)
 
 console.log('✅ registerUserUseCase creado:', registerUserUseCase)
 console.log('✅ loginUserUseCase creado:', loginUserUseCase)
+console.log('✅ requestPasswordResetUseCase creado:', requestPasswordResetUseCase)
+console.log('✅ resetPasswordUseCase creado:', resetPasswordUseCase)

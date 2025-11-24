@@ -2,6 +2,7 @@ import { supabase, supabaseAdmin } from '../config/supabase';
 import { IAuthRepository, AuthResponse } from '../../domain/repositories/IAuthRepository';
 import { RegisterData } from '../../domain/entities/RegisterData';
 import { User } from '../../domain/entities/User';
+import { PasswordResetRequest } from '../../domain/entities/PasswordReset';
 import { 
   sanitizeEmail, 
   sanitizeString, 
@@ -282,6 +283,100 @@ export class AuthRepository implements IAuthRepository {
       };
     } catch (error) {
       return null;
+    }
+  }
+
+  /**
+   * Solicitar reset de contraseña
+   * Envía email con link de recuperación
+   */
+  async requestPasswordReset(data: PasswordResetRequest): Promise<{ error: string | null }> {
+    try {
+      // Sanitizar email
+      const sanitizedEmail = preventSqlInjection(sanitizeEmail(data.email));
+
+      console.log('📧 [AUTH-REPO] Solicitando reset de contraseña para:', sanitizedEmail);
+
+      // Log del intento
+      await authLogger.log({
+        eventType: AuthEventType.PASSWORD_RESET_REQUEST,
+        email: sanitizedEmail,
+        success: false,
+      });
+
+      // Supabase enviará automáticamente el email con el link de recuperación
+      const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {
+        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+      });
+
+      if (error) {
+        console.error('❌ [AUTH-REPO] Error al solicitar reset:', error.message);
+        
+        await authLogger.log({
+          eventType: AuthEventType.PASSWORD_RESET_REQUEST,
+          email: sanitizedEmail,
+          success: false,
+          errorMessage: error.message,
+        });
+
+        return { error: error.message };
+      }
+
+      console.log('✅ [AUTH-REPO] Email de recuperación enviado');
+      
+      await authLogger.log({
+        eventType: AuthEventType.PASSWORD_RESET_REQUEST,
+        email: sanitizedEmail,
+        success: true,
+      });
+
+      return { error: null };
+    } catch (error) {
+      console.error('💥 [AUTH-REPO] Error inesperado:', error);
+      return {
+        error: error instanceof Error ? error.message : 'Error desconocido',
+      };
+    }
+  }
+
+  /**
+   * Actualizar contraseña del usuario autenticado
+   * Se usa después de que el usuario hace clic en el link del email
+   */
+  async resetPassword(password: string): Promise<{ error: string | null }> {
+    try {
+      console.log('🔐 [AUTH-REPO] Actualizando contraseña...');
+
+      // Actualizar contraseña
+      const { error } = await supabase.auth.updateUser({
+        password: password,
+      });
+
+      if (error) {
+        console.error('❌ [AUTH-REPO] Error al actualizar contraseña:', error.message);
+        
+        await authLogger.log({
+          eventType: AuthEventType.PASSWORD_RESET_COMPLETE,
+          success: false,
+          errorMessage: error.message,
+        });
+
+        return { error: error.message };
+      }
+
+      console.log('✅ [AUTH-REPO] Contraseña actualizada exitosamente');
+      
+      await authLogger.log({
+        eventType: AuthEventType.PASSWORD_RESET_COMPLETE,
+        success: true,
+      });
+
+      return { error: null };
+    } catch (error) {
+      console.error('💥 [AUTH-REPO] Error inesperado:', error);
+      return {
+        error: error instanceof Error ? error.message : 'Error desconocido',
+      };
     }
   }
 }

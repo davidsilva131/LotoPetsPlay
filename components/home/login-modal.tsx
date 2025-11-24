@@ -23,9 +23,10 @@ interface LoginModalProps {
   onClose: () => void
   onLogin?: (credentials: LoginCredentials) => void | Promise<void> | Promise<any>
   onOpenRegister?: () => void
+  onOpenForgotPassword?: () => void
 }
 
-export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginModalProps) {
+export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister, onOpenForgotPassword }: LoginModalProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [rateLimitError, setRateLimitError] = useState<string | null>(null)
 
@@ -40,6 +41,7 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginMo
   })
 
   const onSubmit = async (data: LoginFormData) => {
+    console.log('🔐 [LOGIN-MODAL] Iniciando onSubmit...')
     setIsLoading(true)
     setRateLimitError(null)
     
@@ -63,18 +65,25 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginMo
         password: data.password,
       }
 
+      console.log('📞 [LOGIN-MODAL] Llamando a onLogin...')
       // Solo ejecutar onLogin, toda la lógica está en auth-buttons
       await onLogin?.(credentials)
+      
+      console.log('✅ [LOGIN-MODAL] onLogin completado')
       
       // Si el login es exitoso, resetear el rate limiter
       rateLimiter.reset(clientId + '_login')
       
+      console.log('🔄 [LOGIN-MODAL] Cerrando modal y limpiando formulario...')
       reset()
       onClose()
+      console.log('✅ [LOGIN-MODAL] Modal cerrado exitosamente')
     } catch (error) {
+      console.error('💥 [LOGIN-MODAL] Error capturado:', error)
       // Re-lanzar el error para que auth-buttons lo maneje
       throw error
     } finally {
+      console.log('🏁 [LOGIN-MODAL] Finalizando onSubmit, setIsLoading(false)')
       setIsLoading(false)
     }
   }
@@ -129,21 +138,6 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginMo
               disabled={isLoading}
               autoComplete="current-password"
             />
-
-            <div className="text-right">
-              <button
-                type="button"
-                className="text-sm font-semibold hover:underline transition-colors duration-200"
-                style={{ color: '#1730C0' }}
-                disabled={isLoading}
-                onClick={() => {
-                  // TODO: Implementar recuperación de contraseña
-                  console.log('Recuperar contraseña')
-                }}
-              >
-                ¿Olvidaste tu contraseña?
-              </button>
-            </div>
           </div>
 
           <DialogFooter className="flex-col sm:flex-row gap-3 pt-4">
@@ -184,6 +178,21 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister }: LoginMo
               )}
             </Button>
           </DialogFooter>
+
+          {/* Forgot Password Link */}
+          <div className="text-center pt-4">
+            <button
+              type="button"
+              className="text-sm text-[#0052FF] hover:underline font-medium"
+              disabled={isLoading}
+              onClick={() => {
+                onClose()
+                onOpenForgotPassword?.()
+              }}
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
 
           <div className="text-center pt-6 mt-6 border-t">
             <p className="text-sm text-muted-foreground">
