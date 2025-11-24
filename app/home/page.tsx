@@ -1,14 +1,20 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store/auth-store'
 import Image from 'next/image'
 import { Navbar } from '@/components/home'
+import { FooterLinks } from '@/components/home/footer-links'
+import { AnimalRoulette, BettingBoard } from '@/components/game'
+import type { Animal } from '@/lib/data/animals'
 
 export default function HomePage() {
   const { user, isLoading, isAuthenticated } = useAuthStore()
   const router = useRouter()
+  const [isSpinning, setIsSpinning] = useState(false)
+  const [result, setResult] = useState<Animal | null>(null)
+  const [betAmount, setBetAmount] = useState('')
 
   useEffect(() => {
     
@@ -46,39 +52,68 @@ export default function HomePage() {
   }
 
   return (
-      <div className="min-h-screen relative overflow-hidden">
-        {/* Fondo con imagen */}
-        <div className="absolute inset-0 -z-10">
-          <Image 
-            src="/backgrounds/Back-1.jpg" 
-            alt="Background"
-            fill
-            className="object-cover"
-            priority
-            quality={100}
-          />
-        </div>
-        
-        {/* Navbar */}
-        <Navbar />
-
-        {/* Advertencia +18 */}
-        <div className="flex items-center justify-center py-3">
-          <div className="flex items-center gap-3 px-6">
+      <>
+        <div className="min-h-screen relative overflow-hidden">
+          {/* Fondo con imagen */}
+          <div className="absolute inset-0 -z-10">
             <Image 
-              src="/assets/+18.svg" 
-              alt="Mayores de 18 años"
-              width={40}
-              height={40}
-              className="w-10 h-10"
+              src="/backgrounds/Back-1.jpg" 
+              alt="Background"
+              fill
+              className="object-cover"
+              priority
+              quality={100}
             />
-            <p className="text-white text-sm font-semibold">
-              Al acceder a este sitio, confirmas tener más de 18 años.
-            </p>
+          </div>
+          
+          {/* Navbar */}
+          <Navbar />
+
+          {/* Advertencia +18 */}
+          <div className="flex items-center justify-center py-3">
+            <div className="flex items-center gap-3 px-6">
+              <Image 
+                src="/assets/+18.svg" 
+                alt="Mayores de 18 años"
+                width={40}
+                height={40}
+                className="w-10 h-10"
+              />
+              <p className="text-white text-sm font-semibold">
+                Al acceder a este sitio, confirmas tener más de 18 años.
+              </p>
+            </div>
+          </div>
+
+          {/* Sección de la Ruleta */}
+          <div className="container mx-auto px-4 py-8">
+            <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-3xl border border-pink-500/30 p-8 shadow-2xl">
+            
+
+              {/* Ruleta */}
+              <AnimalRoulette 
+                isSpinning={isSpinning}
+                onResult={(animal) => {
+                  setResult(animal)
+                  setIsSpinning(false)
+                }}
+              />
+            </div>
+
+            {/* Tablero de Apuestas */}
+            <div className="mt-8">
+              <BettingBoard 
+                userBalance={15650.00}
+                onPlaceBet={(amount, numbers) => {
+                  console.log('Apuesta realizada:', { amount, numbers })
+                  // Aquí implementarías la lógica de apuesta
+                }}
+              />
+            </div>
           </div>
         </div>
-        
-        
-      </div>
+
+        <FooterLinks />
+      </>
   )
 }
