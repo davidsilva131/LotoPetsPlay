@@ -6,7 +6,7 @@ import { useAuthStore } from '@/lib/store/auth-store'
 import Image from 'next/image'
 import { Navbar } from '@/components/home'
 import { FooterLinks } from '@/components/home/footer-links'
-import { AnimalRoulette, BettingBoard } from '@/components/game'
+import { AnimalRoulette, BettingBoard, JackpotDisplay } from '@/components/game'
 import type { Animal } from '@/lib/data/animals'
 
 export default function HomePage() {
@@ -68,6 +68,9 @@ export default function HomePage() {
           
           {/* Navbar */}
           <Navbar />
+
+          {/* Jackpot Display Flotante */}
+          <JackpotDisplay />
 
           {/* Advertencia +18 */}
           <div className="flex items-center justify-center py-3">
