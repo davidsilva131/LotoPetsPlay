@@ -14,7 +14,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
 }
 
 // Cliente público para operaciones normales
-export const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey);
+// IMPORTANTE: autoRefreshToken está deshabilitado para controlar manualmente
+// la renovación de sesión y permitir que expire si el usuario no la extiende
+export const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    autoRefreshToken: false, // Deshabilitar auto-refresh para control manual
+    persistSession: true,    // Mantener sesión en localStorage
+    detectSessionInUrl: true // Detectar tokens en URL (para magic links/recovery)
+  }
+});
 
 // Cliente admin para operaciones que requieren bypasear RLS (solo en server-side)
 export const supabaseAdmin = supabaseServiceRoleKey 

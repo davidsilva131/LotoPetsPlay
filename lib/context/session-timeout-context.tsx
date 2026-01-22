@@ -184,13 +184,16 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
   const handleLogout = useCallback(async () => {
     console.log('🔐 [SESSION-TIMEOUT] Cerrando sesión por timeout');
     
+    // Primero cerrar sesión en el store local para actualizar la UI inmediatamente
+    logout();
+    
     try {
+      // Luego intentar cerrar sesión en Supabase
       await supabase.auth.signOut();
     } catch (error) {
-      console.error('❌ [SESSION-TIMEOUT] Error al cerrar sesión:', error);
+      console.error('❌ [SESSION-TIMEOUT] Error al cerrar sesión en Supabase:', error);
+      // No importa si falla, ya cerramos sesión localmente
     }
-    
-    logout();
   }, [logout]);
 
   /**
@@ -236,7 +239,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     console.log('⏱️ [SESSION-TIMEOUT] Iniciando timer de sesión');
 
     // Crear intervalo para actualizar el contador
-    timerRef.current = setInterval(() => {
+    timerRef.current = setInterval(async () => {
       if (!expiresAtRef.current) return;
       
       const remaining = Math.max(0, expiresAtRef.current - Date.now());
@@ -249,12 +252,31 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
 
       // Cerrar sesión cuando el tiempo expira
       if (remaining <= 0) {
-        console.log('⏱️ [SESSION-TIMEOUT] Tiempo expirado');
+        console.log('⏱️ [SESSION-TIMEOUT] Tiempo expirado - cerrando sesión');
         if (timerRef.current) {
           clearInterval(timerRef.current);
           timerRef.current = null;
         }
         handleLogout();
+        return;
+      }
+
+      // Verificar cada 30 segundos si la sesión sigue siendo válida en Supabase
+      // Esto maneja casos donde el token expira en el servidor pero el timer local no lo sabe
+      if (remaining > 0 && remaining % 30000 < SESSION_CONFIG.TICK_INTERVAL) {
+        try {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (!session) {
+            console.log('⏱️ [SESSION-TIMEOUT] Sesión inválida en Supabase - cerrando sesión');
+            if (timerRef.current) {
+              clearInterval(timerRef.current);
+              timerRef.current = null;
+            }
+            handleLogout();
+          }
+        } catch (error) {
+          console.error('❌ [SESSION-TIMEOUT] Error verificando sesión:', error);
+        }
       }
     }, SESSION_CONFIG.TICK_INTERVAL);
 
@@ -267,23 +289,10 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     };
   }, [isAuthenticated, handleLogout]);
 
-  // Escuchar cambios en el token (refresh automático de Supabase)
-  useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'TOKEN_REFRESHED' && session?.expires_at) {
-        console.log('🔄 [SESSION-TIMEOUT] Token renovado automáticamente por Supabase');
-        expiresAtRef.current = session.expires_at * 1000;
-        const remaining = Math.max(0, expiresAtRef.current - Date.now());
-        setTimeRemaining(remaining);
-        setShowWarning(false);
-        warningDismissedRef.current = false;
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
+  // Nota: Ya NO escuchamos TOKEN_REFRESHED automático de Supabase
+  // porque autoRefreshToken está deshabilitado.
+  // La renovación de token solo ocurre cuando el usuario explícitamente
+  // llama a extendSession() desde el modal de advertencia.
 
   const value: SessionTimeoutContextValue = {
     timeRemaining,
