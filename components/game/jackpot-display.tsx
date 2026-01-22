@@ -33,7 +33,8 @@ export function JackpotDisplay({
   }
 
   return (
-    <div className="fixed top-24 right-3 md:right-6 z-40 animate-bounce-slow">
+    <div className="fixed top-28 right-3 md:top-32 md:right-6 z-30 animate-bounce-slow pointer-events-none">
+      <div className="pointer-events-auto">
       <div className="relative">
         {/* Fondo con gradiente y brillo */}
         <div className="bg-linear-to-br from-yellow-400 via-yellow-500 to-yellow-600 rounded-xl md:rounded-2xl shadow-2xl border-2 md:border-4 border-yellow-300 p-3 md:p-6 min-w-[180px] md:min-w-[280px] relative overflow-hidden">
@@ -85,6 +86,7 @@ export function JackpotDisplay({
             ⭐
           </div>
         </div>
+      </div>
       </div>
     </div>
   )

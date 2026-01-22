@@ -37,10 +37,23 @@ export default function ResetPasswordPage() {
         console.log('🔐 [RESET-PASSWORD] Hash:', window.location.hash)
         console.log('🔐 [RESET-PASSWORD] Verificando sesión de recuperación...')
         
-        // Esperar un poco más para que Supabase procese el token del hash
-        await new Promise(resolve => setTimeout(resolve, 1000))
+        // Escuchar específicamente el evento PASSWORD_RECOVERY de Supabase
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+          console.log('🔐 [RESET-PASSWORD] Auth event:', event)
+          
+          if (event === 'PASSWORD_RECOVERY') {
+            console.log('✅ [RESET-PASSWORD] Evento PASSWORD_RECOVERY detectado')
+            if (session) {
+              console.log('👤 [RESET-PASSWORD] Usuario:', session.user.email)
+              setIsValidToken(true)
+            }
+          }
+        })
         
-        // Supabase procesa automáticamente el hash y establece la sesión
+        // Esperar un poco para que Supabase procese el token del hash
+        await new Promise(resolve => setTimeout(resolve, 1500))
+        
+        // Verificar si ya tenemos una sesión válida (el token se procesó)
         const { data: { session }, error } = await supabase.auth.getSession()
         
         console.log('📦 [RESET-PASSWORD] Session:', session)
@@ -52,6 +65,13 @@ export default function ResetPasswordPage() {
           setTimeout(() => {
             router.push('/')
           }, 3000)
+          subscription.unsubscribe()
+          return
+        }
+
+        // Si ya se detectó el token válido, no continuar
+        if (isValidToken) {
+          subscription.unsubscribe()
           return
         }
 
@@ -61,12 +81,25 @@ export default function ResetPasswordPage() {
           setTimeout(() => {
             router.push('/')
           }, 3000)
+          subscription.unsubscribe()
           return
         }
 
-        console.log('✅ [RESET-PASSWORD] Sesión de recuperación válida')
-        console.log('👤 [RESET-PASSWORD] Usuario:', session.user.email)
-        setIsValidToken(true)
+        // Si hay sesión pero no vino del evento PASSWORD_RECOVERY,
+        // verificar que el hash contenga tokens de recuperación
+        const hash = window.location.hash
+        if (hash && (hash.includes('type=recovery') || hash.includes('access_token'))) {
+          console.log('✅ [RESET-PASSWORD] Sesión de recuperación válida (desde hash)')
+          console.log('👤 [RESET-PASSWORD] Usuario:', session.user.email)
+          setIsValidToken(true)
+        } else if (session) {
+          // Hay sesión pero puede que sea de recovery
+          console.log('✅ [RESET-PASSWORD] Sesión existente, permitiendo cambio de contraseña')
+          console.log('👤 [RESET-PASSWORD] Usuario:', session.user.email)
+          setIsValidToken(true)
+        }
+        
+        subscription.unsubscribe()
       } catch (error) {
         console.error('💥 [RESET-PASSWORD] Error inesperado:', error)
         showToast.error('Error al verificar sesión')
@@ -77,7 +110,7 @@ export default function ResetPasswordPage() {
     }
 
     checkRecoverySession()
-  }, [router])
+  }, [router, isValidToken])
 
   const onSubmit = async (data: ResetPasswordInput) => {
     setIsSubmitting(true)

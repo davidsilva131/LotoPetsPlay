@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Image from 'next/image'
 import { useAuthStore } from '@/lib/store/auth-store'
 import { useRouter } from 'next/navigation'
@@ -10,17 +11,29 @@ import { Button } from '@/components/ui/button'
 export function Navbar() {
   const { user, logout } = useAuthStore()
   const router = useRouter()
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   async function handleLogout() {
+    // Prevenir múltiples clicks
+    if (isLoggingOut) return
+    
+    setIsLoggingOut(true)
     try {
-      const { error } = await supabase.auth.signOut()
-      if (error) throw error
-      
+      // Primero actualizar el store local para respuesta inmediata en UI
       logout()
+      
+      // Luego cerrar sesión en Supabase
+      const { error } = await supabase.auth.signOut()
+      if (error) {
+        console.error('Error al cerrar sesión en Supabase:', error)
+      }
+      
       showToast.success('Sesión cerrada', 'Has cerrado sesión correctamente')
       router.push('/')
     } catch (error) {
+      console.error('Error en logout:', error)
       showToast.error('Error al cerrar sesión')
+      setIsLoggingOut(false)
     }
   }
 
@@ -38,7 +51,7 @@ export function Navbar() {
   }).format(balance)
 
   return (
-    <nav className="w-full shadow-lg">
+    <nav className="w-full shadow-lg relative z-50">
       <div className="container mx-auto px-2 sm:px-4 lg:px-8">
         <div className="flex items-center justify-between h-16 md:h-20 lg:h-24 py-2">
           {/* Logo */}
@@ -112,13 +125,23 @@ export function Navbar() {
               {/* Cerrar Sesión Button */}
               <Button
                 onClick={handleLogout}
+                disabled={isLoggingOut}
                 variant="outline"
-                className="border border-white/80 md:border-2 bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-red-600 font-bold px-2 sm:px-3 md:px-4 lg:px-6 py-1 md:py-1.5 lg:py-2 rounded-md md:rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-1 md:gap-2"
+                className="border border-white/80 md:border-2 bg-white/10 backdrop-blur-sm text-white hover:bg-white hover:text-red-600 font-bold px-2 sm:px-3 md:px-4 lg:px-6 py-1 md:py-1.5 lg:py-2 rounded-md md:rounded-lg transition-all shadow-md hover:shadow-lg flex items-center gap-1 md:gap-2 disabled:opacity-50"
               >
-                <svg className="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                <span className="text-[10px] sm:text-xs md:text-sm">SALIR</span>
+                {isLoggingOut ? (
+                  <>
+                    <div className="w-3 h-3 md:w-4 md:h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span className="text-[10px] sm:text-xs md:text-sm">SALIENDO...</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-3 h-3 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span className="text-[10px] sm:text-xs md:text-sm">SALIR</span>
+                  </>
+                )}
               </Button>
             </div>
           </div>

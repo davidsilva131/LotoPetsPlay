@@ -297,6 +297,13 @@ export class AuthRepository implements IAuthRepository {
 
       console.log('📧 [AUTH-REPO] Solicitando reset de contraseña para:', sanitizedEmail);
 
+      // Determinar la URL base para el redirect
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || 
+        (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
+      const redirectUrl = `${appUrl}/reset-password`;
+      
+      console.log('🔗 [AUTH-REPO] Redirect URL:', redirectUrl);
+
       // Log del intento
       await authLogger.log({
         eventType: AuthEventType.PASSWORD_RESET_REQUEST,
@@ -306,7 +313,7 @@ export class AuthRepository implements IAuthRepository {
 
       // Supabase enviará automáticamente el email con el link de recuperación
       const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {
-        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/reset-password`,
+        redirectTo: redirectUrl,
       });
 
       if (error) {
@@ -361,7 +368,17 @@ export class AuthRepository implements IAuthRepository {
           errorMessage: error.message,
         });
 
-        return { error: error.message };
+        // Traducir mensajes de error de Supabase al español
+        let errorMessage = error.message;
+        if (error.message.includes('New password should be different from the old password')) {
+          errorMessage = 'La nueva contraseña debe ser diferente a la contraseña anterior';
+        } else if (error.message.includes('Password should be at least')) {
+          errorMessage = 'La contraseña debe tener al menos 6 caracteres';
+        } else if (error.message.includes('Auth session missing')) {
+          errorMessage = 'Sesión expirada. Solicita un nuevo enlace de recuperación';
+        }
+
+        return { error: errorMessage };
       }
 
       console.log('✅ [AUTH-REPO] Contraseña actualizada exitosamente');
