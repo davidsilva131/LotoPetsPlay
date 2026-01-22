@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthStoreProvider } from "@/components/providers/auth-store-provider";
+import { SessionTimeoutProvider } from "@/components/providers/session-timeout-provider";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -119,7 +120,9 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <AuthStoreProvider>
-          {children}
+          <SessionTimeoutProvider>
+            {children}
+          </SessionTimeoutProvider>
           <Toaster />
         </AuthStoreProvider>
       </body>

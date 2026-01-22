@@ -21,7 +21,7 @@ interface UseWinnersHistoryReturn {
   hasPendingWinner: boolean
 }
 
-export function useWinnersHistory(limit: number = 10): UseWinnersHistoryReturn {
+export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
   const [winners, setWinners] = useState<WinnerRecord[]>([])
   const [pendingWinner, setPendingWinner] = useState<WinnerRecord | null>(null)
   const [isLoading, setIsLoading] = useState(true)

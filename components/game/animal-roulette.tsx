@@ -6,100 +6,82 @@ import { ANIMALS, type Animal } from '@/lib/data/animals'
 interface AnimalRouletteProps {
   onResult?: (animal: Animal) => void
   isSpinning?: boolean
-  targetAnimal?: Animal | null // Animal al que debe llegar la ruleta
+  targetAnimal?: Animal | null
 }
 
-const ITEM_WIDTH = 160 // ancho de cada item + gap
-const GAP = 12 // gap entre items (gap-3 = 0.75rem = 12px)
-const TOTAL_ITEM_WIDTH = 152 + GAP // ancho del item (w-38 = 152px) + gap
+const GAP = 12
+const TOTAL_ITEM_WIDTH = 152 + GAP // w-38 = 152px + gap
 
 export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: AnimalRouletteProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<Animal[]>([])
   const [offset, setOffset] = useState(0)
   const animationRef = useRef<number | null>(null)
-  const hasSpunRef = useRef(false) // Para evitar múltiples spins
+  const hasSpunRef = useRef(false)
+  const offsetRef = useRef(0) // Ref para rastrear el offset sin causar re-renders
 
-  // Función para encontrar el índice del animal objetivo
   const findTargetIndex = useCallback((animal: Animal): number => {
     return ANIMALS.findIndex(a => a.number === animal.number)
   }, [])
 
-  // Duplicar items para efecto infinito
+  // Crear array con muchas copias para evitar que se acaben los items
   useEffect(() => {
-    const duplicatedItems = [...ANIMALS, ...ANIMALS, ...ANIMALS, ...ANIMALS]
+    // 10 copias asegura que nunca se queden sin items visibles
+    const duplicatedItems = Array(10).fill(ANIMALS).flat()
     setItems(duplicatedItems)
-    // Iniciar en el medio para evitar problemas de borde
-    setOffset(ANIMALS.length * TOTAL_ITEM_WIDTH)
+    // Iniciar en una posición segura en el medio
+    const initialOffset = ANIMALS.length * TOTAL_ITEM_WIDTH * 3
+    setOffset(initialOffset)
+    offsetRef.current = initialOffset
   }, [])
 
   useEffect(() => {
     if (isSpinning && !hasSpunRef.current) {
       hasSpunRef.current = true
-      const startOffset = offset
+      const startOffset = offsetRef.current
       
-      // Obtener dimensiones del contenedor
       const containerWidth = containerRef.current?.parentElement?.clientWidth || window.innerWidth
       const centerPosition = containerWidth / 2
       const totalAnimalsWidth = ANIMALS.length * TOTAL_ITEM_WIDTH
-      const fullRotations = 3 + Math.floor(Math.random() * 2) // 3-4 vueltas completas
+      const fullRotations = 3 + Math.floor(Math.random() * 2)
       
       let targetOffset: number
       
       if (targetAnimal) {
-        // Obtener el índice del animal objetivo en el array ANIMALS
         const targetIndex = findTargetIndex(targetAnimal)
         
-        // Calcular el offset final para que el animal objetivo esté centrado
-        // Usamos la tercera copia del array para asegurar espacio
-        const targetCopyIndex = 2
+        // Usar una copia que esté adelante de la posición actual
+        const currentCopy = Math.floor(startOffset / totalAnimalsWidth)
+        const targetCopyIndex = currentCopy + fullRotations
         const targetPositionInArray = (targetCopyIndex * ANIMALS.length) + targetIndex
         
-        // El offset necesario para centrar ese item
         const targetItemPosition = targetPositionInArray * TOTAL_ITEM_WIDTH
-        const finalOffset = targetItemPosition - centerPosition + (TOTAL_ITEM_WIDTH / 2)
-        
-        // Agregar vueltas completas
-        const minSpinDistance = fullRotations * totalAnimalsWidth
-        
-        // Calcular ajuste para llegar exactamente al animal objetivo
-        const currentNormalizedOffset = ((startOffset % totalAnimalsWidth) + totalAnimalsWidth) % totalAnimalsWidth
-        const targetNormalizedOffset = ((finalOffset % totalAnimalsWidth) + totalAnimalsWidth) % totalAnimalsWidth
-        let adjustment = targetNormalizedOffset - currentNormalizedOffset
-        
-        // Asegurar que siempre giremos hacia adelante
-        if (adjustment < 0) {
-          adjustment += totalAnimalsWidth
-        }
-        
-        targetOffset = startOffset + minSpinDistance + adjustment
+        targetOffset = targetItemPosition - centerPosition + (TOTAL_ITEM_WIDTH / 2)
         
         console.log('🎯 Calculando spin hacia:', {
           targetAnimal: targetAnimal.name,
           targetNumber: targetAnimal.number,
-          targetIndex,
           startOffset: startOffset.toFixed(2),
           targetOffset: targetOffset.toFixed(2)
         })
       } else {
-        // Sin animal objetivo: spin aleatorio
         const spinDistance = 8000 + Math.random() * 2000
         targetOffset = startOffset + spinDistance
       }
       
       const spinDistance = targetOffset - startOffset
-      const duration = 8000 // 8 segundos
+      const duration = 8000
       const startTime = performance.now()
 
       const animate = (currentTime: number) => {
         const elapsed = currentTime - startTime
         const progress = Math.min(elapsed / duration, 1)
         
-        // Easing function (ease-out cubic para desacelerar suavemente)
         const easeOutCubic = 1 - Math.pow(1 - progress, 3)
         
         const newOffset = startOffset + spinDistance * easeOutCubic
         setOffset(newOffset)
+        offsetRef.current = newOffset
 
         if (progress < 1) {
           animationRef.current = requestAnimationFrame(animate)
@@ -109,16 +91,20 @@ export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: A
             console.log('🎯 ¡Spin completado! Animal ganador:', targetAnimal.name)
             onResult?.(targetAnimal)
           } else {
-            // Calcular el animal basado en la posición final
             const absolutePositionAtCenter = newOffset + centerPosition - (TOTAL_ITEM_WIDTH / 2)
             const itemIndex = Math.round(absolutePositionAtCenter / TOTAL_ITEM_WIDTH)
             const actualIndex = ((itemIndex % ANIMALS.length) + ANIMALS.length) % ANIMALS.length
             onResult?.(ANIMALS[actualIndex])
           }
           
-          // Normalizar el offset
-          const normalizedOffset = ((newOffset % totalAnimalsWidth) + totalAnimalsWidth) % totalAnimalsWidth
-          setOffset(normalizedOffset)
+          // Normalizar si el offset es muy grande
+          if (newOffset > totalAnimalsWidth * 8) {
+            setTimeout(() => {
+              const normalizedOffset = (newOffset % totalAnimalsWidth) + (totalAnimalsWidth * 3)
+              setOffset(normalizedOffset)
+              offsetRef.current = normalizedOffset
+            }, 100)
+          }
         }
       }
 

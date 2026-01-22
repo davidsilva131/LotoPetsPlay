@@ -134,8 +134,8 @@ export default function HomePage() {
 
           {/* Historial de Ganadores */}
           <div className="container mx-auto px-2 md:px-4 py-2">
-            <div className="bg-linear-to-br from-purple-900/30 to-pink-900/30 backdrop-blur-sm rounded-xl border border-pink-500/20 p-3">
-              <WinnersHistory ref={winnersHistoryRef} limit={10} />
+            <div className="bg-[#1a1a2e] rounded-lg border border-[#2a2a4a] p-3">
+              <WinnersHistory ref={winnersHistoryRef} limit={20} />
             </div>
           </div>
 
