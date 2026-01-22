@@ -1,22 +1,29 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { ANIMALS, type Animal } from '@/lib/data/animals'
 
 interface AnimalRouletteProps {
   onResult?: (animal: Animal) => void
   isSpinning?: boolean
+  targetAnimal?: Animal | null // Animal al que debe llegar la ruleta
 }
 
 const ITEM_WIDTH = 160 // ancho de cada item + gap
 const GAP = 12 // gap entre items (gap-3 = 0.75rem = 12px)
 const TOTAL_ITEM_WIDTH = 152 + GAP // ancho del item (w-38 = 152px) + gap
 
-export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteProps) {
+export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: AnimalRouletteProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState<Animal[]>([])
   const [offset, setOffset] = useState(0)
   const animationRef = useRef<number | null>(null)
+  const hasSpunRef = useRef(false) // Para evitar múltiples spins
+
+  // Función para encontrar el índice del animal objetivo
+  const findTargetIndex = useCallback((animal: Animal): number => {
+    return ANIMALS.findIndex(a => a.number === animal.number)
+  }, [])
 
   // Duplicar items para efecto infinito
   useEffect(() => {
@@ -27,10 +34,60 @@ export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteP
   }, [])
 
   useEffect(() => {
-    if (isSpinning) {
-      let startOffset = offset
-      const spinDistance = 8000 + Math.random() * 2000
-      const targetOffset = startOffset + spinDistance
+    if (isSpinning && !hasSpunRef.current) {
+      hasSpunRef.current = true
+      const startOffset = offset
+      
+      // Obtener dimensiones del contenedor
+      const containerWidth = containerRef.current?.parentElement?.clientWidth || window.innerWidth
+      const centerPosition = containerWidth / 2
+      const totalAnimalsWidth = ANIMALS.length * TOTAL_ITEM_WIDTH
+      const fullRotations = 3 + Math.floor(Math.random() * 2) // 3-4 vueltas completas
+      
+      let targetOffset: number
+      
+      if (targetAnimal) {
+        // Obtener el índice del animal objetivo en el array ANIMALS
+        const targetIndex = findTargetIndex(targetAnimal)
+        
+        // Calcular el offset final para que el animal objetivo esté centrado
+        // Usamos la tercera copia del array para asegurar espacio
+        const targetCopyIndex = 2
+        const targetPositionInArray = (targetCopyIndex * ANIMALS.length) + targetIndex
+        
+        // El offset necesario para centrar ese item
+        const targetItemPosition = targetPositionInArray * TOTAL_ITEM_WIDTH
+        const finalOffset = targetItemPosition - centerPosition + (TOTAL_ITEM_WIDTH / 2)
+        
+        // Agregar vueltas completas
+        const minSpinDistance = fullRotations * totalAnimalsWidth
+        
+        // Calcular ajuste para llegar exactamente al animal objetivo
+        const currentNormalizedOffset = ((startOffset % totalAnimalsWidth) + totalAnimalsWidth) % totalAnimalsWidth
+        const targetNormalizedOffset = ((finalOffset % totalAnimalsWidth) + totalAnimalsWidth) % totalAnimalsWidth
+        let adjustment = targetNormalizedOffset - currentNormalizedOffset
+        
+        // Asegurar que siempre giremos hacia adelante
+        if (adjustment < 0) {
+          adjustment += totalAnimalsWidth
+        }
+        
+        targetOffset = startOffset + minSpinDistance + adjustment
+        
+        console.log('🎯 Calculando spin hacia:', {
+          targetAnimal: targetAnimal.name,
+          targetNumber: targetAnimal.number,
+          targetIndex,
+          startOffset: startOffset.toFixed(2),
+          targetOffset: targetOffset.toFixed(2)
+        })
+      } else {
+        // Sin animal objetivo: spin aleatorio
+        const spinDistance = 8000 + Math.random() * 2000
+        targetOffset = startOffset + spinDistance
+      }
+      
+      const spinDistance = targetOffset - startOffset
       const duration = 8000 // 8 segundos
       const startTime = performance.now()
 
@@ -38,63 +95,46 @@ export function AnimalRoulette({ onResult, isSpinning = false }: AnimalRouletteP
         const elapsed = currentTime - startTime
         const progress = Math.min(elapsed / duration, 1)
         
-        // Easing function mejorado (ease-in-out más suave)
-        const easeInOutCubic = progress < 0.5
-          ? 4 * progress * progress * progress
-          : 1 - Math.pow(-2 * progress + 2, 3) / 2
+        // Easing function (ease-out cubic para desacelerar suavemente)
+        const easeOutCubic = 1 - Math.pow(1 - progress, 3)
         
-        const newOffset = startOffset + spinDistance * easeInOutCubic
+        const newOffset = startOffset + spinDistance * easeOutCubic
         setOffset(newOffset)
 
         if (progress < 1) {
           animationRef.current = requestAnimationFrame(animate)
         } else {
-          // Calcular el animal ganador basado en la posición central
-          if (containerRef.current) {
-            const containerWidth = containerRef.current.parentElement?.clientWidth || window.innerWidth
-            const centerPosition = containerWidth / 2
-            
-            // El offset representa cuánto se ha desplazado la ruleta hacia la izquierda
-            // Para encontrar el item en el centro: offset + posición del centro - medio item para centrar
+          // Spin completado
+          if (targetAnimal) {
+            console.log('🎯 ¡Spin completado! Animal ganador:', targetAnimal.name)
+            onResult?.(targetAnimal)
+          } else {
+            // Calcular el animal basado en la posición final
             const absolutePositionAtCenter = newOffset + centerPosition - (TOTAL_ITEM_WIDTH / 2)
-            
-            // Calcular el índice considerando el ancho total de cada item (incluyendo gap)
             const itemIndex = Math.round(absolutePositionAtCenter / TOTAL_ITEM_WIDTH)
-            
-            // Obtener el índice real del animal (módulo del array de animales)
-            const actualIndex = itemIndex % ANIMALS.length
-            
-            console.log('🎯 Debug Ganador:', {
-              newOffset: newOffset.toFixed(2),
-              containerWidth,
-              centerPosition,
-              absolutePositionAtCenter: absolutePositionAtCenter.toFixed(2),
-              itemIndex,
-              actualIndex,
-              'Animal ganador': ANIMALS[actualIndex].name,
-              'Número': ANIMALS[actualIndex].number
-            })
-            
-            // Resetear el offset para evitar que crezca infinitamente
-            // Usamos módulo para mantenerlo en un rango manejable
-            const totalAnimalsWidth = ANIMALS.length * TOTAL_ITEM_WIDTH
-            const normalizedOffset = newOffset % totalAnimalsWidth
-            setOffset(normalizedOffset)
-            
+            const actualIndex = ((itemIndex % ANIMALS.length) + ANIMALS.length) % ANIMALS.length
             onResult?.(ANIMALS[actualIndex])
           }
+          
+          // Normalizar el offset
+          const normalizedOffset = ((newOffset % totalAnimalsWidth) + totalAnimalsWidth) % totalAnimalsWidth
+          setOffset(normalizedOffset)
         }
       }
 
       animationRef.current = requestAnimationFrame(animate)
+    }
+    
+    if (!isSpinning) {
+      hasSpunRef.current = false
+    }
 
-      return () => {
-        if (animationRef.current) {
-          cancelAnimationFrame(animationRef.current)
-        }
+    return () => {
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current)
       }
     }
-  }, [isSpinning])
+  }, [isSpinning, targetAnimal, findTargetIndex, onResult])
 
   return (
     <div className="relative w-full overflow-hidden py-6">

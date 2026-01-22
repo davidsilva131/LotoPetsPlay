@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store/auth-store'
+import { useGameRound } from '@/lib/hooks/use-game-round'
 import Image from 'next/image'
 import { Navbar } from '@/components/home'
 import { FooterLinks } from '@/components/home/footer-links'
-import { AnimalRoulette, BettingBoard, JackpotDisplay } from '@/components/game'
+import { AnimalRoulette, BettingBoard, JackpotDisplay, CountdownTimer, WinnerModal, WinnersHistory } from '@/components/game'
+import type { WinnersHistoryRef } from '@/components/game/winners-history'
 import type { Animal } from '@/lib/data/animals'
 
 export default function HomePage() {
@@ -15,6 +17,48 @@ export default function HomePage() {
   const [isSpinning, setIsSpinning] = useState(false)
   const [result, setResult] = useState<Animal | null>(null)
   const [betAmount, setBetAmount] = useState('')
+  const [showWinnerModal, setShowWinnerModal] = useState(false)
+  
+  // Ref para el componente de historial de ganadores
+  const winnersHistoryRef = useRef<WinnersHistoryRef>(null)
+
+  // Hook para manejar las rondas del juego en tiempo real
+  const {
+    currentRound,
+    previousRound,
+    isLoading: isLoadingRound,
+    timeRemaining,
+    winningAnimal,
+    shouldSpin,
+    resetSpin
+  } = useGameRound()
+
+  // Efecto para iniciar el spin cuando llega un resultado
+  useEffect(() => {
+    if (shouldSpin && winningAnimal && !isSpinning) {
+      console.log('🎰 Iniciando spin automático hacia:', winningAnimal.name)
+      setIsSpinning(true)
+    }
+  }, [shouldSpin, winningAnimal, isSpinning])
+
+  // Callback cuando la ruleta termina de girar
+  const handleRouletteResult = useCallback((animal: Animal) => {
+    console.log('🎯 Ruleta terminó en:', animal.name)
+    setResult(animal)
+    setIsSpinning(false)
+    resetSpin()
+    
+    // Agregar el ganador al historial ahora que terminó el spin
+    winnersHistoryRef.current?.addPendingWinner()
+    
+    // Mostrar modal con el resultado
+    setShowWinnerModal(true)
+  }, [resetSpin])
+
+  // Cerrar modal
+  const handleCloseWinnerModal = useCallback(() => {
+    setShowWinnerModal(false)
+  }, [])
 
   useEffect(() => {
     
@@ -88,18 +132,31 @@ export default function HomePage() {
             </div>
           </div>
 
+          {/* Historial de Ganadores */}
+          <div className="container mx-auto px-2 md:px-4 py-2">
+            <div className="bg-linear-to-br from-purple-900/30 to-pink-900/30 backdrop-blur-sm rounded-xl border border-pink-500/20 p-3">
+              <WinnersHistory ref={winnersHistoryRef} limit={10} />
+            </div>
+          </div>
+
           {/* Sección de la Ruleta */}
           <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
             <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-pink-500/30 p-4 md:p-8 shadow-2xl">
-            
+              
+              {/* Countdown Timer */}
+              <div className="mb-6">
+                <CountdownTimer 
+                  timeRemaining={timeRemaining}
+                  status={currentRound?.status || 'pending'}
+                  roundNumber={currentRound?.round_number}
+                />
+              </div>
 
               {/* Ruleta */}
               <AnimalRoulette 
                 isSpinning={isSpinning}
-                onResult={(animal) => {
-                  setResult(animal)
-                  setIsSpinning(false)
-                }}
+                targetAnimal={winningAnimal}
+                onResult={handleRouletteResult}
               />
             </div>
 
@@ -115,6 +172,14 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+
+        {/* Modal del Ganador */}
+        <WinnerModal 
+          isOpen={showWinnerModal}
+          onClose={handleCloseWinnerModal}
+          winningAnimal={winningAnimal}
+          roundNumber={currentRound?.round_number}
+        />
 
         <FooterLinks />
       </>

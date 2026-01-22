@@ -1,0 +1,168 @@
+'use client'
+
+import { useEffect, useState, useCallback } from 'react'
+import { supabase } from '@/src/infrastructure/config/supabase'
+import { ANIMALS, type Animal } from '@/lib/data/animals'
+
+export interface WinnerRecord {
+  id: string
+  round_number: number
+  winning_number: string
+  winning_animal: string
+  animal: Animal
+  created_at: string
+}
+
+interface UseWinnersHistoryReturn {
+  winners: WinnerRecord[]
+  isLoading: boolean
+  error: string | null
+  addPendingWinner: () => void // Función para agregar el ganador pendiente
+  hasPendingWinner: boolean
+}
+
+export function useWinnersHistory(limit: number = 10): UseWinnersHistoryReturn {
+  const [winners, setWinners] = useState<WinnerRecord[]>([])
+  const [pendingWinner, setPendingWinner] = useState<WinnerRecord | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  // Función para obtener el animal por su número
+  const getAnimalByNumber = useCallback((number: string): Animal | null => {
+    return ANIMALS.find(animal => animal.number === number) || null
+  }, [])
+
+  // Función para transformar los datos de la ronda a WinnerRecord
+  const transformToWinnerRecord = useCallback((round: any): WinnerRecord | null => {
+    if (!round.winning_number) return null
+    
+    const animal = getAnimalByNumber(round.winning_number)
+    if (!animal) return null
+
+    return {
+      id: round.id,
+      round_number: round.round_number,
+      winning_number: round.winning_number,
+      winning_animal: round.winning_animal || animal.name,
+      animal,
+      created_at: round.created_at
+    }
+  }, [getAnimalByNumber])
+
+  // Cargar historial inicial
+  const fetchWinnersHistory = useCallback(async () => {
+    try {
+      const { data, error: fetchError } = await supabase
+        .from('game_rounds')
+        .select('id, round_number, winning_number, winning_animal, created_at')
+        .not('winning_number', 'is', null)
+        .order('round_number', { ascending: false })
+        .limit(limit)
+
+      if (fetchError) throw fetchError
+
+      if (data) {
+        const transformedWinners = data
+          .map(transformToWinnerRecord)
+          .filter((w): w is WinnerRecord => w !== null)
+        
+        setWinners(transformedWinners)
+        console.log('📜 Historial de ganadores cargado:', transformedWinners.length)
+      }
+    } catch (err) {
+      console.error('Error fetching winners history:', err)
+      setError('Error al cargar el historial')
+    } finally {
+      setIsLoading(false)
+    }
+  }, [limit, transformToWinnerRecord])
+
+  // Suscripción a Realtime
+  useEffect(() => {
+    fetchWinnersHistory()
+
+    // Suscribirse a cambios en game_rounds
+    const channel = supabase
+      .channel('winners_history_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'game_rounds'
+        },
+        (payload) => {
+          console.log('🏆 Cambio detectado para historial:', payload.eventType)
+
+          if (payload.eventType === 'UPDATE') {
+            const updatedRound = payload.new as any
+            
+            // Si se agregó un winning_number, guardarlo como pendiente (no mostrar aún)
+            if (updatedRound.winning_number) {
+              const newWinner = transformToWinnerRecord(updatedRound)
+              
+              if (newWinner) {
+                // Verificar si ya existe en el historial
+                setWinners(prev => {
+                  const exists = prev.some(w => w.id === newWinner.id)
+                  if (exists) {
+                    // Si ya existe, actualizar
+                    return prev.map(w => w.id === newWinner.id ? newWinner : w)
+                  }
+                  // Si no existe, guardarlo como pendiente para agregarlo después del spin
+                  console.log('🏆 Ganador pendiente (esperando fin del spin):', newWinner.winning_animal)
+                  setPendingWinner(newWinner)
+                  return prev
+                })
+              }
+            }
+          }
+
+          if (payload.eventType === 'INSERT') {
+            const newRound = payload.new as any
+            
+            // Si la nueva ronda ya tiene ganador (poco común pero posible)
+            if (newRound.winning_number) {
+              const newWinner = transformToWinnerRecord(newRound)
+              
+              if (newWinner) {
+                // Guardarlo como pendiente
+                setPendingWinner(newWinner)
+              }
+            }
+          }
+        }
+      )
+      .subscribe((status) => {
+        console.log('📡 Suscripción historial:', status)
+      })
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [fetchWinnersHistory, transformToWinnerRecord, limit])
+
+  // Función para agregar el ganador pendiente al historial (llamar cuando termine el spin)
+  const addPendingWinner = useCallback(() => {
+    if (pendingWinner) {
+      setWinners(prev => {
+        const exists = prev.some(w => w.id === pendingWinner.id)
+        if (exists) {
+          return prev
+        }
+        const updated = [pendingWinner, ...prev].slice(0, limit)
+        console.log('🏆 Ganador agregado al historial:', pendingWinner.winning_animal)
+        return updated
+      })
+      setPendingWinner(null)
+    }
+  }, [pendingWinner, limit])
+
+  return {
+    winners,
+    isLoading,
+    error,
+    addPendingWinner,
+    hasPendingWinner: pendingWinner !== null
+  }
+}
