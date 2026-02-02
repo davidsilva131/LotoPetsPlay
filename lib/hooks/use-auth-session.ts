@@ -93,6 +93,7 @@ export function useAuthSession() {
               documentType: profile.document_type,
               documentNumber: profile.document_number,
               createdAt: new Date(profile.created_at),
+              balance: profile.balance || 0,
             });
           } else {
             // Si no hay perfil pero hay sesión, usar datos básicos del user
@@ -165,6 +166,7 @@ export function useAuthSession() {
             documentType: profile.document_type,
             documentNumber: profile.document_number,
             createdAt: new Date(profile.created_at),
+            balance: profile.balance || 0,
           });
         }
       } else if (event === 'SIGNED_OUT') {
