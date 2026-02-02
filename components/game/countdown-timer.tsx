@@ -23,10 +23,12 @@ export function CountdownTimer({ timeRemaining, status, roundNumber }: Countdown
 
   const getStatusText = (): string => {
     switch (status) {
+      case 'active':
       case 'betting':
         return 'Apuestas abiertas'
       case 'spinning':
         return '¡Girando!'
+      case 'finished':
       case 'completed':
         return 'Ronda finalizada'
       case 'pending':
@@ -38,10 +40,12 @@ export function CountdownTimer({ timeRemaining, status, roundNumber }: Countdown
 
   const getStatusColor = (): string => {
     switch (status) {
+      case 'active':
       case 'betting':
         return isUrgent ? 'text-red-400' : 'text-green-400'
       case 'spinning':
         return 'text-yellow-400'
+      case 'finished':
       case 'completed':
         return 'text-purple-400'
       default:
@@ -56,7 +60,7 @@ export function CountdownTimer({ timeRemaining, status, roundNumber }: Countdown
         <div 
           className={`
             text-5xl md:text-6xl font-bold font-mono tracking-wider
-            ${isUrgent && status === 'betting' ? 'animate-pulse text-red-500' : 'text-white'}
+            ${isUrgent && (status === 'betting' || status === 'active') ? 'animate-pulse text-red-500' : 'text-white'}
             ${status === 'spinning' ? 'animate-bounce text-yellow-400' : ''}
           `}
         >
@@ -66,7 +70,7 @@ export function CountdownTimer({ timeRemaining, status, roundNumber }: Countdown
               <span>GIRANDO</span>
               <span className="animate-spin">🎰</span>
             </span>
-          ) : status === 'completed' ? (
+          ) : (status === 'completed' || status === 'finished') ? (
             <span>RESULTADO</span>
           ) : (
             formatTime(timeRemaining)

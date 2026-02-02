@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { supabase } from '@/src/infrastructure/config/supabase'
 import { ANIMALS, type Animal } from '@/lib/data/animals'
 
-export type GameStatus = 'pending' | 'betting' | 'spinning' | 'completed'
+export type GameStatus = 'pending' | 'active' | 'betting' | 'spinning' | 'finished' | 'completed'
 
 export interface GameRound {
   id: string
@@ -40,6 +40,7 @@ export function useGameRound(): UseGameRoundReturn {
   const [timeRemaining, setTimeRemaining] = useState(0)
   const [shouldSpin, setShouldSpin] = useState(false)
   const [winningAnimal, setWinningAnimal] = useState<Animal | null>(null)
+  const [hasCalledFinish, setHasCalledFinish] = useState(false)
 
   // Función para obtener el animal por su número
   const getAnimalByNumber = useCallback((number: string): Animal | null => {
@@ -182,24 +183,26 @@ export function useGameRound(): UseGameRoundReturn {
 
             setCurrentRound(updatedRound)
 
-            // Si cambió a 'spinning' o se agregó winning_number, disparar la animación
-            if (
+            // Si cambió a 'finished' y tiene winning_number, disparar la animación
+            // Soportamos tanto 'finished' (nuevo) como 'spinning'/'completed' (legacy)
+            const statusChangedToFinished = 
+              (oldRound.status !== 'finished' && updatedRound.status === 'finished') ||
               (oldRound.status !== 'spinning' && updatedRound.status === 'spinning') ||
-              (!oldRound.winning_number && updatedRound.winning_number)
-            ) {
-              console.log('🎡 ¡Iniciando spin! Animal ganador:', updatedRound.winning_animal)
+              (oldRound.status !== 'completed' && updatedRound.status === 'completed')
+            
+            const winningNumberAdded = !oldRound.winning_number && updatedRound.winning_number
+
+            if (statusChangedToFinished || winningNumberAdded) {
+              console.log('🎡 ¡Ronda finalizada! Animal ganador:', updatedRound.winning_animal)
               
               if (updatedRound.winning_number) {
                 const animal = getAnimalByNumber(updatedRound.winning_number)
-                setWinningAnimal(animal)
-                setShouldSpin(true)
+                if (animal) {
+                  console.log('🎰 Disparando spin hacia:', animal.name)
+                  setWinningAnimal(animal)
+                  setShouldSpin(true)
+                }
               }
-            }
-
-            // Si cambió a 'completed', asegurarse de mostrar el resultado
-            if (updatedRound.status === 'completed' && updatedRound.winning_number) {
-              const animal = getAnimalByNumber(updatedRound.winning_number)
-              setWinningAnimal(animal)
             }
           }
         }
@@ -259,18 +262,35 @@ export function useGameRound(): UseGameRoundReturn {
     setTimeRemaining(initialRemaining)
 
     // Actualizar cada segundo
-    const interval = setInterval(() => {
+    const interval = setInterval(async () => {
       const remaining = calculateTimeRemaining()
       setTimeRemaining(remaining)
       
-      // Si llegó a 0, podría ser momento de girar
-      if (remaining === 0 && currentRound?.status === 'betting') {
-        console.log('⏰ Tiempo agotado, esperando resultado del servidor...')
+      // Si llegó a 0, llamar al backend para acelerar la finalización (una sola vez)
+      if (remaining === 0 && !hasCalledFinish && (currentRound?.status === 'betting' || currentRound?.status === 'active')) {
+        console.log('⏰ Tiempo agotado, solicitando finalización al servidor...')
+        setHasCalledFinish(true)
+        
+        try {
+          const { error } = await supabase.rpc('check_and_finish_round')
+          if (error) {
+            console.error('Error al solicitar finalización:', error)
+          } else {
+            console.log('✅ Solicitud de finalización enviada')
+          }
+        } catch (err) {
+          console.error('Error en check_and_finish_round:', err)
+        }
+      }
+      
+      // Reset flag cuando hay tiempo restante (nueva ronda)
+      if (remaining > 0 && hasCalledFinish) {
+        setHasCalledFinish(false)
       }
     }, 1000)
 
     return () => clearInterval(interval)
-  }, [currentRound?.end_time, currentRound?.start_time, currentRound?.status])
+  }, [currentRound?.end_time, currentRound?.start_time, currentRound?.status, hasCalledFinish])
 
   const resetSpin = useCallback(() => {
     setShouldSpin(false)

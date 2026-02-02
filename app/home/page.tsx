@@ -4,6 +4,8 @@ import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuthStore } from '@/lib/store/auth-store'
 import { useGameRound } from '@/lib/hooks/use-game-round'
+import { usePlaceBet } from '@/lib/hooks/use-place-bet'
+import { useBalanceRealtime } from '@/lib/hooks/use-balance-realtime'
 import Image from 'next/image'
 import { Navbar } from '@/components/home'
 import { FooterLinks } from '@/components/home/footer-links'
@@ -16,11 +18,13 @@ export default function HomePage() {
   const router = useRouter()
   const [isSpinning, setIsSpinning] = useState(false)
   const [result, setResult] = useState<Animal | null>(null)
-  const [betAmount, setBetAmount] = useState('')
   const [showWinnerModal, setShowWinnerModal] = useState(false)
   
   // Ref para el componente de historial de ganadores
   const winnersHistoryRef = useRef<WinnersHistoryRef>(null)
+
+  // Hook para suscribirse a cambios de balance en tiempo real
+  useBalanceRealtime()
 
   // Hook para manejar las rondas del juego en tiempo real
   const {
@@ -32,6 +36,16 @@ export default function HomePage() {
     shouldSpin,
     resetSpin
   } = useGameRound()
+
+  // Hook para manejar apuestas
+  const {
+    placeBet,
+    userBets,
+    totalBetInRound,
+    isLoading: isPlacingBet,
+    gameSettings,
+    refreshBets
+  } = usePlaceBet(currentRound?.id || null)
 
   // Efecto para iniciar el spin cuando llega un resultado
   useEffect(() => {
@@ -53,12 +67,23 @@ export default function HomePage() {
     
     // Mostrar modal con el resultado
     setShowWinnerModal(true)
-  }, [resetSpin])
+    
+    // Refrescar apuestas para ver resultados
+    refreshBets()
+  }, [resetSpin, refreshBets])
 
   // Cerrar modal
   const handleCloseWinnerModal = useCallback(() => {
     setShowWinnerModal(false)
   }, [])
+
+  // Handler para realizar apuestas
+  const handlePlaceBet = useCallback(async (animalNumber: string, animalName: string, amount: number) => {
+    const response = await placeBet(animalNumber, animalName, amount)
+    if (!response.success) {
+      throw new Error(response.error)
+    }
+  }, [placeBet])
 
   useEffect(() => {
     
@@ -163,11 +188,13 @@ export default function HomePage() {
             {/* Tablero de Apuestas */}
             <div className="mt-8">
               <BettingBoard 
-                userBalance={15650.00}
-                onPlaceBet={(amount, numbers) => {
-                  console.log('Apuesta realizada:', { amount, numbers })
-                  // Aquí implementarías la lógica de apuesta
-                }}
+                userBalance={user?.balance ?? 0}
+                roundStatus={currentRound?.status || 'pending'}
+                gameSettings={gameSettings}
+                userBets={userBets}
+                totalBetInRound={totalBetInRound}
+                isLoading={isPlacingBet}
+                onPlaceBet={handlePlaceBet}
               />
             </div>
           </div>
