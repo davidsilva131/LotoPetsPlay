@@ -71,13 +71,23 @@ export function BettingBoard({
       ? parts[0] + '.' + parts.slice(1).join('')
       : cleaned
     
-    setBetAmount(formatted)
+    // Limitar al máximo permitido (el menor entre: balance, maxBet y remainingBudget)
+    const numValue = parseFloat(formatted) || 0
+    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget)
+    
+    if (numValue > maxAllowed) {
+      setBetAmount(maxAllowed.toString())
+    } else {
+      setBetAmount(formatted)
+    }
     setError(null)
   }
 
   const adjustBetAmount = (delta: number) => {
     const current = parseFloat(betAmount) || 0
-    const newAmount = Math.max(0, current + delta)
+    // Limitar al máximo permitido (el menor entre: balance, maxBet y remainingBudget)
+    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget)
+    const newAmount = Math.max(0, Math.min(current + delta, maxAllowed))
     setBetAmount(newAmount.toString())
     setError(null)
   }
