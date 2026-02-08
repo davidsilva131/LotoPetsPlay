@@ -93,7 +93,7 @@ export function Navbar() {
                   {user?.firstName || 'Usuario'}
                 </span>
                 <button 
-                  onClick={() => showToast.info('Funcionalidad en desarrollo')}
+                  onClick={() => router.push('/profile')}
                   className="text-white/70 hover:text-white text-[10px] md:text-xs underline decoration-dotted underline-offset-2 transition-colors"
                   title="Editar perfil"
                 >

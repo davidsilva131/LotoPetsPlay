@@ -44,8 +44,15 @@ export function useAuthSession() {
   
   // Usar ref para rastrear si ya detectamos un flujo de recovery
   const isRecoveryModeRef = useRef(false);
+  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    // Timeout de seguridad: si después de 5 segundos sigue en loading, forzar a false
+    loadingTimeoutRef.current = setTimeout(() => {
+      console.warn('⚠️ [AUTH-SESSION] Timeout de seguridad - forzando setLoading(false)');
+      setLoading(false);
+    }, 5000);
+
     // Verificar inmediatamente si estamos en flujo de recovery
     const isRecoveryFlow = isPasswordRecoveryFlow();
     
@@ -92,6 +99,8 @@ export function useAuthSession() {
               phoneNumber: profile.phone_number,
               documentType: profile.document_type,
               documentNumber: profile.document_number,
+              username: profile.username,
+              profileImage: profile.avatar_url,
               createdAt: new Date(profile.created_at),
               balance: profile.balance || 0,
             });
@@ -115,7 +124,14 @@ export function useAuthSession() {
         }
       } catch (error) {
         console.error('❌ [AUTH-SESSION] Error al verificar sesión:', error);
+        // En caso de error, asegurar que se cierre sesión
+        logout();
       } finally {
+        // Limpiar timeout de seguridad
+        if (loadingTimeoutRef.current) {
+          clearTimeout(loadingTimeoutRef.current);
+          loadingTimeoutRef.current = null;
+        }
         setLoading(false);
       }
     };
@@ -165,6 +181,8 @@ export function useAuthSession() {
             phoneNumber: profile.phone_number,
             documentType: profile.document_type,
             documentNumber: profile.document_number,
+            username: profile.username,
+            profileImage: profile.avatar_url,
             createdAt: new Date(profile.created_at),
             balance: profile.balance || 0,
           });
@@ -178,6 +196,10 @@ export function useAuthSession() {
       } else if (event === 'USER_UPDATED') {
         // Usuario actualizó sus datos (ej: cambio de contraseña exitoso)
         console.log('👤 [AUTH-SESSION] Usuario actualizado');
+      // Limpiar timeout al desmontar
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
         // Después de actualizar contraseña, resetear modo recovery
         isRecoveryModeRef.current = false;
       }

@@ -63,8 +63,9 @@ export async function middleware(request: NextRequest) {
   // Verificar autenticación para rutas protegidas
   const { data: { session } } = await supabase.auth.getSession()
 
-  // Rutas protegidas que requieren autenticación
-  const protectedRoutes = ['/dashboard', '/profile', '/settings']
+  // Rutas protegidas que requieren autenticación en el middleware
+  // Nota: /profile usa ProtectedRoute en el cliente, no necesita protección aquí
+  const protectedRoutes = ['/dashboard', '/settings']
   const isProtectedRoute = protectedRoutes.some(route => 
     request.nextUrl.pathname.startsWith(route)
   )

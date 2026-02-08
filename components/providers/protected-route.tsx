@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
 
@@ -13,8 +13,25 @@ interface ProtectedRouteProps {
  * Componente para proteger rutas que requieren autenticación
  */
 export function ProtectedRoute({ children, redirectTo = '/' }: ProtectedRouteProps) {
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, setLoading } = useAuthStore();
   const router = useRouter();
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    // Timeout de seguridad: si después de 3 segundos sigue en loading, forzar a false
+    if (isLoading) {
+      timeoutRef.current = setTimeout(() => {
+        console.warn('⚠️ [PROTECTED-ROUTE] Timeout de seguridad - forzando setLoading(false)');
+        setLoading(false);
+      }, 3000);
+    }
+
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, [isLoading, setLoading]);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
