@@ -117,7 +117,7 @@ export function Navbar() {
                     {/* Info del usuario */}
                     <div className="hidden md:flex flex-col items-start">
                       <span className="text-white font-semibold text-sm leading-tight">
-                        {user?.firstName} {user?.lastName}
+                        {user?.username || `${user?.firstName} ${user?.lastName}`}
                       </span>
                       <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-500/30 text-xs mt-1 font-semibold">
                         {formattedBalance}
@@ -147,10 +147,10 @@ export function Navbar() {
                       </Avatar>
                       <div className="flex flex-col">
                         <p className="text-sm font-semibold text-gray-900">
-                          {user?.firstName} {user?.lastName}
+                          {user?.username || `${user?.firstName} ${user?.lastName}`}
                         </p>
                         <p className="text-xs text-gray-500">
-                          {user?.username ? `@${user.username}` : user?.email}
+                          {user?.email}
                         </p>
                       </div>
                     </div>
