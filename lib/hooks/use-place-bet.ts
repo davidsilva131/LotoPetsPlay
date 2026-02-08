@@ -54,6 +54,19 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     refreshBets()
   }, [refreshBets])
 
+  // Hook para refrescar cuando la ventana vuelve a estar visible
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        console.log('🔄 Página visible, refrescando apuestas...')
+        refreshBets()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [refreshBets])
+
   // Suscribirse a cambios en las apuestas del usuario
   useEffect(() => {
     if (!user?.id || !roundId) return

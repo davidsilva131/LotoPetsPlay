@@ -19,6 +19,7 @@ interface UseWinnersHistoryReturn {
   error: string | null
   addPendingWinner: () => void // Función para agregar el ganador pendiente
   hasPendingWinner: boolean
+  refresh: () => void // Nueva función para refrescar datos manualmente
 }
 
 export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
@@ -85,6 +86,19 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
       setIsLoading(false)
     }
   }, [limit, transformToWinnerRecord])
+
+  // Hook para refrescar cuando la ventana vuelve a estar visible
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        console.log('🔄 Página visible, refrescando historial...')
+        fetchWinnersHistory()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [fetchWinnersHistory])
 
   // Suscripción a Realtime
   useEffect(() => {
@@ -180,11 +194,17 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
     }
   }, [pendingWinner, limit])
 
+  const refresh = useCallback(() => {
+    console.log('🔄 Refrescando historial de ganadores...')
+    fetchWinnersHistory()
+  }, [fetchWinnersHistory])
+
   return {
     winners,
     isLoading,
     error,
     addPendingWinner,
-    hasPendingWinner: pendingWinner !== null
+    hasPendingWinner: pendingWinner !== null,
+    refresh
   }
 }

@@ -34,7 +34,8 @@ export default function HomePage() {
     timeRemaining,
     winningAnimal,
     shouldSpin,
-    resetSpin
+    resetSpin,
+    refresh: refreshGameRound
   } = useGameRound()
 
   // Hook para manejar apuestas
@@ -46,6 +47,18 @@ export default function HomePage() {
     gameSettings,
     refreshBets
   } = usePlaceBet(currentRound?.id || null)
+
+  // Efecto para refrescar todos los datos cuando el usuario regresa a la página
+  useEffect(() => {
+    const handleFocus = () => {
+      console.log('🔄 Usuario regresó a la página, refrescando todos los datos...')
+      refreshGameRound()
+      refreshBets()
+    }
+
+    window.addEventListener('focus', handleFocus)
+    return () => window.removeEventListener('focus', handleFocus)
+  }, [refreshGameRound, refreshBets])
 
   // Efecto para iniciar el spin cuando llega un resultado
   useEffect(() => {

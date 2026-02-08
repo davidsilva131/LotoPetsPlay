@@ -13,7 +13,7 @@ export interface WinnersHistoryRef {
 
 export const WinnersHistory = forwardRef<WinnersHistoryRef, WinnersHistoryProps>(
   function WinnersHistory({ limit = 20 }, ref) {
-    const { winners, isLoading, addPendingWinner } = useWinnersHistory(limit)
+    const { winners, isLoading, addPendingWinner, refresh } = useWinnersHistory(limit)
     const scrollContainerRef = useRef<HTMLDivElement>(null)
     const [canScrollLeft, setCanScrollLeft] = useState(false)
     const [canScrollRight, setCanScrollRight] = useState(true)

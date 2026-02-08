@@ -30,6 +30,7 @@ interface UseGameRoundReturn {
   winningAnimal: Animal | null
   shouldSpin: boolean
   resetSpin: () => void
+  refresh: () => void // Nueva función para refrescar datos manualmente
 }
 
 export function useGameRound(): UseGameRoundReturn {
@@ -127,6 +128,19 @@ export function useGameRound(): UseGameRoundReturn {
       setIsLoading(false)
     }
   }, [getAnimalByNumber])
+
+  // Hook para refrescar cuando la ventana vuelve a estar visible
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        console.log('🔄 Página visible, refrescando datos...')
+        fetchCurrentRound()
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [fetchCurrentRound])
 
   // Suscripción a Realtime
   useEffect(() => {
@@ -296,6 +310,11 @@ export function useGameRound(): UseGameRoundReturn {
     setShouldSpin(false)
   }, [])
 
+  const refresh = useCallback(() => {
+    console.log('🔄 Refrescando datos de ronda...')
+    fetchCurrentRound()
+  }, [fetchCurrentRound])
+
   return {
     currentRound,
     previousRound,
@@ -304,6 +323,7 @@ export function useGameRound(): UseGameRoundReturn {
     timeRemaining,
     winningAnimal,
     shouldSpin,
-    resetSpin
+    resetSpin,
+    refresh
   }
 }
