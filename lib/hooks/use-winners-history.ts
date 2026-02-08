@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { supabase } from '@/src/infrastructure/config/supabase'
 import { ANIMALS, type Animal } from '@/lib/data/animals'
 
@@ -26,6 +26,7 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
   const [pendingWinner, setPendingWinner] = useState<WinnerRecord | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   // Función para obtener el animal por su número
   const getAnimalByNumber = useCallback((number: string): Animal | null => {
@@ -52,6 +53,8 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
   // Cargar historial inicial
   const fetchWinnersHistory = useCallback(async () => {
     try {
+      setIsLoading(true)
+      
       const { data, error: fetchError } = await supabase
         .from('game_rounds')
         .select('id, round_number, winning_number, winning_animal, created_at')
@@ -72,13 +75,28 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
     } catch (err) {
       console.error('Error fetching winners history:', err)
       setError('Error al cargar el historial')
+      setWinners([]) // Establecer array vacío en caso de error
     } finally {
+      // Limpiar timeout de seguridad
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current)
+        loadingTimeoutRef.current = null
+      }
       setIsLoading(false)
     }
   }, [limit, transformToWinnerRecord])
 
   // Suscripción a Realtime
   useEffect(() => {
+    // Timeout de seguridad: si después de 5 segundos sigue en loading, forzar a false
+    loadingTimeoutRef.current = setTimeout(() => {
+      console.warn('⚠️ [WINNERS-HISTORY] Timeout de seguridad - forzando setIsLoading(false)')
+      setIsLoading(false)
+      if (winners.length === 0) {
+        setWinners([]) // Asegurar que el array esté inicializado
+      }
+    }, 5000)
+
     fetchWinnersHistory()
 
     // Suscribirse a cambios en game_rounds
@@ -139,6 +157,10 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
 
     return () => {
       supabase.removeChannel(channel)
+      // Limpiar timeout al desmontar
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current)
+      }
     }
   }, [fetchWinnersHistory, transformToWinnerRecord, limit])
 
