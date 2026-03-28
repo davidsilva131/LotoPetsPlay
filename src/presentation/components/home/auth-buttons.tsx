@@ -10,6 +10,7 @@ import type { LoginCredentials, RegisterData, PasswordResetRequest } from '@/src
 import { registerUserUseCase, loginUserUseCase, requestPasswordResetUseCase } from '@/src/infrastructure/di/container'
 import { showToast } from '@/lib/utils/toast'
 import { useAuthStore } from '@/lib/store/auth-store'
+import { supabase } from '@/src/infrastructure/config/supabase'
 
 export function AuthButtons() {
   console.log('🎯 [AUTH-BUTTONS] Componente montado - VERSION NUEVA CON ZUSTAND')
@@ -53,6 +54,34 @@ export function AuthButtons() {
         isAuthenticated: state.isAuthenticated,
         user: state.user?.email
       })
+      // Crear perfil si no existe
+      try {
+        const { id, email, firstName, lastName, phoneNumber, documentType, documentNumber, username, avatar_url } = result.user;
+        const { data: existingProfile } = await supabase
+          .from('profiles')
+          .select('id')
+          .eq('id', id)
+          .single();
+
+        if (!existingProfile) {
+          await supabase.from('profiles').insert([{
+            id,
+            email,
+            first_name: firstName || '',
+            last_name: lastName || '',
+            phone_number: phoneNumber || '',
+            document_type: documentType || '',
+            document_number: documentNumber || '',
+            username: username || '',
+            avatar_url: avatar_url || '',
+            is_online: true,
+            balance: 0
+          }]);
+          console.log('✅ Perfil creado en Supabase');
+        }
+      } catch (error) {
+        console.error('❌ Error creando perfil:', error instanceof Error ? error.message : error);
+      }
     }
     
     showToast.loginSuccess(result.user?.firstName || 'Usuario')

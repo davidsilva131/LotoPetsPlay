@@ -18,16 +18,54 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async register(data: RegisterData): Promise<AuthResponse> {
+    // Validar email duplicado
+    const { data: emailExists, error: emailError } = await supabaseAdmin
+      .from('profiles')
+      .select('id')
+      .eq('email', sanitizeEmail(data.email))
+      .maybeSingle();
+    if (emailExists) {
+      await authLogger.log({
+        eventType: AuthEventType.REGISTER_FAILED,
+        email: data.email,
+        success: false,
+        errorMessage: 'El correo ya está registrado.',
+      });
+      return {
+        user: null,
+        error: 'email',
+      };
+    }
+
+    // Validar documento duplicado
+    const { data: docExists, error: docError } = await supabaseAdmin
+      .from('profiles')
+      .select('id')
+      .eq('document_number', sanitizeDocumentNumber(data.documentNumber))
+      .maybeSingle();
+    if (docExists) {
+      await authLogger.log({
+        eventType: AuthEventType.REGISTER_FAILED,
+        email: data.email,
+        success: false,
+        errorMessage: 'El documento ya está registrado.',
+      });
+      return {
+        user: null,
+        error: 'document_number',
+      };
+    }
+
     console.log('📡 AuthRepository.register - Iniciando registro en Supabase')
     console.log('📡 Datos recibidos:', { email: data.email, firstName: data.firstName })
-    
+
     // Log del intento de registro
     await authLogger.log({
       eventType: AuthEventType.REGISTER_ATTEMPT,
       email: data.email,
       success: false,
     })
-    
+
     try {
       // Sanitizar todos los datos de entrada
       const sanitizedData = {

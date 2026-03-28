@@ -11,4 +11,5 @@ export interface User {
   isOnline?: boolean
   balance?: number
   profileImage?: string
+  avatar_url?: string
 }
