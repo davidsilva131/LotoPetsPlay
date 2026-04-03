@@ -49,8 +49,8 @@ export default function Home() {
         </div>
         
         {/* Contenedor principal */}
-        <div className="flex items-center justify-center min-h-screen px-4 py-8">
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-20 max-w-7xl">
+        <div className="flex items-center justify-center min-h-screen px-4 py-10 sm:py-12">
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 w-full max-w-6xl">
             <HeroSection />
             <WinnersSection />
           </div>

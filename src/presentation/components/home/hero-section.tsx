@@ -7,16 +7,16 @@ import { Sponsors } from "./sponsors"
 
 export function HeroSection() {
   return (
-    <section className="flex flex-col items-start justify-center gap-8">
+    <section className="flex flex-col items-center lg:items-start justify-center gap-6 w-full lg:w-1/2">
       {/* Logo */}
-      <header className="mb-8">
+      <header>
         <Image 
           src="/assets/LotoPetsPlay.svg" 
           alt="Loto Pets Play"
           width={400}
           height={200}
           priority
-          className="w-full max-w-md"
+          className="w-full max-w-xs sm:max-w-sm md:max-w-md"
         />
       </header>
 
@@ -24,7 +24,7 @@ export function HeroSection() {
       <AuthButtons />
 
       {/* Estadísticas y Redes Sociales */}
-      <div className="flex gap-4 mb-8">
+      <div className="flex flex-wrap gap-4">
         <UserStatsComponent />
         <SocialLinksComponent />
       </div>
@@ -36,7 +36,7 @@ export function HeroSection() {
       <Sponsors />
 
       {/* Código */}
-      <footer className="text-white text-xs">
+      <footer className="text-white text-xs text-center lg:text-left">
         Todos los derechos reservados. Código de juego: <span className="font-bold">#91243152</span>
       </footer>
     </section>

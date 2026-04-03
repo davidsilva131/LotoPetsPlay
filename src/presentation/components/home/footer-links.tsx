@@ -8,7 +8,7 @@ const policyLinks = [
 
 export function FooterLinks() {
   return (
-    <nav className="flex gap-6 text-white text-sm mb-6" aria-label="Enlaces de políticas">
+    <nav className="flex flex-wrap justify-center lg:justify-start gap-x-4 gap-y-2 text-white text-sm" aria-label="Enlaces de políticas">
       {policyLinks.map((link, index) => (
         <span key={link.href}>
           <Link 
