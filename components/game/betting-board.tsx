@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Image from 'next/image'
 import { ANIMALS } from '@/lib/data/animals'
 import type { GameSettings, Bet } from '@/src/domain/entities/Bet'
 
@@ -171,7 +172,7 @@ export function BettingBoard({
                 key={bet.id} 
                 className="bg-blue-900/50 px-2 py-1 rounded text-xs text-white flex items-center gap-1"
               >
-                <span>{ANIMALS.find(a => a.number === bet.animalNumber)?.icon}</span>
+                {(() => { const a = ANIMALS.find(a => a.number === bet.animalNumber); return a ? <Image src={encodeURI(a.image)} alt={a.name} width={16} height={16} className="object-contain" /> : null })()}
                 <span>{bet.animalName}</span>
                 <span className="text-blue-300">${bet.betAmount.toFixed(2)}</span>
               </div>
@@ -181,8 +182,8 @@ export function BettingBoard({
       )}
 
       {/* Tablero de números */}
-      <div className="w-full overflow-x-auto mb-4 md:mb-6 -mx-3 md:mx-0 px-3 md:px-0">
-        <div className="inline-grid grid-cols-16 gap-0.5 min-w-max md:min-w-0 w-full">
+      <div className="w-full mb-4 md:mb-6">
+        <div className="grid grid-cols-16 gap-1 w-full">
           {ANIMALS.map((animal) => {
             const isSelected = selectedAnimal?.number === animal.number
             const existingBet = getExistingBet(animal.number)
@@ -194,7 +195,7 @@ export function BettingBoard({
                 onClick={() => handleAnimalClick(animal.number, animal.name)}
                 disabled={!bettingEnabled}
                 className={`
-                  w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 lg:w-14 lg:h-14 flex flex-col items-center justify-center
+                  w-full aspect-square flex flex-col items-center justify-center
                   border transition-all transform relative
                   ${!bettingEnabled 
                     ? 'opacity-50 cursor-not-allowed' 
@@ -209,10 +210,7 @@ export function BettingBoard({
                 `}
                 title={`${animal.name} (${animal.number})${hasBet ? ` - Apostado: $${existingBet.betAmount}` : ''}`}
               >
-                <span className="text-sm sm:text-base md:text-lg lg:text-xl leading-none">{animal.icon}</span>
-                <span className="text-white text-[6px] sm:text-[7px] md:text-[8px] lg:text-[9px] font-bold leading-none mt-0.5">
-                  {animal.number}
-                </span>
+                <div className="relative w-4/5 aspect-square"><Image src={encodeURI(animal.image)} alt={animal.name} fill className="object-contain" sizes="(max-width: 640px) 8vw, 6vw" /></div>
                 {/* Indicador de apuesta existente */}
                 {hasBet && (
                   <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
@@ -229,7 +227,7 @@ export function BettingBoard({
       {selectedAnimal && (
         <div className="mb-4 p-3 bg-yellow-900/30 border border-yellow-500/50 rounded-lg text-center">
           <span className="text-yellow-400 font-semibold">
-            {ANIMALS.find(a => a.number === selectedAnimal.number)?.icon} Apostando al: {selectedAnimal.name} ({selectedAnimal.number})
+{(() => { const a = ANIMALS.find(a => a.number === selectedAnimal.number); return a ? <Image src={encodeURI(a.image)} alt={a.name} width={20} height={20} className="object-contain inline-block mr-1" /> : null })()} Apostando al: {selectedAnimal.name} ({selectedAnimal.number})
             {isDogblette && <span className="ml-2 text-pink-400">🐕 ¡Dogblette 100x!</span>}
           </span>
         </div>

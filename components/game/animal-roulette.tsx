@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useCallback } from 'react'
+import Image from 'next/image'
 import { ANIMALS, type Animal } from '@/lib/data/animals'
 
 interface AnimalRouletteProps {
@@ -166,17 +167,19 @@ export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: A
 
                 {/* Contenido */}
                 <div className="relative z-10 flex flex-col items-center justify-center gap-1">
-                  <div className="text-4xl transform group-hover:scale-110 transition-transform">
-                    {animal.icon}
+                  <div className="transform group-hover:scale-110 transition-transform w-24 h-24 relative">
+                    <Image
+                      src={encodeURI(animal.image)}
+                      alt={animal.name}
+                      fill
+                      className="object-contain drop-shadow-lg"
+                      sizes="96px"
+                    />
                   </div>
                 </div>
               </div>
 
-              {/* Nombre y número */}
-              <div className="text-center mt-1">
-                <div className="text-white font-bold text-base">{animal.name}</div>
-                <div className="text-gray-400 text-xs">{animal.number}</div>
-              </div>
+
             </div>
           </div>
         ))}

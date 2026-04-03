@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef, useImperativeHandle, useRef, useState, useEffect } from 'react'
+import Image from 'next/image'
 import { useWinnersHistory, type WinnerRecord } from '@/lib/hooks/use-winners-history'
 
 interface WinnersHistoryProps {
@@ -151,18 +152,19 @@ function WinnerCard({ winner, isLatest = false }: WinnerCardProps) {
         </span>
       )}
 
-      {/* Emoji */}
-      <div className="text-3xl leading-none">
-        {winner.animal.icon}
-      </div>
-
-      {/* Número */}
-      <div className={`text-sm font-bold mt-1.5 ${isLatest ? 'text-yellow-400' : 'text-white'}`}>
-        #{winner.winning_number.padStart(2, '0')}
+      {/* Image */}
+      <div className="relative w-14 h-14 leading-none">
+        <Image
+          src={encodeURI(winner.animal.image)}
+          alt={winner.animal.name}
+          fill
+          className="object-contain"
+          sizes="56px"
+        />
       </div>
 
       {/* Nombre */}
-      <div className="text-[10px] text-gray-500 truncate max-w-[75px] text-center">
+      <div className="text-[10px] text-gray-400 truncate max-w-[75px] text-center mt-1.5">
         {winner.animal.name}
       </div>
     </div>

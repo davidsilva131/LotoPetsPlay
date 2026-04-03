@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { Animal } from '@/lib/data/animals'
 
@@ -62,8 +63,14 @@ export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: Win
             <div className="absolute inset-0 bg-yellow-500/30 rounded-full blur-3xl animate-pulse" />
             
             {/* Animal icon */}
-            <div className="relative text-9xl animate-bounce-slow">
-              {winningAnimal.icon}
+            <div className="relative w-40 h-40 animate-bounce-slow">
+              <Image
+                src={encodeURI(winningAnimal.image)}
+                alt={winningAnimal.name}
+                fill
+                className="object-contain"
+                sizes="160px"
+              />
             </div>
           </div>
 
