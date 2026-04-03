@@ -33,7 +33,7 @@ export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: Win
       <DialogContent className="bg-linear-to-br from-purple-900 via-purple-800 to-pink-900 border-2 border-yellow-500/50 max-w-md">
         <DialogHeader>
           <DialogTitle className="text-center text-2xl text-yellow-400 font-bold">
-            🎉 ¡Resultado de la Ronda{roundNumber ? ` #${roundNumber}` : ''}! 🎉
+            🎉 ¡Resultado de la Ronda! 🎉
           </DialogTitle>
         </DialogHeader>
 
@@ -72,18 +72,6 @@ export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: Win
                 sizes="160px"
               />
             </div>
-          </div>
-
-          {/* Número y nombre */}
-          <div className="mt-6 text-center">
-            <div className="flex items-center justify-center gap-3">
-              <span className="text-5xl font-bold text-yellow-400 drop-shadow-lg">
-                #{winningAnimal.number}
-              </span>
-            </div>
-            <h2 className="text-3xl font-bold text-white mt-2 drop-shadow-lg">
-              {winningAnimal.name}
-            </h2>
           </div>
 
           {/* Mensaje */}

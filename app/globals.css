@@ -40,6 +40,9 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* Extra-small breakpoint for very small phones */
+  --breakpoint-xs: 475px;
   
   /* ============================================ */
   /* Custom Brand Colors - Loto Pets Play        */

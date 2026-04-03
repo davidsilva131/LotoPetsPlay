@@ -183,7 +183,7 @@ export function BettingBoard({
 
       {/* Tablero de números */}
       <div className="w-full mb-4 md:mb-6">
-        <div className="grid grid-cols-16 gap-1 w-full">
+        <div className="grid grid-cols-5 xs:grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-16 gap-1 w-full">
           {ANIMALS.map((animal) => {
             const isSelected = selectedAnimal?.number === animal.number
             const existingBet = getExistingBet(animal.number)
@@ -196,25 +196,28 @@ export function BettingBoard({
                 disabled={!bettingEnabled}
                 className={`
                   w-full aspect-square flex flex-col items-center justify-center
-                  border transition-all transform relative
+                  border transition-all transform relative rounded-sm
                   ${!bettingEnabled 
                     ? 'opacity-50 cursor-not-allowed' 
-                    : 'hover:scale-110 hover:z-10'
+                    : 'active:scale-95 hover:scale-105 hover:z-10'
                   }
                   ${isSelected 
                     ? 'border-yellow-400 bg-yellow-500/30 scale-105 z-10 ring-2 ring-yellow-400' 
                     : hasBet
                       ? 'border-green-400 bg-green-500/20'
-                      : 'border-white hover:border-yellow-300 bg-black/40'
+                      : 'border-white/40 hover:border-yellow-300 bg-black/40'
                   }
                 `}
                 title={`${animal.name} (${animal.number})${hasBet ? ` - Apostado: $${existingBet.betAmount}` : ''}`}
               >
-                <div className="relative w-4/5 aspect-square"><Image src={encodeURI(animal.image)} alt={animal.name} fill className="object-contain" sizes="(max-width: 640px) 8vw, 6vw" /></div>
+                {/* Imagen */}
+                <div className="relative w-4/5 aspect-square">
+                  <Image src={encodeURI(animal.image)} alt={animal.name} fill className="object-contain" sizes="(max-width: 640px) 20vw, (max-width: 768px) 12vw, (max-width: 1024px) 10vw, 6vw" />
+                </div>
                 {/* Indicador de apuesta existente */}
                 {hasBet && (
-                  <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
-                    <span className="text-[6px] text-white">✓</span>
+                  <div className="absolute top-0.5 right-0.5 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
+                    <span className="text-[7px] text-white font-bold">✓</span>
                   </div>
                 )}
               </button>
@@ -234,9 +237,9 @@ export function BettingBoard({
       )}
 
       {/* Sección de apuesta */}
-      <div className="flex flex-col lg:flex-row items-center justify-center gap-2 md:gap-4">
+      <div className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-3">
         {/* Saldo */}
-        <div className="flex flex-col items-center bg-black/60 rounded-lg px-3 md:px-6 py-2 md:py-3 border border-gray-600">
+        <div className="flex flex-col items-center bg-black/60 rounded-lg px-4 md:px-6 py-2 md:py-3 border border-gray-600 w-full md:w-auto">
           <span className="text-gray-400 text-xs md:text-sm">USD</span>
           <span className="text-orange-400 text-lg md:text-2xl font-bold">
             ${userBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -245,7 +248,7 @@ export function BettingBoard({
         </div>
 
         {/* Apuesta Total */}
-        <div className="flex items-center gap-2 md:gap-4 bg-blue-900 rounded-lg px-3 md:px-6 py-2 md:py-3 flex-1 max-w-md w-full">
+        <div className="flex items-center gap-2 md:gap-4 bg-blue-900 rounded-lg px-3 md:px-6 py-2 md:py-3 flex-1 w-full md:max-w-sm lg:max-w-md">
           <button 
             onClick={() => adjustBetAmount(-1)}
             disabled={!bettingEnabled || amount <= 0}
@@ -280,7 +283,7 @@ export function BettingBoard({
         </div>
 
         {/* Ganancia Potencial */}
-        <div className="flex flex-col items-center bg-black/60 rounded-lg px-3 md:px-6 py-2 md:py-3 border border-gray-600">
+        <div className="flex flex-col items-center bg-black/60 rounded-lg px-4 md:px-6 py-2 md:py-3 border border-gray-600 w-full md:w-auto">
           <span className="text-gray-400 text-xs md:text-sm">USD</span>
           <span className="text-green-400 text-lg md:text-2xl font-bold">
             ${potentialWin.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -292,7 +295,7 @@ export function BettingBoard({
       </div>
 
       {/* Límites informativos */}
-      <div className="mt-3 flex justify-center gap-4 text-xs text-gray-400">
+      <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-gray-400">
         <span>Mín: ${minBet}</span>
         <span>Máx: ${maxBet}</span>
         <span>Disponible en ronda: ${remainingBudget.toFixed(2)}</span>

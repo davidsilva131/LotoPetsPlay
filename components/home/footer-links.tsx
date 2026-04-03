@@ -17,8 +17,8 @@ const helpLinks = [
 export function FooterLinks() {
   return (
     <footer className="bg-[#0A1628] border-t-4 border-[#F2D231] relative overflow-hidden">
-      {/* Batman dog decoration */}
-      <div className="absolute right-0 bottom-0 w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-full opacity-90 pointer-events-none">
+      {/* Batman dog decoration — hidden on mobile to avoid overlapping content */}
+      <div className="hidden md:block absolute right-0 bottom-0 w-56 h-56 lg:w-80 lg:h-80 xl:w-96 xl:h-full opacity-90 pointer-events-none">
         <Image 
           src="/assets/batman.svg" 
           alt="Batman Logo" 
@@ -28,10 +28,11 @@ export function FooterLinks() {
         />
       </div>
 
-      <div className="container mx-auto px-4 py-8 md:py-12 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+      <div className="container mx-auto px-4 sm:px-6 py-8 md:py-12 relative z-10">
+        {/* Main grid — 1 col on mobile, 2 on sm, 4 on lg */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
           {/* Logo and Description */}
-          <div className="space-y-4">
+          <div className="space-y-4 sm:col-span-2 lg:col-span-1">
             <div className="w-40">
               <Image 
                 src="/assets/LotoPetsPlay.svg" 
@@ -50,7 +51,7 @@ export function FooterLinks() {
           </div>
 
           {/* Information Section */}
-          <div className="flex flex-col mt-16">
+          <div className="flex flex-col lg:mt-16">
             <h3 className="text-[#F2D231] font-bold text-lg mb-4 uppercase">
               Información
             </h3>
@@ -68,7 +69,7 @@ export function FooterLinks() {
           </div>
 
           {/* Help Section */}
-          <div className="flex flex-col mt-16">
+          <div className="flex flex-col lg:mt-16">
             <h3 className="text-[#F2D231] font-bold text-lg mb-4 uppercase">
               Ayuda
             </h3>
@@ -86,26 +87,25 @@ export function FooterLinks() {
           </div>
 
           {/* Sponsored By Section */}
-          <div className="flex flex-col mt-16">
+          <div className="flex flex-col lg:mt-16">
             <h3 className="text-[#F2D231] font-bold text-lg mb-4 uppercase">
               Auspiciado por:
             </h3>
             <div className="flex justify-start">
-              {/* Logo Lotería del Táchira */}
-                <Image 
-                  src="/assets/loteria-tachira.svg" 
-                  alt="Lotería del Táchira" 
-                  width={120}
-                  height={120}
-                  className="w-20 h-20"
-                />
+              <Image 
+                src="/assets/loteria-tachira.svg" 
+                alt="Lotería del Táchira" 
+                width={120}
+                height={120}
+                className="w-20 h-20"
+              />
             </div>
           </div>
         </div>
 
-        {/* Línea horizontal con todos los elementos */}
-        <div className=" pt-6 mb-6">
-          <div className="flex items-center justify-start gap-24 flex-wrap">
+        {/* Bottom bar */}
+        <div className="border-t border-white/10 pt-6 mb-6">
+          <div className="flex flex-wrap items-center gap-6 md:gap-8 justify-between md:justify-start">
             <SocialLinks />
             
             <div className="flex items-center gap-2">
@@ -138,20 +138,18 @@ export function FooterLinks() {
                 <p className="text-[#F2D231] font-bold text-[10px] uppercase leading-tight">Desarrollado</p>
                 <p className="text-[#F2D231] font-bold text-[10px] uppercase leading-tight">por:</p>
               </div>
-              <div>
-                <Image 
-                  src="/assets/fibu-white.svg" 
-                  alt="Fishing Bugs" 
-                  width={100}
-                  height={25}
-                />
-              </div>
+              <Image 
+                src="/assets/fibu-white.svg" 
+                alt="Fishing Bugs" 
+                width={100}
+                height={25}
+              />
             </div>
           </div>
         </div>
 
         {/* Copyright */}
-        <div className="pt-6 text-center">
+        <div className="pt-2 text-center">
           <p className="text-white text-xs">
             Todos los derechos reservados, código de permiso #33432143
           </p>
