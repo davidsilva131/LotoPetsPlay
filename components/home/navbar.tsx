@@ -49,8 +49,7 @@ export function Navbar() {
   }
 
   const handleRecharge = () => {
-    // TODO: Implementar funcionalidad de recarga
-    showToast.info('Funcionalidad en desarrollo')
+    router.push('/recharge')
   }
 
   // Formatear saldo
