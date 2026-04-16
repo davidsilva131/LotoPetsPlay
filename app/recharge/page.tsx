@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { ProtectedRoute } from '@/components/providers/protected-route'
 import { useAuthStore } from '@/lib/store/auth-store'
 import { Navbar } from '@/components/home/navbar'
@@ -18,7 +18,7 @@ export default function RechargePage() {
   )
 }
 
-type PaymentMethod = 'binance' | 'stripe' | 'pagomovil'
+type PaymentMethod = 'binance' | 'payu' | 'pagomovil'
 
 type BinanceNetwork = 'TRC20' | 'BEP20' | 'ERC20'
 
@@ -29,11 +29,7 @@ interface BinanceForm {
   proof: File | null
 }
 
-interface StripeForm {
-  cardName: string
-  cardNumber: string
-  expiry: string
-  cvv: string
+interface PayUForm {
   amount: string
 }
 
@@ -72,8 +68,18 @@ function RechargeContent() {
   const { user } = useAuthStore()
   const router = useRouter()
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('binance')
+  const searchParams = useSearchParams()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [successMessage, setSuccessMessage] = useState('')
+  const [payuError, setPayuError] = useState<string | null>(
+    searchParams.get('canceled') === 'true' ? 'El pago fue cancelado. Puedes intentarlo de nuevo.' : null
+  )
+
+  useEffect(() => {
+    if (searchParams.get('canceled') === 'true') {
+      setSelectedMethod('payu')
+    }
+  }, [searchParams])
 
   const [binanceForm, setBinanceForm] = useState<BinanceForm>({
     network: 'TRC20',
@@ -82,11 +88,7 @@ function RechargeContent() {
     proof: null,
   })
 
-  const [stripeForm, setStripeForm] = useState<StripeForm>({
-    cardName: '',
-    cardNumber: '',
-    expiry: '',
-    cvv: '',
+  const [payuForm, setPayuForm] = useState<PayUForm>({
     amount: '',
   })
 
@@ -98,19 +100,6 @@ function RechargeContent() {
     reference: '',
   })
 
-  // Format card number with spaces
-  const formatCardNumber = (value: string) => {
-    const digits = value.replace(/\D/g, '').slice(0, 16)
-    return digits.replace(/(\d{4})(?=\d)/g, '$1 ')
-  }
-
-  // Format expiry MM/YY
-  const formatExpiry = (value: string) => {
-    const digits = value.replace(/\D/g, '').slice(0, 4)
-    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`
-    return digits
-  }
-
   const handleBinanceSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
@@ -120,12 +109,58 @@ function RechargeContent() {
     setSuccessMessage('Pago enviado correctamente. Tu saldo será acreditado tras la verificación (5-15 minutos).')
   }
 
-  const handleStripeSubmit = async (e: React.FormEvent) => {
+  const handleCardSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setPayuError(null)
+
+    if (!payuForm.amount || Number(payuForm.amount) < 1) {
+      setPayuError('Por favor selecciona un monto válido.')
+      return
+    }
+
+    if (!user?.id) {
+      setPayuError('Debes iniciar sesión para recargar.')
+      return
+    }
+
     setIsSubmitting(true)
-    await new Promise(r => setTimeout(r, 1500))
-    setIsSubmitting(false)
-    setSuccessMessage('Pago con tarjeta procesado. Tu saldo será acreditado de inmediato.')
+    try {
+      const res = await fetch('/api/payu/create-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: payuForm.amount,
+          userId: user.id,
+          userEmail: user.email ?? null,
+          userName: user.firstName ? `${user.firstName} ${user.lastName ?? ''}`.trim() : null,
+        }),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok || !data.actionUrl || !data.formData) {
+        setPayuError(data.error ?? 'No se pudo iniciar el pago. Intenta de nuevo.')
+        setIsSubmitting(false)
+        return
+      }
+
+      // Submit hidden form to PayU Web Checkout
+      const form = document.createElement('form')
+      form.method = 'POST'
+      form.action = data.actionUrl
+      Object.entries(data.formData as Record<string, string>).forEach(([key, value]) => {
+        const input = document.createElement('input')
+        input.type  = 'hidden'
+        input.name  = key
+        input.value = value
+        form.appendChild(input)
+      })
+      document.body.appendChild(form)
+      form.submit()
+    } catch {
+      setPayuError('Error de conexión. Verifica tu internet e intenta de nuevo.')
+      setIsSubmitting(false)
+    }
   }
 
   const handlePagoMovilSubmit = async (e: React.FormEvent) => {
@@ -246,17 +281,17 @@ function RechargeContent() {
             <p className="text-white/50 text-[10px] sm:text-xs hidden sm:block">USDT Crypto</p>
           </button>
 
-          {/* Stripe */}
+          {/* PayU */}
           <button
-            onClick={() => setSelectedMethod('stripe')}
+            onClick={() => setSelectedMethod('payu')}
             className={`relative rounded-xl p-3 sm:p-4 border-2 text-center transition-all duration-200 cursor-pointer ${
-              selectedMethod === 'stripe'
-                ? 'border-[#635BFF] bg-[#635BFF]/15 shadow-lg shadow-[#635BFF]/20 scale-[1.02]'
+              selectedMethod === 'payu'
+                ? 'border-[#00A0AF] bg-[#00A0AF]/15 shadow-lg shadow-[#00A0AF]/20 scale-[1.02]'
                 : 'border-white/20 bg-white/5 hover:bg-white/10 hover:border-white/40'
             }`}
           >
-            {selectedMethod === 'stripe' && (
-              <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#635BFF] flex items-center justify-center">
+            {selectedMethod === 'payu' && (
+              <span className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-[#00A0AF] flex items-center justify-center">
                 <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                 </svg>
@@ -264,12 +299,13 @@ function RechargeContent() {
             )}
             <div className="flex justify-center mb-2">
               <svg className="w-8 h-8 sm:w-10 sm:h-10" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect width="60" height="60" rx="8" fill="#635BFF"/>
-                <path d="M30.02 20.5c-3.44 0-5.52 1.62-5.52 4.38 0 3.05 2.42 4.1 4.96 5.04 1.8.68 2.68 1.1 2.68 2.06 0 .86-.76 1.38-2.04 1.38-1.84 0-3.38-.74-4.58-1.78l-2.18 2.96c1.56 1.46 3.64 2.32 6.6 2.32 3.74 0 6.02-1.8 6.02-4.74 0-3.12-2.48-4.14-5.04-5.08-1.72-.62-2.6-1.04-2.6-1.96 0-.72.66-1.18 1.7-1.18 1.44 0 2.82.6 3.86 1.4l2.04-2.96C34.84 21.38 32.6 20.5 30.02 20.5z" fill="white"/>
+                <rect width="60" height="60" rx="8" fill="#00A0AF"/>
+                <text x="8" y="38" fill="white" fontSize="20" fontWeight="bold" fontFamily="Arial">Pay</text>
+                <text x="37" y="38" fill="#FFD100" fontSize="20" fontWeight="bold" fontFamily="Arial">U</text>
               </svg>
             </div>
-            <p className={`text-xs sm:text-sm font-bold ${selectedMethod === 'stripe' ? 'text-[#635BFF]' : 'text-white/80'}`}>Stripe</p>
-            <p className="text-white/50 text-[10px] sm:text-xs hidden sm:block">Tarjeta crédito/débito</p>
+            <p className={`text-xs sm:text-sm font-bold ${selectedMethod === 'payu' ? 'text-[#00A0AF]' : 'text-white/80'}`}>Tarjeta</p>
+            <p className="text-white/50 text-[10px] sm:text-xs hidden sm:block">Crédito/Débito</p>
           </button>
 
           {/* Pago Móvil */}
@@ -308,7 +344,7 @@ function RechargeContent() {
           style={{
             borderColor:
               selectedMethod === 'binance' ? '#F0B90B'
-              : selectedMethod === 'stripe' ? '#635BFF'
+              : selectedMethod === 'payu' ? '#00A0AF'
               : '#CF142B',
           }}
         >
@@ -482,100 +518,28 @@ function RechargeContent() {
             </div>
           )}
 
-          {/* ── STRIPE ─────────────────────────────── */}
-          {selectedMethod === 'stripe' && (
+          {/* ── PAYU ─────────────────────────────── */}
+          {selectedMethod === 'payu' && (
             <div>
               {/* Header */}
-              <div className="bg-linear-to-r from-[#1a1560] to-[#3d37a8] px-6 py-5 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-white/10 border-2 border-[#635BFF] flex items-center justify-center shrink-0">
+              <div className="bg-linear-to-r from-[#006570] to-[#00A0AF] px-6 py-5 flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-white/10 border-2 border-white/40 flex items-center justify-center shrink-0">
                   <svg className="w-8 h-8" viewBox="0 0 60 60" fill="none">
-                    <rect width="60" height="60" rx="8" fill="#635BFF"/>
-                    <path d="M30.02 20.5c-3.44 0-5.52 1.62-5.52 4.38 0 3.05 2.42 4.1 4.96 5.04 1.8.68 2.68 1.1 2.68 2.06 0 .86-.76 1.38-2.04 1.38-1.84 0-3.38-.74-4.58-1.78l-2.18 2.96c1.56 1.46 3.64 2.32 6.6 2.32 3.74 0 6.02-1.8 6.02-4.74 0-3.12-2.48-4.14-5.04-5.08-1.72-.62-2.6-1.04-2.6-1.96 0-.72.66-1.18 1.7-1.18 1.44 0 2.82.6 3.86 1.4l2.04-2.96C34.84 21.38 32.6 20.5 30.02 20.5z" fill="white"/>
+                    <rect width="60" height="60" rx="8" fill="#00A0AF"/>
+                    <text x="5" y="37" fill="white" fontSize="20" fontWeight="bold" fontFamily="Arial">Pay</text>
+                    <text x="35" y="37" fill="#FFD100" fontSize="20" fontWeight="bold" fontFamily="Arial">U</text>
                   </svg>
                 </div>
                 <div>
                   <h2 className="text-white text-xl font-bold">Pago con Tarjeta</h2>
-                  <p className="text-white/60 text-sm">Crédito o débito — procesado por Stripe</p>
+                  <p className="text-white/60 text-sm">Crédito o débito — procesado por PayU</p>
                 </div>
                 <Badge className="ml-auto bg-white/10 text-white/80 border border-white/20 shrink-0 hidden sm:flex">
                   🔒 Pago Seguro
                 </Badge>
               </div>
 
-              <form onSubmit={handleStripeSubmit} className="p-6 space-y-5">
-                {/* Nombre del titular */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Nombre del Titular</label>
-                  <input
-                    type="text"
-                    placeholder="Juan Carlos Pérez"
-                    value={stripeForm.cardName}
-                    onChange={e => setStripeForm(f => ({ ...f, cardName: e.target.value }))}
-                    required
-                    autoComplete="cc-name"
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-gray-900 focus:border-[#635BFF] focus:outline-none transition-colors"
-                  />
-                </div>
-
-                {/* Número de tarjeta */}
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Número de Tarjeta</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="1234 5678 9012 3456"
-                      value={stripeForm.cardNumber}
-                      onChange={e => setStripeForm(f => ({ ...f, cardNumber: formatCardNumber(e.target.value) }))}
-                      required
-                      autoComplete="cc-number"
-                      maxLength={19}
-                      className="w-full px-4 py-3 pr-14 border-2 border-gray-200 rounded-lg font-mono text-gray-900 focus:border-[#635BFF] focus:outline-none transition-colors tracking-wider"
-                    />
-                    {/* Card brand icons */}
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
-                      <svg className="h-6 w-auto opacity-60" viewBox="0 0 48 30" fill="none">
-                        <rect width="48" height="30" rx="4" fill="#EB001B" opacity=".15"/>
-                        <circle cx="18" cy="15" r="9" fill="#EB001B"/>
-                        <circle cx="30" cy="15" r="9" fill="#F79E1B"/>
-                        <path d="M24 8.5a9 9 0 0 1 0 13A9 9 0 0 1 24 8.5z" fill="#FF5F00"/>
-                      </svg>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Expiración + CVV */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Fecha de Expiración</label>
-                    <input
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="MM/AA"
-                      value={stripeForm.expiry}
-                      onChange={e => setStripeForm(f => ({ ...f, expiry: formatExpiry(e.target.value) }))}
-                      required
-                      autoComplete="cc-exp"
-                      maxLength={5}
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg font-mono text-gray-900 focus:border-[#635BFF] focus:outline-none transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">CVV / CVC</label>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      placeholder="•••"
-                      value={stripeForm.cvv}
-                      onChange={e => setStripeForm(f => ({ ...f, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) }))}
-                      required
-                      autoComplete="cc-csc"
-                      maxLength={4}
-                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg font-mono text-gray-900 focus:border-[#635BFF] focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
+              <form onSubmit={handleCardSubmit} className="p-6 space-y-5">
                 {/* Monto */}
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Monto a Recargar (USD)</label>
@@ -584,11 +548,11 @@ function RechargeContent() {
                       <button
                         key={amt}
                         type="button"
-                        onClick={() => setStripeForm(f => ({ ...f, amount: amt }))}
+                        onClick={() => setPayuForm(f => ({ ...f, amount: amt }))}
                         className={`py-2 rounded-lg text-sm font-semibold border-2 transition-all cursor-pointer ${
-                          stripeForm.amount === amt
-                            ? 'border-[#635BFF] bg-[#635BFF]/10 text-[#4a44cc]'
-                            : 'border-gray-200 bg-white text-gray-600 hover:border-[#635BFF]/50'
+                          payuForm.amount === amt
+                            ? 'border-[#00A0AF] bg-[#00A0AF]/10 text-[#006570]'
+                            : 'border-gray-200 bg-white text-gray-600 hover:border-[#00A0AF]/50'
                         }`}
                       >
                         ${amt}
@@ -602,41 +566,60 @@ function RechargeContent() {
                       min="1"
                       step="0.01"
                       placeholder="0.00"
-                      value={stripeForm.amount}
-                      onChange={e => setStripeForm(f => ({ ...f, amount: e.target.value }))}
+                      value={payuForm.amount}
+                      onChange={e => setPayuForm(f => ({ ...f, amount: e.target.value }))}
                       required
-                      className="w-full pl-8 pr-14 py-3 border-2 border-gray-200 rounded-lg text-gray-900 focus:border-[#635BFF] focus:outline-none transition-colors"
+                      className="w-full pl-8 pr-14 py-3 border-2 border-gray-200 rounded-lg text-gray-900 focus:border-[#00A0AF] focus:outline-none transition-colors"
                     />
                     <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm font-semibold">USD</span>
                   </div>
                 </div>
 
-                {/* Nota de seguridad */}
-                <div className="flex items-start gap-3 bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
-                  <svg className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                  <p className="text-blue-800 text-xs">
-                    Tu información bancaria está protegida con encriptación SSL de 256 bits. No almacenamos datos de tarjetas.
+                {/* Métodos de pago aceptados */}
+                <div className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-lg px-4 py-3">
+                  <div className="flex gap-2 items-center">
+                    <svg className="h-6 w-auto" viewBox="0 0 48 30" fill="none">
+                      <rect width="48" height="30" rx="4" fill="#EB001B" opacity=".15"/>
+                      <circle cx="18" cy="15" r="9" fill="#EB001B"/>
+                      <circle cx="30" cy="15" r="9" fill="#F79E1B"/>
+                      <path d="M24 8.5a9 9 0 0 1 0 13A9 9 0 0 1 24 8.5z" fill="#FF5F00"/>
+                    </svg>
+                    <svg className="h-6 w-auto" viewBox="0 0 48 30" fill="none">
+                      <rect width="48" height="30" rx="4" fill="#1A1F71"/>
+                      <text x="8" y="21" fill="white" fontSize="14" fontWeight="bold" fontFamily="Arial">VISA</text>
+                    </svg>
+                  </div>
+                  <p className="text-gray-600 text-xs flex-1">
+                    Serás redirigido a la página segura de PayU para completar el pago. No almacenamos datos de tarjeta.
                   </p>
                 </div>
+
+                {/* Error message */}
+                {payuError && (
+                  <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+                    <svg className="w-4 h-4 text-red-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                      <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd"/>
+                    </svg>
+                    <p className="text-red-700 text-sm">{payuError}</p>
+                  </div>
+                )}
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-linear-to-r from-[#635BFF] to-[#4a44cc] hover:from-[#4a44cc] hover:to-[#3530a0] disabled:opacity-60 text-white font-bold py-3.5 rounded-xl transition-all text-base shadow-lg hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-linear-to-r from-[#00A0AF] to-[#006570] hover:from-[#006570] hover:to-[#004a52] disabled:opacity-60 text-white font-bold py-3.5 rounded-xl transition-all text-base shadow-lg hover:shadow-xl flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      Procesando pago...
+                      Redirigiendo a PayU...
                     </>
                   ) : (
                     <>
                       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                       </svg>
-                      Pagar con Tarjeta
+                      Continuar al Pago con Tarjeta
                     </>
                   )}
                 </button>
