@@ -80,46 +80,8 @@ export function AuthButtons() {
       const result = await registerUserUseCase.execute(data)
       
       console.log('📦 [AUTH-BUTTONS] Respuesta recibida:', result)
-      
-      if (result.error) {
-        // Traducir errores comunes
-        let errorMessage = result.error
-        if (result.error.includes('already registered') || result.error.includes('already exists')) {
-          errorMessage = 'Este email o número de documento ya está registrado.'
-        } else if (result.error.includes('Password')) {
-          errorMessage = 'La contraseña debe tener al menos 8 caracteres.'
-        } else if (result.error.includes('User already registered')) {
-          errorMessage = 'Este correo electrónico ya está registrado.'
-        }
-        
-        console.error('❌ [AUTH-BUTTONS] Error en el registro:', errorMessage)
-        showToast.authError(errorMessage)
-        throw new Error(result.error)
-      }
-      
-      console.log('✅ [AUTH-BUTTONS] Usuario registrado exitosamente:', result.user)
-      
-      // Guardar usuario en el store de Zustand
-      if (result.user) {
-        console.log('💾 [AUTH-BUTTONS] Guardando usuario en Zustand store...')
-        const { setUser } = useAuthStore.getState()
-        setUser(result.user)
-        console.log('✅ [AUTH-BUTTONS] Usuario guardado en store')
-      }
-      
-      showToast.registerSuccess(result.user?.firstName || 'Usuario')
-      
-      // Cerrar el modal
-      setIsRegisterModalOpen(false)
-      
-      console.log('🔄 [AUTH-BUTTONS] Modal cerrado, redirigiendo a /home')
-      
-      // Pequeño delay para asegurar que el DOM se actualice
-      setTimeout(() => {
-        console.log('🚀 [AUTH-BUTTONS] Ejecutando router.replace("/home")')
-        router.replace('/home')
-      }, 100)
-      
+
+      // El modal es el encargado de mostrar errores por campo/toasts.
       return result
     } catch (error) {
       console.error('💥 [AUTH-BUTTONS] Error capturado en registro:', error)

@@ -22,14 +22,14 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { registerSchema, type RegisterFormData } from '@/lib/validations/register.schema'
 import { DocumentType, type RegisterData } from '@/src/domain/entities'
+import type { AuthResponse } from '@/src/domain/repositories/IAuthRepository'
 import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter'
 import { showToast } from '@/lib/utils/toast'
-import { useAuthStore } from '@/lib/store/auth-store'
 
 interface RegisterModalProps {
   isOpen: boolean
   onClose: () => void
-  onRegister?: (data: RegisterData) => void | Promise<void> | Promise<any>
+  onRegister?: (data: RegisterData) => Promise<AuthResponse>
   onOpenLogin?: () => void
 }
 
@@ -43,7 +43,6 @@ const documentTypeLabels: Record<DocumentType, string> = {
 export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: RegisterModalProps) {
   const [isLoading, setIsLoading] = useState(false)
   const [rateLimitError, setRateLimitError] = useState<string | null>(null)
-  const setUser = useAuthStore((state) => state.setUser)
 
   const {
     register,
@@ -52,6 +51,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
     formState: { errors },
     reset,
     watch,
+    setError,
   } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     mode: 'onBlur',
@@ -92,19 +92,38 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
         confirmPassword: data.confirmPassword,
       }
 
-      // Ejecutar el registro y obtener el resultado
-      const result = await onRegister?.(registerData)
-      
-      // Si onRegister retorna un usuario, guardarlo en el store
-      if (result && 'user' in result && result.user) {
-        setUser(result.user)
-        
-        // Si el registro es exitoso, resetear el rate limiter para este usuario
-        rateLimiter.reset(clientId)
-        
-        reset()
-        onClose()
+      if (!onRegister) {
+        showToast.error('Registro no disponible', 'Intenta nuevamente en unos minutos')
+        return
       }
+
+      const result = await onRegister(registerData)
+
+      // Errores tipados desde backend/repositorio
+      if (result?.error === 'email') {
+        const msg = 'El correo electrónico ya está registrado.'
+        setError('email', { type: 'manual', message: msg })
+        showToast.error(msg)
+        return
+      }
+
+      if (result?.error === 'document_number') {
+        const msg = 'El número de documento ya está registrado.'
+        setError('documentNumber', { type: 'manual', message: msg })
+        showToast.error(msg)
+        return
+      }
+
+      if (result?.error) {
+        showToast.authError(result.error)
+        return
+      }
+
+      // Registro exitoso: NO iniciar sesión. Solo informar y cerrar.
+      showToast.registerSuccess(data.firstName)
+      rateLimiter.reset(clientId)
+      reset()
+      onClose()
     } catch (error) {
       console.error('Error al registrarse:', error)
       // No relanzar el error, ya fue manejado por handleRegister

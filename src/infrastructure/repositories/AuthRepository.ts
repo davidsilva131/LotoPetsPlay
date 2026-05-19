@@ -18,44 +18,6 @@ export class AuthRepository implements IAuthRepository {
   }
 
   async register(data: RegisterData): Promise<AuthResponse> {
-    // Validar email duplicado
-    const { data: emailExists, error: emailError } = await supabaseAdmin
-      .from('profiles')
-      .select('id')
-      .eq('email', sanitizeEmail(data.email))
-      .maybeSingle();
-    if (emailExists) {
-      await authLogger.log({
-        eventType: AuthEventType.REGISTER_FAILED,
-        email: data.email,
-        success: false,
-        errorMessage: 'El correo ya está registrado.',
-      });
-      return {
-        user: null,
-        error: 'email',
-      };
-    }
-
-    // Validar documento duplicado
-    const { data: docExists, error: docError } = await supabaseAdmin
-      .from('profiles')
-      .select('id')
-      .eq('document_number', sanitizeDocumentNumber(data.documentNumber))
-      .maybeSingle();
-    if (docExists) {
-      await authLogger.log({
-        eventType: AuthEventType.REGISTER_FAILED,
-        email: data.email,
-        success: false,
-        errorMessage: 'El documento ya está registrado.',
-      });
-      return {
-        user: null,
-        error: 'document_number',
-      };
-    }
-
     console.log('📡 AuthRepository.register - Iniciando registro en Supabase')
     console.log('📡 Datos recibidos:', { email: data.email, firstName: data.firstName })
 
@@ -67,106 +29,47 @@ export class AuthRepository implements IAuthRepository {
     })
 
     try {
-      // Sanitizar todos los datos de entrada
-      const sanitizedData = {
-        email: sanitizeEmail(data.email),
-        password: data.password, // No sanitizar contraseña, solo validar
-        firstName: sanitizeString(data.firstName),
-        lastName: sanitizeString(data.lastName),
-        phoneNumber: sanitizePhoneNumber(data.phoneNumber),
-        documentType: data.documentType,
-        documentNumber: sanitizeDocumentNumber(data.documentNumber),
-      };
-
-      // Prevenir inyección SQL en campos de texto
-      sanitizedData.email = preventSqlInjection(sanitizedData.email)
-      sanitizedData.firstName = preventSqlInjection(sanitizedData.firstName)
-      sanitizedData.lastName = preventSqlInjection(sanitizedData.lastName)
-
-      console.log('✅ Datos sanitizados correctamente')
-      
-      // 1. Registrar usuario en Supabase Auth
-      // El trigger automático creará el perfil en la tabla profiles
-      console.log('📡 Llamando a supabase.auth.signUp()...')
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: sanitizedData.email,
-        password: sanitizedData.password,
-        options: {
-          data: {
-            first_name: sanitizedData.firstName,
-            last_name: sanitizedData.lastName,
-            phone_number: sanitizedData.phoneNumber,
-            document_type: sanitizedData.documentType,
-            document_number: sanitizedData.documentNumber,
-          },
-        },
-      });
-
-      if (authError) {
-        console.error('❌ Error en signUp:', authError)
-        
-        // Log del fallo de registro
-        await authLogger.log({
-          eventType: AuthEventType.REGISTER_FAILED,
-          email: data.email,
-          success: false,
-          errorMessage: authError.message,
-        })
-        
-        return {
-          user: null,
-          error: authError.message,
-        };
-      }
-
-      if (!authData.user) {
-        await authLogger.log({
-          eventType: AuthEventType.REGISTER_FAILED,
-          email: data.email,
-          success: false,
-          errorMessage: 'Failed to create user',
-        })
-        
-        return {
-          user: null,
-          error: 'Failed to create user',
-        };
-      }
-
-      console.log('✅ Usuario creado en Supabase Auth:', authData.user.id)
-      console.log('✅ El perfil se creará automáticamente mediante trigger de base de datos')
-
-      // Log de seguridad (sin información sensible)
-      console.log('🔒 Registro exitoso:', {
-        userId: authData.user.id,
-        email: sanitizedData.email,
-        timestamp: new Date().toISOString(),
+      // El registro se hace en server-side (/api/auth/register) para poder validar
+      // duplicados con service-role y devolver errores tipados.
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
       })
 
-      // Log del éxito de registro
+      const json = await res.json().catch(() => null as any)
+
+      if (res.ok && json?.success) {
+        await authLogger.log({
+          eventType: AuthEventType.REGISTER_SUCCESS,
+          userId: json.userId,
+          email: data.email,
+          success: true,
+        })
+
+        // No iniciar sesión: solo confirmar que el signup se disparó.
+        return { user: null, error: null }
+      }
+
+      const code = json?.error
+      if (code === 'email' || code === 'document_number') {
+        await authLogger.log({
+          eventType: AuthEventType.REGISTER_FAILED,
+          email: data.email,
+          success: false,
+          errorMessage: code,
+        })
+        return { user: null, error: code }
+      }
+
+      const message = json?.message || 'Error registrando usuario'
       await authLogger.log({
-        eventType: AuthEventType.REGISTER_SUCCESS,
-        userId: authData.user.id,
-        email: sanitizedData.email,
-        success: true,
+        eventType: AuthEventType.REGISTER_FAILED,
+        email: data.email,
+        success: false,
+        errorMessage: message,
       })
-
-      // 2. Mapear a entidad User
-      const user: User = {
-        id: authData.user.id,
-        email: sanitizedData.email,
-        firstName: sanitizedData.firstName,
-        lastName: sanitizedData.lastName,
-        phoneNumber: sanitizedData.phoneNumber,
-        documentType: sanitizedData.documentType,
-        documentNumber: sanitizedData.documentNumber,
-        createdAt: new Date(),
-      };
-
-      return {
-        user,
-        error: null,
-      };
+      return { user: null, error: message }
     } catch (error) {
       console.error('💥 Error inesperado:', error)
       return {
