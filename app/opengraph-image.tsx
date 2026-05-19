@@ -27,14 +27,12 @@ export default async function Image() {
           fontFamily: 'system-ui',
         }}
       >
-        <div style={{ display: 'flex', fontSize: 72, fontWeight: 'bold' }}>
-          🎰 Loto Pets Play
-        </div>
+        <div style={{ display: 'flex', fontSize: 72, fontWeight: 'bold' }}>Loto Pets Play</div>
         <div style={{ fontSize: 36, marginTop: 20, opacity: 0.9 }}>
           Lotería de Animales Online
         </div>
         <div style={{ fontSize: 28, marginTop: 10, opacity: 0.8 }}>
-          Juega, Apuesta y Gana 💰
+          Juega, Apuesta y Gana
         </div>
       </div>
     ),

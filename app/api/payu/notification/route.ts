@@ -4,11 +4,6 @@ import { createClient } from '@supabase/supabase-js'
 
 export const dynamic = 'force-dynamic'
 
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
-
 /**
  * PayU signature for IPN confirmation:
  * MD5("apiKey~merchantId~value~currency~state_pol~reference_sale")
@@ -48,6 +43,16 @@ function verifyPayUSignature(
 }
 
 export async function POST(req: NextRequest) {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+  if (!supabaseUrl || !serviceRoleKey) {
+    console.error('[payu/notification] Missing Supabase env vars')
+    return new NextResponse('Server configuration incomplete', { status: 500 })
+  }
+
+  const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey)
+
   // PayU sends application/x-www-form-urlencoded
   const body = await req.text()
   const params = new URLSearchParams(body)

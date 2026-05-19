@@ -2,16 +2,17 @@ import Script from 'next/script'
 
 interface StructuredDataProps {
   data: object
+  id?: string
 }
 
 /**
  * Componente para inyectar datos estructurados JSON-LD en la página
  * Mejora el SEO y ayuda a los motores de búsqueda a entender el contenido
  */
-export function StructuredData({ data }: StructuredDataProps) {
+export function StructuredData({ data, id = 'structured-data' }: StructuredDataProps) {
   return (
     <Script
-      id="structured-data"
+      id={id}
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
       strategy="beforeInteractive"

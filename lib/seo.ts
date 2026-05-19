@@ -24,7 +24,7 @@ export function generatePageMetadata({
   title,
   description,
   keywords = [],
-  image = '/og-image.jpg',
+  image = '/opengraph-image',
   url = '',
   type = 'website',
   publishedTime,
@@ -61,7 +61,7 @@ export function generatePageMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [image],
+      images: ['/twitter-image'],
       creator: '@lotopetsplay',
     },
     alternates: {

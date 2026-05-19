@@ -93,6 +93,7 @@ class AuthLogger {
       [AuthEventType.LOGIN_FAILED]: '🚫',
       [AuthEventType.LOGOUT]: '👋',
       [AuthEventType.PASSWORD_RESET_REQUEST]: '🔄',
+      [AuthEventType.PASSWORD_RESET_COMPLETE]: '🔓',
       [AuthEventType.EMAIL_VERIFICATION]: '📧',
       [AuthEventType.RATE_LIMIT_EXCEEDED]: '⏱️',
       [AuthEventType.SUSPICIOUS_ACTIVITY]: '⚠️',

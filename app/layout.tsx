@@ -53,7 +53,8 @@ export const metadata: Metadata = {
     siteName: 'Loto Pets Play',
     images: [
       {
-        url: '/og-image.jpg',
+        // Served by app/opengraph-image.tsx
+        url: '/opengraph-image',
         width: 1200,
         height: 630,
         alt: 'Loto Pets Play - Lotería de Animales Online',
@@ -65,7 +66,7 @@ export const metadata: Metadata = {
     title: 'Loto Pets Play - Lotería de Animales Online | Juega y Gana',
     description: 'Juega a la lotería de animales más emocionante. Apuesta, gira la ruleta y gana premios increíbles.',
     creator: '@lotopetsplay',
-    images: ['/twitter-image.jpg'],
+    images: ['/twitter-image'],
   },
   robots: {
     index: true,
@@ -81,15 +82,9 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: 'https://lotopetsplay.com',
-    languages: {
-      'es-ES': 'https://lotopetsplay.com/es',
-      'en-US': 'https://lotopetsplay.com/en',
-    },
   },
   verification: {
-    google: 'tu-codigo-de-verificacion-google',
-    yandex: 'tu-codigo-de-verificacion-yandex',
-    yahoo: 'tu-codigo-de-verificacion-yahoo',
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
   },
   category: 'pets',
 };
@@ -114,9 +109,7 @@ export default function RootLayout({
     <html lang="es" className={poppins.variable}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
+        <link rel="manifest" href="/manifest.webmanifest" />
       </head>
       <body className="antialiased">
         <AuthStoreProvider>

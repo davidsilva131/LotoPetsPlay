@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next'
- 
+  
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
@@ -10,23 +10,26 @@ export default function robots(): MetadataRoute.Robots {
           '/api/',
           '/admin/',
           '/dashboard/',
-          '/perfil/',
+          // Private/authenticated areas
+          '/home',
+          '/profile',
+          '/recharge',
+          '/reset-password',
           '/wallet/',
           '/historial/',
-          '/_next/',
           '/private/',
         ],
       },
       {
         userAgent: 'Googlebot',
         allow: '/',
-        disallow: ['/api/', '/admin/', '/dashboard/', '/perfil/', '/wallet/', '/historial/'],
+        disallow: ['/api/', '/admin/', '/dashboard/', '/home', '/profile', '/recharge', '/reset-password', '/wallet/', '/historial/'],
         crawlDelay: 0,
       },
       {
         userAgent: 'Bingbot',
         allow: '/',
-        disallow: ['/api/', '/admin/', '/dashboard/', '/perfil/', '/wallet/', '/historial/'],
+        disallow: ['/api/', '/admin/', '/dashboard/', '/home', '/profile', '/recharge', '/reset-password', '/wallet/', '/historial/'],
         crawlDelay: 0,
       },
     ],

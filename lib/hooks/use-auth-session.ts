@@ -139,7 +139,7 @@ export function useAuthSession() {
     checkSession();
 
     // Escuchar cambios en la autenticación
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: string, session: any) => {
       console.log('🔐 [AUTH-SESSION] Auth state changed:', event);
       console.log('📍 [AUTH-SESSION] Pathname en evento:', pathname);
       console.log('🔐 [AUTH-SESSION] isRecoveryModeRef:', isRecoveryModeRef.current);

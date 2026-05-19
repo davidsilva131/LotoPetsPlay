@@ -81,7 +81,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
           table: 'bets',
           filter: `user_id=eq.${user.id}`,
         },
-        (payload) => {
+        (payload: any) => {
           console.log('🎰 Cambio en apuestas:', payload)
           
           if (payload.eventType === 'INSERT') {

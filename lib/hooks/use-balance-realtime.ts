@@ -55,7 +55,7 @@ export function useBalanceRealtime() {
           table: 'profiles',
           filter: `id=eq.${user.id}`,
         },
-        (payload) => {
+        (payload: any) => {
           const newData = payload.new as { balance: number }
           const oldData = payload.old as { balance: number }
           
@@ -80,7 +80,7 @@ export function useBalanceRealtime() {
           }
         }
       )
-      .subscribe((status) => {
+      .subscribe((status: any) => {
         console.log('📡 Estado de suscripción balance:', status)
       })
 
@@ -95,7 +95,7 @@ export function useBalanceRealtime() {
           table: 'winners',
           filter: `user_id=eq.${user.id}`,
         },
-        (payload) => {
+        (payload: any) => {
           const winnerData = payload.new as {
             animal_name: string
             bet_amount: number
@@ -120,7 +120,7 @@ export function useBalanceRealtime() {
           refreshBalance()
         }
       )
-      .subscribe((status) => {
+      .subscribe((status: any) => {
         console.log('📡 Estado de suscripción winners:', status)
       })
 

@@ -32,15 +32,31 @@ export default function Home() {
 
   return (
     <>
-      <StructuredData data={organizationSchema} />
-      <StructuredData data={gameSchema} />
+      <StructuredData id="structured-data-org" data={organizationSchema} />
+      <StructuredData id="structured-data-game" data={gameSchema} />
       
       <main className="min-h-screen relative overflow-hidden">
+        <h1
+          style={{
+            position: 'absolute',
+            width: 1,
+            height: 1,
+            padding: 0,
+            margin: -1,
+            overflow: 'hidden',
+            clip: 'rect(0, 0, 0, 0)',
+            whiteSpace: 'nowrap',
+            borderWidth: 0,
+          }}
+        >
+          Loto Pets Play - Loteria de Animales Online
+        </h1>
         {/* Fondo con imagen */}
         <div className="absolute inset-0 -z-10">
           <Image 
             src="/backgrounds/Back-1.jpg" 
-            alt="Background"
+            alt=""
+            aria-hidden="true"
             fill
             className="object-cover"
             priority

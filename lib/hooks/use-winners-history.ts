@@ -68,7 +68,7 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
       if (data) {
         const transformedWinners = data
           .map(transformToWinnerRecord)
-          .filter((w): w is WinnerRecord => w !== null)
+          .filter((w: WinnerRecord | null): w is WinnerRecord => w !== null)
         
         setWinners(transformedWinners)
         console.log('📜 Historial de ganadores cargado:', transformedWinners.length)
@@ -123,7 +123,7 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
           schema: 'public',
           table: 'game_rounds'
         },
-        (payload) => {
+        (payload: any) => {
           console.log('🏆 Cambio detectado para historial:', payload.eventType)
 
           if (payload.eventType === 'UPDATE') {
@@ -165,7 +165,7 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
           }
         }
       )
-      .subscribe((status) => {
+      .subscribe((status: any) => {
         console.log('📡 Suscripción historial:', status)
       })
 

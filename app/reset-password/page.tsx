@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
         console.log('🔐 [RESET-PASSWORD] Verificando sesión de recuperación...')
         
         // Escuchar específicamente el evento PASSWORD_RECOVERY de Supabase
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: string, session: any) => {
           console.log('🔐 [RESET-PASSWORD] Auth event:', event)
           
           if (event === 'PASSWORD_RECOVERY') {

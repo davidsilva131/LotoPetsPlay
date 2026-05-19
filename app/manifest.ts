@@ -10,20 +10,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#ffffff',
     theme_color: '#483E8C',
     orientation: 'portrait-primary',
-    icons: [
-      {
-        src: '/icon-192.png',
-        sizes: '192x192',
-        type: 'image/png',
-        purpose: 'maskable'
-      },
-      {
-        src: '/icon-512.png',
-        sizes: '512x512',
-        type: 'image/png',
-        purpose: 'any'
-      }
-    ],
+    // TODO: add real icon assets (e.g. /icon-192.png and /icon-512.png)
+    // to enable full PWA install experience.
+    icons: [],
     categories: ['games', 'entertainment', 'casino'],
     lang: 'es',
     dir: 'ltr',

@@ -156,7 +156,7 @@ export function useGameRound(): UseGameRoundReturn {
           schema: 'public',
           table: 'game_rounds'
         },
-        (payload) => {
+        (payload: any) => {
           console.log('🔔 Cambio detectado en game_rounds:', payload)
 
           if (payload.eventType === 'INSERT') {
@@ -221,7 +221,7 @@ export function useGameRound(): UseGameRoundReturn {
           }
         }
       )
-      .subscribe((status) => {
+      .subscribe((status: any) => {
         console.log('📡 Estado de suscripción Realtime:', status)
       })
 
