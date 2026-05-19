@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Button } from '@/components/ui/button'
 import { loginSchema, type LoginFormData } from '@/lib/validations/login.schema'
 import type { LoginCredentials } from '@/src/domain/entities'
@@ -21,7 +22,7 @@ import { showToast } from '@/lib/utils/toast'
 interface LoginModalProps {
   isOpen: boolean
   onClose: () => void
-  onLogin?: (credentials: LoginCredentials) => void | Promise<void> | Promise<any>
+  onLogin?: (credentials: LoginCredentials) => void | Promise<void> | Promise<unknown>
   onOpenRegister?: () => void
   onOpenForgotPassword?: () => void
 }
@@ -129,10 +130,9 @@ export function LoginModal({ isOpen, onClose, onLogin, onOpenRegister, onOpenFor
               autoComplete="username"
             />
 
-            <Input
+            <PasswordInput
               {...register('password')}
               label="Contraseña"
-              type="password"
               placeholder="••••••••"
               error={errors.password?.message}
               disabled={isLoading}
