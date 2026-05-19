@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState } from 'react'
@@ -19,6 +20,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
+import { PasswordInput } from '@/components/ui/password-input'
 import { Button } from '@/components/ui/button'
 import { registerSchema, type RegisterFormData } from '@/lib/validations/register.schema'
 import { DocumentType, type RegisterData } from '@/src/domain/entities'
@@ -263,25 +265,23 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
 
             {/* Contraseñas */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input
-                {...register('password')}
+              <PasswordInput
                 label="Contraseña"
-                type="password"
                 placeholder="••••••••"
-                error={errors.password?.message}
-                disabled={isLoading}
                 autoComplete="new-password"
-                helperText={!errors.password && !password ? "Mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número" : undefined}
+                disabled={isLoading}
+                error={errors.password?.message}
+                helperText={!errors.password && !password ? 'Mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número' : undefined}
+                {...register('password')}
               />
 
-              <Input
-                {...register('confirmPassword')}
+              <PasswordInput
                 label="Confirmar Contraseña"
-                type="password"
                 placeholder="••••••••"
-                error={errors.confirmPassword?.message}
-                disabled={isLoading}
                 autoComplete="new-password"
+                disabled={isLoading}
+                error={errors.confirmPassword?.message}
+                {...register('confirmPassword')}
               />
             </div>
           </div>
