@@ -1,54 +1,76 @@
 'use client'
 
-import { useEffect, useState } from "react"
-import { getLatestWinnersUseCase } from "@/infrastructure/di/container"
-import type { Winner } from "@/domain/entities"
+import Image from 'next/image'
+import { useWinnersHistory } from '@/lib/hooks/use-winners-history'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export function WinnersSectionComponent() {
-  const [winners, setWinners] = useState<Winner[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-
-  useEffect(() => {
-    const loadWinners = async () => {
-      try {
-        const data = await getLatestWinnersUseCase.execute(4)
-        setWinners(data)
-      } catch (error) {
-        console.error('Error loading winners:', error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    loadWinners()
-  }, [])
+  // Este endpoint no requiere autenticacion: consultamos `game_rounds` con la anon key.
+  const { winners, isLoading, error } = useWinnersHistory(10)
 
   return (
-    <aside className="w-full max-w-md lg:w-1/2 lg:max-w-lg" aria-labelledby="winners-title">
-      <div className="bg-transparent border-2 border-[#F2D231] rounded-lg p-6">
-        <h2 id="winners-title" className="text-[#F2D231] text-2xl font-bold mb-6 text-center">
-          Últimos Ganadores
-        </h2>
-        
-        {isLoading ? (
-          <div className="text-white text-center">Cargando ganadores...</div>
-        ) : (
-          <ul className="space-y-4">
-            {winners.map((winner) => (
-              <li 
-                key={winner.id}
-                className="bg-gray-400 rounded-lg h-24 flex items-center justify-center text-gray-600 font-semibold"
-              >
-                {/* TODO: Diseñar card de ganador con información */}
-                <div className="text-center">
-                  <p className="font-bold">{winner.username}</p>
-                  <p className="text-sm">${winner.amount}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+    <aside className="w-full max-w-lg md:max-w-xl lg:w-152 lg:max-w-152" aria-labelledby="winners-title">
+      <Card className="bg-black/25 border-2 border-yellow-sun/80 backdrop-blur-sm">
+        <CardHeader className="pb-4">
+          <CardTitle id="winners-title" className="text-yellow-sun text-2xl font-bold text-center">
+            Últimos ganadores
+          </CardTitle>
+        </CardHeader>
+
+        <CardContent>
+          {isLoading ? (
+            <div
+              className="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              aria-label="Cargando ultimos ganadores"
+            >
+              {Array.from({ length: 10 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="w-full aspect-square rounded-xl border border-white/10 bg-white/5 animate-pulse"
+                />
+              ))}
+            </div>
+          ) : winners.length === 0 ? (
+            <div className="text-center">
+              <p className="text-white/80 text-sm">Aún no hay resultados.</p>
+              {error ? <p className="text-white/60 text-xs mt-1">{error}</p> : null}
+            </div>
+          ) : (
+            <ul
+              className="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
+              aria-label="Últimos 10 números ganadores"
+            >
+              {winners.map((winner, index) => (
+                <li
+                  key={winner.id}
+                  className={
+                    "relative aspect-square min-w-0 rounded-xl border bg-white/5 p-1.5 sm:p-2 flex items-center justify-center " +
+                    (index === 0
+                      ? 'border-yellow-sun/70 shadow-[0_0_18px_rgba(242,210,49,0.22)]'
+                      : 'border-white/10 hover:border-white/20')
+                  }
+                >
+                  {index === 0 ? (
+                    <span className="absolute -top-2 text-[10px] font-bold text-yellow-sun bg-black/60 border border-yellow-sun/40 px-2 py-0.5 rounded-full">
+                      ULTIMO
+                    </span>
+                  ) : null}
+
+                  <div className="relative w-full h-full">
+                    <Image
+                      src={encodeURI(winner.animal.image)}
+                      alt={winner.animal.name}
+                      fill
+                      className="object-contain"
+                      sizes="200px"
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
     </aside>
   )
 }
