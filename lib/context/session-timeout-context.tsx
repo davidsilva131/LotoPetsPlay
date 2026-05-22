@@ -29,6 +29,8 @@ interface SessionTimeoutContextValue {
   formattedTime: string;
   /** Si está en proceso de extender la sesión */
   isExtending: boolean;
+  /** Cierra la sesión inmediatamente (acción expuesta para el modal) */
+  logout: () => Promise<void>;
 }
 
 const SessionTimeoutContext = createContext<SessionTimeoutContextValue | null>(null);
@@ -302,6 +304,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     openWarning,
     formattedTime: formatTime(timeRemaining),
     isExtending,
+    logout: handleLogout,
   };
 
   return (
