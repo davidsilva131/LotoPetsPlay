@@ -25,13 +25,16 @@ function createSupabaseStub(reason: string) {
 }
 
 // Cliente público para operaciones normales
-// IMPORTANTE: autoRefreshToken está deshabilitado para controlar manualmente
-// la renovación de sesión y permitir que expire si el usuario no la extiende
+// Verificamos si está configurado correctamente y exportamos una bandera
+export const SUPABASE_CONFIGURED = Boolean(supabaseUrl && supabaseAnonKey && isValidHttpUrl(supabaseUrl));
+
 export const supabase =
-  supabaseUrl && supabaseAnonKey && isValidHttpUrl(supabaseUrl)
+  SUPABASE_CONFIGURED
     ? createSupabaseClient(supabaseUrl, supabaseAnonKey, {
         auth: {
-          autoRefreshToken: false, // Deshabilitar auto-refresh para control manual
+          // Habilitar autoRefreshToken para que Supabase renueve tokens automáticamente
+          // Esto previene que sesiones válidas caduquen al recargar la página en producción.
+          autoRefreshToken: true,
           persistSession: true, // Mantener sesión en localStorage
           detectSessionInUrl: true, // Detectar tokens en URL (para magic links/recovery)
         },

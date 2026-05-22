@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
-import { supabase } from '@/src/infrastructure/config/supabase';
+import { supabase, SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
 
 /**
  * Verifica si estamos en un flujo de recuperación de contraseña
@@ -47,6 +47,13 @@ export function useAuthSession() {
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    // Si Supabase no está configurado (p. ej. variables de entorno faltantes),
+    // evitar intentar verificar sesión para no forzar un logout en producción.
+    if (!SUPABASE_CONFIGURED) {
+      console.error('⚠️ [AUTH-SESSION] Supabase no está configurado (verifica NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY). Omitiendo verificación de sesión.');
+      setLoading(false);
+      return;
+    }
     // Timeout de seguridad: si después de 5 segundos sigue en loading, forzar a false
     loadingTimeoutRef.current = setTimeout(() => {
       console.warn('⚠️ [AUTH-SESSION] Timeout de seguridad - forzando setLoading(false)');
