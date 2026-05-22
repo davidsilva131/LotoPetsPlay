@@ -291,10 +291,9 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     };
   }, [isAuthenticated, handleLogout]);
 
-  // Nota: Ya NO escuchamos TOKEN_REFRESHED automático de Supabase
-  // porque autoRefreshToken está deshabilitado.
-  // La renovación de token solo ocurre cuando el usuario explícitamente
-  // llama a extendSession() desde el modal de advertencia.
+  // Nota: Supabase maneja ahora auto-refresh de tokens (autoRefreshToken = true),
+  // por lo que la renovación automática puede ocurrir. extendSession() sigue
+  // disponible para renovar manualmente si es necesario.
 
   const value: SessionTimeoutContextValue = {
     timeRemaining,
