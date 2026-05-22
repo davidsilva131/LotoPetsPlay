@@ -15,7 +15,8 @@ export function SessionTimeoutModal() {
     extendSession, 
     dismissWarning, 
     formattedTime, 
-    isExtending 
+    isExtending,
+    logout
   } = useSessionTimeoutContext();
 
   const handleExtendSession = async () => {
@@ -87,7 +88,14 @@ export function SessionTimeoutModal() {
           {/* Botones */}
           <div className="flex flex-col sm:flex-row gap-3">
             <button
-              onClick={dismissWarning}
+              onClick={async () => {
+                // call logout from context which handles store + supabase signOut
+                try {
+                  await logout();
+                } catch (error) {
+                  console.error('Error en logout desde modal:', error);
+                }
+              }}
               disabled={isExtending}
               className="flex-1 px-4 py-3 rounded-xl bg-[#252545] border border-gray-600/50 text-gray-300 font-medium text-sm hover:bg-[#2a2a4a] hover:border-gray-500 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 whitespace-nowrap"
             >
