@@ -30,7 +30,7 @@ export const SUPABASE_CONFIGURED = Boolean(supabaseUrl && supabaseAnonKey && isV
 
 export const supabase =
   SUPABASE_CONFIGURED
-    ? createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+    ? createSupabaseClient(supabaseUrl!, supabaseAnonKey!, {
         auth: {
           // Habilitar autoRefreshToken para que Supabase renueve tokens automáticamente
           // Esto previene que sesiones válidas caduquen al recargar la página en producción.
@@ -50,7 +50,7 @@ export const supabase =
 // Cliente admin para operaciones que requieren bypasear RLS (solo en server-side)
 export const supabaseAdmin =
   supabaseUrl && supabaseServiceRoleKey && isValidHttpUrl(supabaseUrl)
-    ? createSupabaseClient(supabaseUrl, supabaseServiceRoleKey, {
+  ? createSupabaseClient(supabaseUrl!, supabaseServiceRoleKey!, {
         auth: {
           autoRefreshToken: false,
           persistSession: false,
