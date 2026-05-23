@@ -91,6 +91,14 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   // Referencia al timestamp de expiración del token
   const expiresAtRef = useRef<number | null>(null);
+  // Referencia a la última verificación remota para evitar llamadas frecuentes
+  const lastCheckRef = useRef<number | null>(null);
+  // Reintentos en caso de error o session === null. No forzar logout hasta agotar reintentos
+  const verifyRetryRef = useRef({ count: 0, nextAttemptAt: 0 });
+  // Evitar múltiples verificaciones remotas concurrentes
+  const verifyingRef = useRef(false);
+  const MAX_VERIFY_RETRIES = 3;
+  const BASE_BACKOFF_MS = 2000; // 2s base
 
   /**
    * Inicializa o actualiza el tiempo de expiración desde el token
@@ -265,19 +273,65 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
 
       // Verificar cada 30 segundos si la sesión sigue siendo válida en Supabase
       // Esto maneja casos donde el token expira en el servidor pero el timer local no lo sabe
-      if (remaining > 0 && remaining % 30000 < SESSION_CONFIG.TICK_INTERVAL) {
+      const now = Date.now();
+      const lastCheck = lastCheckRef.current;
+      // Si no hay registro de última verificación o han pasado >= 30s desde la última verificación
+      if (!lastCheck || now - lastCheck >= 30000) {
+        // Si ya hay una verificación en progreso, saltarla
+        if (verifyingRef.current) return;
+
+        // Si hay un nextAttemptAt programado y aún no llegó, saltar la verificación
+        if (verifyRetryRef.current.nextAttemptAt && now < verifyRetryRef.current.nextAttemptAt) {
+          return;
+        }
+
+        verifyingRef.current = true;
         try {
+          // Marcar la última verificación (no reactivo)
+          lastCheckRef.current = now;
+
           const { data: { session } } = await supabase.auth.getSession();
-          if (!session) {
-            console.log('⏱️ [SESSION-TIMEOUT] Sesión inválida en Supabase - cerrando sesión');
-            if (timerRef.current) {
-              clearInterval(timerRef.current);
-              timerRef.current = null;
+
+          if (session) {
+            // Sesión válida: resetear reintentos
+            verifyRetryRef.current.count = 0;
+            verifyRetryRef.current.nextAttemptAt = 0;
+            console.log('⏱️ [SESSION-TIMEOUT] Sesión válida en Supabase (verificación remota)');
+          } else {
+            // session === null -> intentar reintentar con backoff antes de cerrar sesión
+            verifyRetryRef.current.count += 1;
+            const attempt = verifyRetryRef.current.count;
+            if (attempt >= MAX_VERIFY_RETRIES) {
+              console.log('⏱️ [SESSION-TIMEOUT] Sesión inválida confirmada tras reintentos - cerrando sesión');
+              if (timerRef.current) {
+                clearInterval(timerRef.current);
+                timerRef.current = null;
+              }
+              handleLogout();
+            } else {
+              const backoff = BASE_BACKOFF_MS * Math.pow(2, attempt - 1);
+              verifyRetryRef.current.nextAttemptAt = now + backoff;
+              console.warn(`⚠️ [SESSION-TIMEOUT] Sesión nula en verificación remota. Programando reintento #${attempt} en ${backoff}ms`);
             }
-            handleLogout();
           }
         } catch (error) {
-          console.error('❌ [SESSION-TIMEOUT] Error verificando sesión:', error);
+          // Error al consultar: incrementar contador y programar reintento exponencial
+          verifyRetryRef.current.count += 1;
+          const attempt = verifyRetryRef.current.count;
+          if (attempt >= MAX_VERIFY_RETRIES) {
+            // Tras agotar reintentos sin éxito, no forzar logout inmediato (riesgo de falsos positivos),
+            // simplemente resetear contador y esperar a la próxima ventana de verificación.
+            console.error(`❌ [SESSION-TIMEOUT] Error verificando sesión después de ${attempt} intentos:`, error);
+            console.warn('⚠️ [SESSION-TIMEOUT] Agotados reintentos de verificación remota. Reiniciando contador y esperando nueva ventana.');
+            verifyRetryRef.current.count = 0;
+            verifyRetryRef.current.nextAttemptAt = 0;
+          } else {
+            const backoff = BASE_BACKOFF_MS * Math.pow(2, attempt - 1);
+            verifyRetryRef.current.nextAttemptAt = now + backoff;
+            console.error(`❌ [SESSION-TIMEOUT] Error verificando sesión, reintento #${attempt} en ${backoff}ms:`, error);
+          }
+        } finally {
+          verifyingRef.current = false;
         }
       }
     }, SESSION_CONFIG.TICK_INTERVAL);

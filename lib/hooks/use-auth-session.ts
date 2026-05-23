@@ -131,8 +131,8 @@ export function useAuthSession() {
         }
       } catch (error) {
         console.error('❌ [AUTH-SESSION] Error al verificar sesión:', error);
-        // En caso de error, asegurar que se cierre sesión
-        logout();
+        // No forzar logout aquí: podría ser un error transitorio (red, CORS, etc.)
+        // Forzar logout en este punto provoca cierres de sesión intermitentes.
       } finally {
         // Limpiar timeout de seguridad
         if (loadingTimeoutRef.current) {

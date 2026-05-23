@@ -59,20 +59,15 @@ export function useBalanceRealtime() {
           const newData = payload.new as { balance: number }
           const oldData = payload.old as { balance: number }
           
-          console.log('💰 Cambio de balance detectado:', {
-            old: oldData.balance,
-            new: newData.balance
-          })
+          const oldBalance = oldData?.balance ?? undefined
+          console.log('💰 Cambio de balance detectado:', { old: oldBalance, new: newData.balance })
 
           if (newData.balance !== undefined) {
-            const balanceDiff = newData.balance - (oldData.balance || 0)
-            
-            // Si el balance aumentó, mostrar notificación de ganancia
-            if (balanceDiff > 0) {
-              showToast.success(`¡Ganaste $${balanceDiff.toFixed(2)} USD! 🎉`)
-            }
-
-            // Actualizar el store
+            // Actualizar el store con el nuevo balance.
+            // NOTA: No mostramos aquí un toast de "¡Ganaste!" porque las
+            // ganancias reales se manejan via la tabla `winners` (INSERT).
+            // Mostrar toasts basados únicamente en cambios de perfil puede
+            // generar falsos positivos (p. ej. al apostar el balance cambia).
             setUser({
               ...user,
               balance: newData.balance,

@@ -114,21 +114,31 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
           }
 
           if (payload.eventType === 'UPDATE') {
-            const updatedBet = payload.new as {
+            // payload.new and payload.old contain the row after/before the update
+            const updated = payload.new as {
               id: string
-              is_winner: boolean
-              payout_amount: number
+              round_id?: string
+              is_winner?: boolean
+              payout_amount?: number
             }
-            
+            const previous = payload.old as {
+              is_winner?: boolean
+            } | null
+
+            // If the update is for a different round (defensive), ignore
+            if (updated.round_id && updated.round_id !== roundId) return
+
             setUserBets(prev => prev.map(bet => 
-              bet.id === updatedBet.id 
-                ? { ...bet, isWinner: updatedBet.is_winner, payoutAmount: updatedBet.payout_amount }
+              bet.id === updated.id 
+                ? { ...bet, isWinner: !!updated.is_winner, payoutAmount: updated.payout_amount ?? bet.payoutAmount }
                 : bet
             ))
 
-            // Si ganó, mostrar notificación
-            if (updatedBet.is_winner && updatedBet.payout_amount > 0) {
-              showToast.success(`¡Ganaste $${updatedBet.payout_amount.toFixed(2)} USD!`)
+            // Mostrar notificación sólo si is_winner cambió de false (o inexistente) a true
+            const becameWinner = !!updated.is_winner && !previous?.is_winner
+            const payout = Number(updated.payout_amount ?? 0)
+            if (becameWinner && payout > 0) {
+              showToast.success(`¡Ganaste $${payout.toFixed(2)} USD!`)
             }
           }
         }
