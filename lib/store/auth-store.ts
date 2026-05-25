@@ -5,7 +5,7 @@ interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  
+
   // Actions
   setUser: (user: User | null) => void;
   logout: () => void;
@@ -17,20 +17,19 @@ export const useAuthStore = create<AuthState>()((set) => ({
   isAuthenticated: false,
   isLoading: true,
 
-  setUser: (user) => 
-    set({ 
-      user, 
+  setUser: (user) =>
+    set({
+      user,
       isAuthenticated: !!user,
-      isLoading: false 
+      isLoading: false,
     }),
 
-  logout: () => 
-    set({ 
-      user: null, 
+  logout: () =>
+    set({
+      user: null,
       isAuthenticated: false,
-      isLoading: false 
+      isLoading: false,
     }),
 
-  setLoading: (loading) => 
-    set({ isLoading: loading }),
+  setLoading: (loading) => set({ isLoading: loading }),
 }));

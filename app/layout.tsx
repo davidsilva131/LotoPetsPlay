@@ -1,15 +1,15 @@
-import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
-import "./globals.css";
-import { Toaster } from "@/components/ui/toaster";
-import { AuthStoreProvider } from "@/components/providers/auth-store-provider";
-import { SessionTimeoutProvider } from "@/components/providers/session-timeout-provider";
+import type { Metadata, Viewport } from 'next';
+import { Poppins } from 'next/font/google';
+import './globals.css';
+import { Toaster } from '@/components/ui/toaster';
+import { AuthStoreProvider } from '@/components/providers/auth-store-provider';
+import { SessionTimeoutProvider } from '@/components/providers/session-timeout-provider';
 
 const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  display: "swap",
+  variable: '--font-poppins',
+  subsets: ['latin'],
+  weight: ['100', '200', '300', '400', '500', '600', '700', '800', '900'],
+  display: 'swap',
   preload: true,
 });
 
@@ -18,9 +18,10 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://lotopetsplay.com'),
   title: {
     default: 'Loto Pets Play - Lotería de Animales Online | Juega y Gana',
-    template: '%s | Loto Pets Play'
+    template: '%s | Loto Pets Play',
   },
-  description: 'Juega a la lotería de animales más emocionante. Apuesta por tu animal favorito, gira la ruleta y gana premios increíbles. Registro rápido, depósitos seguros y retiros instantáneos.',
+  description:
+    'Juega a la lotería de animales más emocionante. Apuesta por tu animal favorito, gira la ruleta y gana premios increíbles. Registro rápido, depósitos seguros y retiros instantáneos.',
   keywords: [
     'lotería de animales',
     'lotería online',
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
     'ganar dinero online',
     'juegos de suerte',
     'loto pets',
-    'ruleta online'
+    'ruleta online',
   ],
   authors: [{ name: 'Loto Pets Play Team' }],
   creator: 'Loto Pets Play',
@@ -49,7 +50,8 @@ export const metadata: Metadata = {
     locale: 'es_ES',
     url: 'https://lotopetsplay.com',
     title: 'Loto Pets Play - Lotería de Animales Online | Juega y Gana',
-    description: 'Juega a la lotería de animales más emocionante. Apuesta por tu animal favorito, gira la ruleta y gana premios increíbles. Depósitos seguros y retiros instantáneos.',
+    description:
+      'Juega a la lotería de animales más emocionante. Apuesta por tu animal favorito, gira la ruleta y gana premios increíbles. Depósitos seguros y retiros instantáneos.',
     siteName: 'Loto Pets Play',
     images: [
       {
@@ -58,13 +60,14 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         alt: 'Loto Pets Play - Lotería de Animales Online',
-      }
+      },
     ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Loto Pets Play - Lotería de Animales Online | Juega y Gana',
-    description: 'Juega a la lotería de animales más emocionante. Apuesta, gira la ruleta y gana premios increíbles.',
+    description:
+      'Juega a la lotería de animales más emocionante. Apuesta, gira la ruleta y gana premios increíbles.',
     creator: '@lotopetsplay',
     images: ['/twitter-image'],
   },
@@ -96,7 +99,7 @@ export const viewport: Viewport = {
   userScalable: true,
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#483E8C' },
-    { media: '(prefers-color-scheme: dark)', color: '#1730C0' }
+    { media: '(prefers-color-scheme: dark)', color: '#1730C0' },
   ],
 };
 
@@ -113,9 +116,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <AuthStoreProvider>
-          <SessionTimeoutProvider>
-            {children}
-          </SessionTimeoutProvider>
+          <SessionTimeoutProvider>{children}</SessionTimeoutProvider>
           <Toaster />
         </AuthStoreProvider>
       </body>

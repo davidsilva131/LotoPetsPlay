@@ -15,40 +15,40 @@ export interface RegisterData {
   /**
    * Nombres del usuario
    */
-  firstName: string
+  firstName: string;
 
   /**
    * Apellidos del usuario
    */
-  lastName: string
+  lastName: string;
 
   /**
    * Correo electrónico del usuario
    */
-  email: string
+  email: string;
 
   /**
    * Número de teléfono del usuario
    */
-  phoneNumber: string
+  phoneNumber: string;
 
   /**
    * Tipo de documento de identidad
    */
-  documentType: DocumentType
+  documentType: DocumentType;
 
   /**
    * Número de documento de identidad
    */
-  documentNumber: string
+  documentNumber: string;
 
   /**
    * Contraseña del usuario
    */
-  password: string
+  password: string;
 
   /**
    * Confirmación de la contraseña
    */
-  confirmPassword: string
+  confirmPassword: string;
 }

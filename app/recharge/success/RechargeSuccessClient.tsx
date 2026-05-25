@@ -1,30 +1,38 @@
-'use client'
+'use client';
 
-import { useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import Image from 'next/image'
-import { Navbar } from '@/components/home/navbar'
-import { Button } from '@/components/ui/button'
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import Image from 'next/image';
+import { Navbar } from '@/components/home/navbar';
+import { Button } from '@/components/ui/button';
 
 export function RechargeSuccessClient() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const orderId = searchParams.get('order_id')
-  const [countdown, setCountdown] = useState(5)
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const orderId = searchParams.get('order_id');
+  const [countdown, setCountdown] = useState(5);
 
   useEffect(() => {
     if (countdown <= 0) {
-      router.push('/home')
-      return
+      router.push('/home');
+      return;
     }
-    const timer = setTimeout(() => setCountdown((c) => c - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [countdown, router])
+    const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [countdown, router]);
 
   return (
     <div className="min-h-screen relative overflow-hidden">
       <div className="absolute inset-0 -z-10">
-        <Image src="/backgrounds/Back-1.jpg" alt="" aria-hidden="true" fill className="object-cover" priority quality={100} />
+        <Image
+          src="/backgrounds/Back-1.jpg"
+          alt=""
+          aria-hidden="true"
+          fill
+          className="object-cover"
+          priority
+          quality={100}
+        />
         <div className="absolute inset-0 bg-black/40" />
       </div>
 
@@ -33,8 +41,18 @@ export function RechargeSuccessClient() {
       <div className="flex items-center justify-center min-h-[calc(100vh-80px)] px-4">
         <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border-2 border-green-400 p-8 max-w-md w-full text-center">
           <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-5">
-            <svg className="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            <svg
+              className="w-10 h-10 text-green-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2.5}
+                d="M5 13l4 4L19 7"
+              />
             </svg>
           </div>
 
@@ -43,7 +61,12 @@ export function RechargeSuccessClient() {
           {orderId && <p className="text-xs text-gray-400 font-mono mb-5">Ref: {orderId}</p>}
 
           <div className="flex items-center justify-center gap-2 bg-[#00A0AF]/10 border border-[#00A0AF]/30 rounded-lg px-4 py-2.5 mb-6">
-            <svg className="w-6 h-6" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg
+              className="w-6 h-6"
+              viewBox="0 0 60 60"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
               <rect width="60" height="60" rx="8" fill="#00A0AF" />
               <text x="5" y="37" fill="white" fontSize="20" fontWeight="bold" fontFamily="Arial">
                 Pay
@@ -73,5 +96,5 @@ export function RechargeSuccessClient() {
         </div>
       </div>
     </div>
-  )
+  );
 }

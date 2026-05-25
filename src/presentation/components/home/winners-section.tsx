@@ -1,15 +1,18 @@
-'use client'
+'use client';
 
-import Image from 'next/image'
-import { useWinnersHistory } from '@/lib/hooks/use-winners-history'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import Image from 'next/image';
+import { useWinnersHistory } from '@/lib/hooks/use-winners-history';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export function WinnersSectionComponent() {
   // Este endpoint no requiere autenticacion: consultamos `game_rounds` con la anon key.
-  const { winners, isLoading, error } = useWinnersHistory(10)
+  const { winners, isLoading, error } = useWinnersHistory(10);
 
   return (
-    <aside className="w-full max-w-lg md:max-w-xl lg:w-152 lg:max-w-152" aria-labelledby="winners-title">
+    <aside
+      className="w-full max-w-lg md:max-w-xl lg:w-152 lg:max-w-152"
+      aria-labelledby="winners-title"
+    >
       <Card className="bg-black/25 border-2 border-yellow-sun/80 backdrop-blur-sm">
         <CardHeader className="pb-4">
           <CardTitle id="winners-title" className="text-yellow-sun text-2xl font-bold text-center">
@@ -44,7 +47,7 @@ export function WinnersSectionComponent() {
                 <li
                   key={winner.id}
                   className={
-                    "relative aspect-square min-w-0 rounded-xl border bg-white/5 p-1.5 sm:p-2 flex items-center justify-center " +
+                    'relative aspect-square min-w-0 rounded-xl border bg-white/5 p-1.5 sm:p-2 flex items-center justify-center ' +
                     (index === 0
                       ? 'border-yellow-sun/70 shadow-[0_0_18px_rgba(242,210,49,0.22)]'
                       : 'border-white/10 hover:border-white/20')
@@ -72,5 +75,5 @@ export function WinnersSectionComponent() {
         </CardContent>
       </Card>
     </aside>
-  )
+  );
 }

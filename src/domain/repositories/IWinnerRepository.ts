@@ -1,5 +1,5 @@
-import type { Winner } from '../entities'
+import type { Winner } from '../entities';
 
 export interface IWinnerRepository {
-  getLatestWinners(limit: number): Promise<Winner[]>
+  getLatestWinners(limit: number): Promise<Winner[]>;
 }

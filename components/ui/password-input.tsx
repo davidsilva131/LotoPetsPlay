@@ -1,24 +1,26 @@
-'use client'
+'use client';
 
-import * as React from 'react'
-import { Eye, EyeOff, AlertCircle } from 'lucide-react'
+import * as React from 'react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 
-import { cn } from '@/lib/utils'
-import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
 
-export interface PasswordInputProps
-  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  label?: string
-  error?: string
-  helperText?: string
+export interface PasswordInputProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  'type'
+> {
+  label?: string;
+  error?: string;
+  helperText?: string;
 }
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
   ({ className, label, error, helperText, id, disabled, ...props }, ref) => {
-    const reactId = React.useId()
-    const inputId = id ?? reactId
-    const [isVisible, setIsVisible] = React.useState(false)
+    const reactId = React.useId();
+    const inputId = id ?? reactId;
+    const [isVisible, setIsVisible] = React.useState(false);
 
     return (
       <div className="w-full space-y-2">
@@ -43,7 +45,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
               error
                 ? 'border-[#F32613] focus:ring-[#F32613]/20 focus:border-[#F32613]'
                 : 'border-input focus:ring-[#483E8C]/20 focus:border-[#483E8C] hover:border-[#1730C0]/50',
-              className
+              className,
             )}
             {...props}
           />
@@ -69,14 +71,12 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           </p>
         )}
 
-        {helperText && !error && (
-          <p className="text-xs text-muted-foreground">{helperText}</p>
-        )}
+        {helperText && !error && <p className="text-xs text-muted-foreground">{helperText}</p>}
       </div>
-    )
-  }
-)
+    );
+  },
+);
 
-PasswordInput.displayName = 'PasswordInput'
+PasswordInput.displayName = 'PasswordInput';
 
-export { PasswordInput }
+export { PasswordInput };

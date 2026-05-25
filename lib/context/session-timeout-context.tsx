@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, useContext, useEffect, useRef, useCallback, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useCallback,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { supabase } from '@/src/infrastructure/config/supabase';
 
@@ -41,8 +49,10 @@ const SessionTimeoutContext = createContext<SessionTimeoutContextValue | null>(n
  */
 async function getTokenExpirationTime(): Promise<number | null> {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
-    
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
     if (!session) {
       console.log('⚠️ [SESSION-TIMEOUT] No hay sesión activa');
       return null;
@@ -57,8 +67,11 @@ async function getTokenExpirationTime(): Promise<number | null> {
 
     // Fallback: si no hay expires_at, calcular desde expires_in
     if (session.expires_in) {
-      const expiresAtMs = Date.now() + (session.expires_in * 1000);
-      console.log('🔍 [SESSION-TIMEOUT] Token expira en (calculado):', new Date(expiresAtMs).toLocaleString());
+      const expiresAtMs = Date.now() + session.expires_in * 1000;
+      console.log(
+        '🔍 [SESSION-TIMEOUT] Token expira en (calculado):',
+        new Date(expiresAtMs).toLocaleString(),
+      );
       return expiresAtMs;
     }
 
@@ -75,7 +88,7 @@ async function getTokenExpirationTime(): Promise<number | null> {
  */
 export function SessionTimeoutContextProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated, logout } = useAuthStore();
-  
+
   // Estado del tiempo restante (en ms)
   const [timeRemaining, setTimeRemaining] = useState(SESSION_CONFIG.SESSION_DURATION);
   // Estado para mostrar el modal de advertencia
@@ -86,7 +99,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
   const warningDismissedRef = useRef(false);
   // Flag para evitar múltiples inicializaciones
   const initializedRef = useRef(false);
-  
+
   // Referencia al intervalo del contador
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   // Referencia al timestamp de expiración del token
@@ -105,15 +118,23 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
    */
   const syncWithToken = useCallback(async () => {
     const expiresAt = await getTokenExpirationTime();
-    
+
     if (expiresAt) {
       expiresAtRef.current = expiresAt;
       const remaining = Math.max(0, expiresAt - Date.now());
       setTimeRemaining(remaining);
-      console.log('🔄 [SESSION-TIMEOUT] Sincronizado con token. Tiempo restante:', Math.floor(remaining / 1000), 'segundos');
-      
+      console.log(
+        '🔄 [SESSION-TIMEOUT] Sincronizado con token. Tiempo restante:',
+        Math.floor(remaining / 1000),
+        'segundos',
+      );
+
       // Si ya estamos en zona de advertencia, mostrar el modal
-      if (remaining <= SESSION_CONFIG.WARNING_TIME && remaining > 0 && !warningDismissedRef.current) {
+      if (
+        remaining <= SESSION_CONFIG.WARNING_TIME &&
+        remaining > 0 &&
+        !warningDismissedRef.current
+      ) {
         setShowWarning(true);
       }
     }
@@ -124,43 +145,48 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
    */
   const extendSession = useCallback(async (): Promise<boolean> => {
     setIsExtending(true);
-    
+
     try {
       console.log('🔄 [SESSION-TIMEOUT] Intentando extender sesión...');
-      
+
       // Crear una promesa con timeout para evitar que quede colgado
       const timeoutPromise = new Promise<never>((_, reject) => {
         setTimeout(() => reject(new Error('Timeout al renovar sesión')), 10000);
       });
-      
+
       // Renovar el token de Supabase con timeout
       const refreshPromise = supabase.auth.refreshSession();
-      
-      const { data, error } = await Promise.race([refreshPromise, timeoutPromise]) as Awaited<typeof refreshPromise>;
-      
+
+      const { data, error } = (await Promise.race([refreshPromise, timeoutPromise])) as Awaited<
+        typeof refreshPromise
+      >;
+
       if (error) {
         console.error('❌ [SESSION-TIMEOUT] Error al renovar sesión:', error);
         setIsExtending(false);
         return false;
       }
-      
+
       if (data.session) {
         console.log('✅ [SESSION-TIMEOUT] Sesión extendida exitosamente');
-        
+
         // Actualizar con el nuevo tiempo de expiración
         if (data.session.expires_at) {
           expiresAtRef.current = data.session.expires_at * 1000;
           const remaining = Math.max(0, expiresAtRef.current - Date.now());
           setTimeRemaining(remaining);
-          console.log('🔄 [SESSION-TIMEOUT] Nuevo tiempo de expiración:', new Date(expiresAtRef.current).toLocaleString());
+          console.log(
+            '🔄 [SESSION-TIMEOUT] Nuevo tiempo de expiración:',
+            new Date(expiresAtRef.current).toLocaleString(),
+          );
         }
-        
+
         setShowWarning(false);
         warningDismissedRef.current = false;
         setIsExtending(false);
         return true;
       }
-      
+
       setIsExtending(false);
       return false;
     } catch (error) {
@@ -193,10 +219,10 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
    */
   const handleLogout = useCallback(async () => {
     console.log('🔐 [SESSION-TIMEOUT] Cerrando sesión por timeout');
-    
+
     // Primero cerrar sesión en el store local para actualizar la UI inmediatamente
     logout();
-    
+
     try {
       // Luego intentar cerrar sesión en Supabase
       await supabase.auth.signOut();
@@ -251,12 +277,16 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     // Crear intervalo para actualizar el contador
     timerRef.current = setInterval(async () => {
       if (!expiresAtRef.current) return;
-      
+
       const remaining = Math.max(0, expiresAtRef.current - Date.now());
       setTimeRemaining(remaining);
 
       // Mostrar advertencia cuando quedan 5 minutos (si no fue descartada)
-      if (remaining <= SESSION_CONFIG.WARNING_TIME && remaining > 0 && !warningDismissedRef.current) {
+      if (
+        remaining <= SESSION_CONFIG.WARNING_TIME &&
+        remaining > 0 &&
+        !warningDismissedRef.current
+      ) {
         setShowWarning(true);
       }
 
@@ -290,7 +320,9 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
           // Marcar la última verificación (no reactivo)
           lastCheckRef.current = now;
 
-          const { data: { session } } = await supabase.auth.getSession();
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
 
           if (session) {
             // Sesión válida: resetear reintentos
@@ -302,7 +334,9 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
             verifyRetryRef.current.count += 1;
             const attempt = verifyRetryRef.current.count;
             if (attempt >= MAX_VERIFY_RETRIES) {
-              console.log('⏱️ [SESSION-TIMEOUT] Sesión inválida confirmada tras reintentos - cerrando sesión');
+              console.log(
+                '⏱️ [SESSION-TIMEOUT] Sesión inválida confirmada tras reintentos - cerrando sesión',
+              );
               if (timerRef.current) {
                 clearInterval(timerRef.current);
                 timerRef.current = null;
@@ -311,7 +345,9 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
             } else {
               const backoff = BASE_BACKOFF_MS * Math.pow(2, attempt - 1);
               verifyRetryRef.current.nextAttemptAt = now + backoff;
-              console.warn(`⚠️ [SESSION-TIMEOUT] Sesión nula en verificación remota. Programando reintento #${attempt} en ${backoff}ms`);
+              console.warn(
+                `⚠️ [SESSION-TIMEOUT] Sesión nula en verificación remota. Programando reintento #${attempt} en ${backoff}ms`,
+              );
             }
           }
         } catch (error) {
@@ -321,14 +357,22 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
           if (attempt >= MAX_VERIFY_RETRIES) {
             // Tras agotar reintentos sin éxito, no forzar logout inmediato (riesgo de falsos positivos),
             // simplemente resetear contador y esperar a la próxima ventana de verificación.
-            console.error(`❌ [SESSION-TIMEOUT] Error verificando sesión después de ${attempt} intentos:`, error);
-            console.warn('⚠️ [SESSION-TIMEOUT] Agotados reintentos de verificación remota. Reiniciando contador y esperando nueva ventana.');
+            console.error(
+              `❌ [SESSION-TIMEOUT] Error verificando sesión después de ${attempt} intentos:`,
+              error,
+            );
+            console.warn(
+              '⚠️ [SESSION-TIMEOUT] Agotados reintentos de verificación remota. Reiniciando contador y esperando nueva ventana.',
+            );
             verifyRetryRef.current.count = 0;
             verifyRetryRef.current.nextAttemptAt = 0;
           } else {
             const backoff = BASE_BACKOFF_MS * Math.pow(2, attempt - 1);
             verifyRetryRef.current.nextAttemptAt = now + backoff;
-            console.error(`❌ [SESSION-TIMEOUT] Error verificando sesión, reintento #${attempt} en ${backoff}ms:`, error);
+            console.error(
+              `❌ [SESSION-TIMEOUT] Error verificando sesión, reintento #${attempt} en ${backoff}ms:`,
+              error,
+            );
           }
         } finally {
           verifyingRef.current = false;
@@ -360,11 +404,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     logout: handleLogout,
   };
 
-  return (
-    <SessionTimeoutContext.Provider value={value}>
-      {children}
-    </SessionTimeoutContext.Provider>
-  );
+  return <SessionTimeoutContext.Provider value={value}>{children}</SessionTimeoutContext.Provider>;
 }
 
 /**
@@ -373,10 +413,10 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
  */
 export function useSessionTimeoutContext(): SessionTimeoutContextValue {
   const context = useContext(SessionTimeoutContext);
-  
+
   if (!context) {
     throw new Error('useSessionTimeoutContext must be used within SessionTimeoutContextProvider');
   }
-  
+
   return context;
 }

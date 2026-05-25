@@ -1,6 +1,7 @@
 # ⚡ CONFIGURACIÓN RÁPIDA - ÚLTIMO PASO
 
 ## ✅ Ya completado:
+
 - ✅ Supabase instalado (`@supabase/supabase-js`)
 - ✅ Variables de entorno configuradas (`.env.local`)
 - ✅ Código conectado al backend de Supabase
@@ -61,14 +62,17 @@ pnpm run dev
 ## 🐛 Si hay errores
 
 ### Error: "relation 'public.profiles' does not exist"
+
 ❌ **No ejecutaste el script SQL**
 ✅ **Solución**: Ejecuta `supabase/setup-database.sql` en SQL Editor
 
 ### Error: "Failed to create user"
+
 ❌ **Las políticas RLS no están configuradas**
 ✅ **Solución**: Vuelve a ejecutar el script SQL completo
 
 ### Error: "Email already registered"
+
 ✅ **Normal** - Ese email ya existe, usa otro
 
 ---

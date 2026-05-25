@@ -31,6 +31,7 @@ He creado toda la infraestructura backend para el registro de usuarios siguiendo
 ## 📋 PASOS QUE DEBES SEGUIR
 
 ### Paso 1: Instalar dependencias
+
 ```bash
 # Si solucionaste el problema de PowerShell:
 pnpm add @supabase/supabase-js
@@ -68,6 +69,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=pega_aqui_tu_anon_key
 ```
 
 **Ejemplo:**
+
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://abcdefghijk.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
@@ -105,6 +107,7 @@ Por defecto, Supabase requiere confirmación de email. Para desarrollo:
 ### Paso 8: Probar el registro
 
 Inicia tu aplicación:
+
 ```bash
 pnpm run dev
 ```
@@ -116,21 +119,21 @@ pnpm run dev
 Ahora puedes usar el caso de uso de registro en tus componentes:
 
 ```typescript
-import { registerUserUseCase } from '@/infrastructure/di/container'
-import { RegisterData } from '@/domain/entities/RegisterData'
+import { registerUserUseCase } from '@/infrastructure/di/container';
+import { RegisterData } from '@/domain/entities/RegisterData';
 
 // En tu componente o función
 const handleRegister = async (formData: RegisterData) => {
-  const result = await registerUserUseCase.execute(formData)
-  
+  const result = await registerUserUseCase.execute(formData);
+
   if (result.error) {
-    console.error('Error al registrar:', result.error)
+    console.error('Error al registrar:', result.error);
     // Mostrar mensaje de error al usuario
   } else {
-    console.log('Usuario registrado:', result.user)
+    console.log('Usuario registrado:', result.user);
     // Redirigir o mostrar mensaje de éxito
   }
-}
+};
 ```
 
 ---
@@ -152,15 +155,18 @@ Después de registrar un usuario:
 ## ❓ Solución de problemas
 
 ### Error: "Missing Supabase environment variables"
+
 - Verifica que el archivo `.env.local` existe en la raíz
 - Verifica que las variables estén correctamente configuradas
 - Reinicia el servidor de desarrollo
 
 ### Error: "relation 'public.profiles' does not exist"
+
 - No ejecutaste el script SQL en Supabase
 - Ve a SQL Editor y ejecuta `supabase/setup-database.sql`
 
 ### Error: "Failed to create user"
+
 - Revisa los logs en Supabase (ve a **Logs** en el menú)
 - Verifica que las políticas RLS estén habilitadas
 
@@ -169,6 +175,7 @@ Después de registrar un usuario:
 ## 📚 Próximos pasos
 
 Una vez que el registro funcione, puedes:
+
 1. Implementar el login en el componente `LoginModal`
 2. Implementar el registro en el componente `RegisterModal`
 3. Agregar manejo de sesiones con Supabase
@@ -180,6 +187,7 @@ Una vez que el registro funcione, puedes:
 ## 🎉 ¡Listo!
 
 Siguiendo estos pasos tendrás un backend completo de autenticación con:
+
 - ✅ Registro de usuarios
 - ✅ Login
 - ✅ Logout

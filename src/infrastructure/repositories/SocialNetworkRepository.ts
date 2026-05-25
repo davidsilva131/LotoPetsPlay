@@ -1,5 +1,5 @@
-import type { ISocialNetworkRepository } from '@/domain/repositories'
-import type { SocialNetwork } from '@/domain/entities'
+import type { ISocialNetworkRepository } from '@/domain/repositories';
+import type { SocialNetwork } from '@/domain/entities';
 
 export class SocialNetworkRepository implements ISocialNetworkRepository {
   async getSocialNetworks(): Promise<SocialNetwork[]> {
@@ -41,6 +41,6 @@ export class SocialNetworkRepository implements ISocialNetworkRepository {
         url: '#',
         ariaLabel: 'Contactar por WhatsApp',
       },
-    ]
+    ];
   }
 }

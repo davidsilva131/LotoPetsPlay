@@ -1,5 +1,5 @@
-import type { IUserStatsRepository } from '@/domain/repositories'
-import type { UserStats } from '@/domain/entities'
+import type { IUserStatsRepository } from '@/domain/repositories';
+import type { UserStats } from '@/domain/entities';
 
 export class UserStatsRepository implements IUserStatsRepository {
   async getUserStats(): Promise<UserStats> {
@@ -9,6 +9,6 @@ export class UserStatsRepository implements IUserStatsRepository {
       onlineUsers: 543,
       totalUsers: 12458,
       lastUpdated: new Date(),
-    }
+    };
   }
 }

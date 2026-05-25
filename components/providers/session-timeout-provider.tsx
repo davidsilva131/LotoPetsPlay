@@ -6,7 +6,7 @@ import { SessionTimerIndicator } from './session-timer-indicator';
 
 /**
  * Provider para el manejo de timeout de sesión
- * 
+ *
  * Incluye:
  * - Contexto compartido para el estado de la sesión
  * - Modal de advertencia cuando la sesión está por expirar

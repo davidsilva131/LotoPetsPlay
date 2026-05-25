@@ -1,5 +1,5 @@
 export interface UserStats {
-  onlineUsers: number
-  totalUsers: number
-  lastUpdated: Date
+  onlineUsers: number;
+  totalUsers: number;
+  lastUpdated: Date;
 }

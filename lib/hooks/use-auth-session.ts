@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
+import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { supabase, SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
 
@@ -11,27 +12,32 @@ import { supabase, SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supab
  */
 function isPasswordRecoveryFlow(): boolean {
   if (typeof window === 'undefined') return false;
-  
+
   const url = window.location.href;
   const hash = window.location.hash;
   const pathname = window.location.pathname;
-  
+
   // Verificar si estamos en la página de reset-password
   if (pathname === '/reset-password') return true;
-  
+
   // Verificar si el hash contiene tokens de recuperación
   if (hash.includes('type=recovery')) return true;
-  if (hash.includes('type=signup') === false && hash.includes('access_token') && pathname === '/reset-password') return true;
-  
+  if (
+    hash.includes('type=signup') === false &&
+    hash.includes('access_token') &&
+    pathname === '/reset-password'
+  )
+    return true;
+
   // Verificar parámetros de URL
   if (url.includes('type=recovery')) return true;
-  
+
   return false;
 }
 
 /**
  * Hook para sincronizar la sesión de Supabase con el store de Zustand
- * 
+ *
  * IMPORTANTE: Este hook detecta y maneja el flujo de recuperación de contraseña
  * para evitar que el usuario sea "logueado" automáticamente cuando solo
  * quiere cambiar su contraseña.
@@ -41,7 +47,7 @@ export function useAuthSession() {
   const logout = useAuthStore((state) => state.logout);
   const setLoading = useAuthStore((state) => state.setLoading);
   const pathname = usePathname();
-  
+
   // Usar ref para rastrear si ya detectamos un flujo de recovery
   const isRecoveryModeRef = useRef(false);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -50,7 +56,9 @@ export function useAuthSession() {
     // Si Supabase no está configurado (p. ej. variables de entorno faltantes),
     // evitar intentar verificar sesión para no forzar un logout en producción.
     if (!SUPABASE_CONFIGURED) {
-      console.error('⚠️ [AUTH-SESSION] Supabase no está configurado (verifica NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY). Omitiendo verificación de sesión.');
+      console.error(
+        '⚠️ [AUTH-SESSION] Supabase no está configurado (verifica NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY). Omitiendo verificación de sesión.',
+      );
       setLoading(false);
       return;
     }
@@ -62,33 +70,40 @@ export function useAuthSession() {
 
     // Verificar inmediatamente si estamos en flujo de recovery
     const isRecoveryFlow = isPasswordRecoveryFlow();
-    
+
     if (isRecoveryFlow) {
       isRecoveryModeRef.current = true;
       console.log('🔐 [AUTH-SESSION] Flujo de recuperación de contraseña detectado');
     }
-    
+
     // Verificar sesión actual
     const checkSession = async () => {
       try {
-        console.log('🔍 [AUTH-SESSION] Verificando sesión...')
-        console.log('📍 [AUTH-SESSION] Pathname actual:', pathname)
-        console.log('🔐 [AUTH-SESSION] Es flujo de recovery:', isRecoveryFlow || isRecoveryModeRef.current)
+        console.log('🔍 [AUTH-SESSION] Verificando sesión...');
+        console.log('📍 [AUTH-SESSION] Pathname actual:', pathname);
+        console.log(
+          '🔐 [AUTH-SESSION] Es flujo de recovery:',
+          isRecoveryFlow || isRecoveryModeRef.current,
+        );
         setLoading(true);
-        
+
         // Si estamos en flujo de recuperación, NO establecer usuario en el store
         if (isRecoveryFlow || isRecoveryModeRef.current) {
-          console.log('🔐 [AUTH-SESSION] En flujo de reset-password, omitiendo sync de usuario al store')
+          console.log(
+            '🔐 [AUTH-SESSION] En flujo de reset-password, omitiendo sync de usuario al store',
+          );
           setLoading(false);
           return;
         }
-        
-        const { data: { session } } = await supabase.auth.getSession();
-        
-        console.log('📦 [AUTH-SESSION] Sesión de Supabase:', session ? 'Existe' : 'No existe')
-        
+
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        console.log('📦 [AUTH-SESSION] Sesión de Supabase:', session ? 'Existe' : 'No existe');
+
         if (session?.user) {
-          console.log('✅ [AUTH-SESSION] Usuario autenticado en Supabase:', session.user.email)
+          console.log('✅ [AUTH-SESSION] Usuario autenticado en Supabase:', session.user.email);
           // Obtener información adicional del perfil si existe
           const { data: profile } = await supabase
             .from('profiles')
@@ -97,7 +112,7 @@ export function useAuthSession() {
             .single();
 
           if (profile) {
-            console.log('✅ [AUTH-SESSION] Perfil encontrado, guardando en store')
+            console.log('✅ [AUTH-SESSION] Perfil encontrado, guardando en store');
             setUser({
               id: profile.id,
               email: profile.email,
@@ -113,7 +128,7 @@ export function useAuthSession() {
             });
           } else {
             // Si no hay perfil pero hay sesión, usar datos básicos del user
-            console.log('⚠️ [AUTH-SESSION] Sin perfil, usando metadata')
+            console.log('⚠️ [AUTH-SESSION] Sin perfil, usando metadata');
             setUser({
               id: session.user.id,
               email: session.user.email || '',
@@ -126,7 +141,7 @@ export function useAuthSession() {
             });
           }
         } else {
-          console.log('⚠️ [AUTH-SESSION] Sin sesión en Supabase')
+          console.log('⚠️ [AUTH-SESSION] Sin sesión en Supabase');
           logout();
         }
       } catch (error) {
@@ -146,30 +161,34 @@ export function useAuthSession() {
     checkSession();
 
     // Escuchar cambios en la autenticación
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event: string, session: any) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
       console.log('🔐 [AUTH-SESSION] Auth state changed:', event);
       console.log('📍 [AUTH-SESSION] Pathname en evento:', pathname);
       console.log('🔐 [AUTH-SESSION] isRecoveryModeRef:', isRecoveryModeRef.current);
-      
+
       // Verificar de nuevo si estamos en flujo de recovery (puede haber cambiado)
       const currentlyInRecoveryFlow = isPasswordRecoveryFlow() || isRecoveryModeRef.current;
-      
+
       // Ignorar eventos de PASSWORD_RECOVERY - marcar que estamos en modo recovery
       if (event === 'PASSWORD_RECOVERY') {
         console.log('🔑 [AUTH-SESSION] Evento PASSWORD_RECOVERY detectado, marcando modo recovery');
         isRecoveryModeRef.current = true;
         return;
       }
-      
+
       // CRÍTICO: Si estamos en flujo de recovery, ignorar TODOS los eventos que
       // intentan establecer al usuario como logueado
       if (currentlyInRecoveryFlow) {
         if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
-          console.log(`🔐 [AUTH-SESSION] Evento ${event} ignorado - estamos en flujo de recuperación`);
+          console.log(
+            `🔐 [AUTH-SESSION] Evento ${event} ignorado - estamos en flujo de recuperación`,
+          );
           return;
         }
       }
-      
+
       if (event === 'SIGNED_IN' && session?.user) {
         // Usuario inició sesión normalmente
         console.log('✅ [AUTH-SESSION] Login normal detectado');
@@ -203,10 +222,10 @@ export function useAuthSession() {
       } else if (event === 'USER_UPDATED') {
         // Usuario actualizó sus datos (ej: cambio de contraseña exitoso)
         console.log('👤 [AUTH-SESSION] Usuario actualizado');
-      // Limpiar timeout al desmontar
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-      }
+        // Limpiar timeout al desmontar
+        if (loadingTimeoutRef.current) {
+          clearTimeout(loadingTimeoutRef.current);
+        }
         // Después de actualizar contraseña, resetear modo recovery
         isRecoveryModeRef.current = false;
       }

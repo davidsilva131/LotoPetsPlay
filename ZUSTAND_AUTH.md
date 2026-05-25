@@ -7,39 +7,46 @@ Se ha implementado **Zustand** como sistema de gestión de estado global para co
 ## 🎯 Características
 
 ### 1. **Store de Autenticación** (`lib/store/auth-store.ts`)
+
 - ✅ Persistencia automática en `localStorage`
 - ✅ Estado global reactivo
 - ✅ Sincronización con Supabase Auth
 - ✅ Manejo de carga inicial
 
 **Estados:**
+
 - `user`: Información del usuario autenticado
 - `isAuthenticated`: Boolean que indica si hay sesión activa
 - `isLoading`: Estado de carga durante verificación de sesión
 
 **Acciones:**
+
 - `setUser(user)`: Guardar usuario en el store
 - `logout()`: Limpiar sesión del usuario
 - `setLoading(loading)`: Controlar estado de carga
 - `hydrate()`: Hidratar store después de SSR
 
 ### 2. **Hook de Sesión** (`lib/hooks/use-auth-session.ts`)
+
 - ✅ Sincroniza automáticamente con Supabase
 - ✅ Escucha cambios en el estado de autenticación
 - ✅ Obtiene información del perfil desde la base de datos
 - ✅ Maneja renovación de tokens
 
 **Eventos escuchados:**
+
 - `SIGNED_IN`: Usuario inicia sesión
 - `SIGNED_OUT`: Usuario cierra sesión
 - `TOKEN_REFRESHED`: Token actualizado
 
 ### 3. **Provider de Store** (`components/providers/auth-store-provider.tsx`)
+
 - ✅ Envuelve la aplicación
 - ✅ Hidrata el store en el cliente
 - ✅ Sincroniza sesión automáticamente
 
 ### 4. **Componente de Rutas Protegidas** (`components/providers/protected-route.tsx`)
+
 - ✅ Protege rutas que requieren autenticación
 - ✅ Redirige a landing si no hay sesión
 - ✅ Muestra loading mientras verifica sesión
@@ -47,6 +54,7 @@ Se ha implementado **Zustand** como sistema de gestión de estado global para co
 ## 🔄 Flujo de Autenticación
 
 ### Login:
+
 1. Usuario completa formulario de login
 2. `LoginModal` llama a `loginUserUseCase.execute()`
 3. Si es exitoso, guarda usuario en Zustand store
@@ -55,6 +63,7 @@ Se ha implementado **Zustand** como sistema de gestión de estado global para co
 6. Usuario es redirigido a `/home`
 
 ### Registro:
+
 1. Usuario completa formulario de registro
 2. `RegisterModal` llama a `registerUserUseCase.execute()`
 3. Si es exitoso, guarda usuario en Zustand store
@@ -62,6 +71,7 @@ Se ha implementado **Zustand** como sistema de gestión de estado global para co
 5. Sesión se mantiene activa
 
 ### Verificación de Sesión:
+
 1. Al cargar la app, `AuthStoreProvider` ejecuta `useAuthSession`
 2. Hook verifica sesión en Supabase
 3. Si hay sesión válida, obtiene datos del perfil
@@ -69,6 +79,7 @@ Se ha implementado **Zustand** como sistema de gestión de estado global para co
 5. Usuario puede navegar por rutas protegidas
 
 ### Logout:
+
 1. Usuario hace clic en "Cerrar Sesión"
 2. Se llama a `supabase.auth.signOut()`
 3. Store ejecuta `logout()` para limpiar estado
@@ -78,6 +89,7 @@ Se ha implementado **Zustand** como sistema de gestión de estado global para co
 ## 📦 Estructura de Datos
 
 ### User Entity:
+
 ```typescript
 interface User {
   id: string;
@@ -92,6 +104,7 @@ interface User {
 ```
 
 ### Auth State:
+
 ```typescript
 interface AuthState {
   user: User | null;
@@ -107,20 +120,22 @@ interface AuthState {
 ## 🔧 Uso en Componentes
 
 ### Obtener estado de autenticación:
+
 ```typescript
 import { useAuthStore } from '@/lib/store/auth-store';
 
 function MyComponent() {
   const { user, isAuthenticated, isLoading } = useAuthStore();
-  
+
   if (isLoading) return <Loading />;
   if (!isAuthenticated) return <Login />;
-  
+
   return <div>Hola {user?.firstName}</div>;
 }
 ```
 
 ### Proteger una ruta:
+
 ```typescript
 import { ProtectedRoute } from '@/components/providers/protected-route';
 
@@ -134,18 +149,19 @@ export default function PrivatePage() {
 ```
 
 ### Cerrar sesión:
+
 ```typescript
 import { useAuthStore } from '@/lib/store/auth-store';
 import { supabase } from '@/src/infrastructure/config/supabase';
 
 function LogoutButton() {
   const logout = useAuthStore((state) => state.logout);
-  
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     logout();
   };
-  
+
   return <button onClick={handleLogout}>Cerrar Sesión</button>;
 }
 ```
@@ -153,24 +169,29 @@ function LogoutButton() {
 ## 🎨 Componentes Actualizados
 
 ### 1. `auth-buttons.tsx`
+
 - ✅ Muestra botones de login/registro si no hay sesión
 - ✅ Muestra nombre de usuario y botón de logout si hay sesión
 - ✅ Reactivo al estado global
 
 ### 2. `login-modal.tsx`
+
 - ✅ Guarda usuario en store después de login exitoso
 - ✅ Muestra toast de bienvenida
 
 ### 3. `register-modal.tsx`
+
 - ✅ Guarda usuario en store después de registro exitoso
 - ✅ Muestra toast de éxito
 
 ### 4. `app/home/page.tsx`
+
 - ✅ Protegida con `ProtectedRoute`
 - ✅ Usa datos del usuario desde Zustand
 - ✅ Maneja logout correctamente
 
 ### 5. `app/layout.tsx`
+
 - ✅ Envuelve toda la app con `AuthStoreProvider`
 
 ## ✅ Ventajas de esta Implementación

@@ -1,32 +1,51 @@
-'use client'
+'use client';
 
-import { useEffect, useState } from 'react'
-import Image from 'next/image'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import type { Animal } from '@/lib/data/animals'
+import { useEffect, useState, useMemo } from 'react';
+import Image from 'next/image';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import type { Animal } from '@/lib/data/animals';
 
 interface WinnerModalProps {
-  isOpen: boolean
-  onClose: () => void
-  winningAnimal: Animal | null
-  roundNumber?: number
+  isOpen: boolean;
+  onClose: () => void;
+  winningAnimal: Animal | null;
+  roundNumber?: number;
 }
 
-export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: WinnerModalProps) {
-  const [showConfetti, setShowConfetti] = useState(false)
+interface ConfettiPiece {
+  left: string;
+  delay: string;
+  duration: string;
+  emoji: string;
+}
 
+function generateConfetti(): ConfettiPiece[] {
+  const emojis = ['🎊', '🎉', '✨', '⭐', '🌟'];
+  return Array.from({ length: 20 }, () => ({
+    left: `${Math.random() * 100}%`,
+    delay: `${Math.random() * 2}s`,
+    duration: `${2 + Math.random() * 2}s`,
+    emoji: emojis[Math.floor(Math.random() * emojis.length)],
+  }));
+}
+
+export function WinnerModal({ isOpen, onClose, winningAnimal }: WinnerModalProps) {
+  const [showConfetti, setShowConfetti] = useState(false);
+  const confettiPieces = useMemo(() => generateConfetti(), []);
+
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (isOpen && winningAnimal) {
-      setShowConfetti(true)
-      // Auto cerrar después de 8 segundos
+      setShowConfetti(true);
       const timer = setTimeout(() => {
-        onClose()
-      }, 8000)
-      return () => clearTimeout(timer)
+        onClose();
+      }, 8000);
+      return () => clearTimeout(timer);
     }
-  }, [isOpen, winningAnimal, onClose])
+  }, [isOpen, winningAnimal, onClose]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
-  if (!winningAnimal) return null
+  if (!winningAnimal) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -41,17 +60,17 @@ export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: Win
           {/* Confetti effect */}
           {showConfetti && (
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              {[...Array(20)].map((_, i) => (
+              {confettiPieces.map((piece, i) => (
                 <div
                   key={i}
                   className="absolute animate-confetti"
                   style={{
-                    left: `${Math.random() * 100}%`,
-                    animationDelay: `${Math.random() * 2}s`,
-                    animationDuration: `${2 + Math.random() * 2}s`
+                    left: piece.left,
+                    animationDelay: piece.delay,
+                    animationDuration: piece.duration,
                   }}
                 >
-                  {['🎊', '🎉', '✨', '⭐', '🌟'][Math.floor(Math.random() * 5)]}
+                  {piece.emoji}
                 </div>
               ))}
             </div>
@@ -61,7 +80,7 @@ export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: Win
           <div className="relative">
             {/* Glow effect */}
             <div className="absolute inset-0 bg-yellow-500/30 rounded-full blur-3xl animate-pulse" />
-            
+
             {/* Animal icon */}
             <div className="relative w-40 h-40 animate-bounce-slow">
               <Image
@@ -76,9 +95,7 @@ export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: Win
 
           {/* Mensaje */}
           <div className="mt-6 text-center">
-            <p className="text-gray-300 text-sm">
-              ¡La próxima ronda comenzará pronto!
-            </p>
+            <p className="text-gray-300 text-sm">¡La próxima ronda comenzará pronto!</p>
           </div>
 
           {/* Botón cerrar */}
@@ -91,5 +108,5 @@ export function WinnerModal({ isOpen, onClose, winningAnimal, roundNumber }: Win
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

@@ -1,8 +1,8 @@
-import Script from 'next/script'
+import Script from 'next/script';
 
 interface StructuredDataProps {
-  data: object
-  id?: string
+  data: object;
+  id?: string;
 }
 
 /**
@@ -15,15 +15,15 @@ export function StructuredData({ data, id = 'structured-data' }: StructuredDataP
       id={id}
       type="application/ld+json"
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
-      strategy="beforeInteractive"
+      strategy="afterInteractive"
     />
-  )
+  );
 }
 
 interface SEOScriptsProps {
-  googleAnalyticsId?: string
-  googleTagManagerId?: string
-  facebookPixelId?: string
+  googleAnalyticsId?: string;
+  googleTagManagerId?: string;
+  facebookPixelId?: string;
 }
 
 /**
@@ -89,5 +89,5 @@ export function SEOScripts({
         </Script>
       )}
     </>
-  )
+  );
 }

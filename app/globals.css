@@ -1,5 +1,5 @@
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -43,7 +43,7 @@
 
   /* Extra-small breakpoint for very small phones */
   --breakpoint-xs: 475px;
-  
+
   /* ============================================ */
   /* Custom Brand Colors - Loto Pets Play        */
   /* ============================================ */
@@ -88,16 +88,16 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
-  
+
   /* ============================================ */
   /* Custom Brand Colors - Loto Pets Play        */
   /* ============================================ */
-  --violet-royal: #483E8C;      /* Violet Royal - Para elementos destacados y branding */
-  --blue-ocean: #1730C0;        /* Blue Ocean - Para acciones primarias y enlaces */
-  --green-nature: #418C0B;      /* Green Nature - Para estados de éxito y naturaleza */
-  --yellow-sun: #F2D231;        /* Yellow Sun - Para alertas y elementos de atención */
-  --orange-fire: #F28B30;       /* Orange Fire - Para llamadas a la acción secundarias */
-  --red-passion: #F32613;       /* Red Passion - Para errores y elementos urgentes */
+  --violet-royal: #483e8c; /* Violet Royal - Para elementos destacados y branding */
+  --blue-ocean: #1730c0; /* Blue Ocean - Para acciones primarias y enlaces */
+  --green-nature: #418c0b; /* Green Nature - Para estados de éxito y naturaleza */
+  --yellow-sun: #f2d231; /* Yellow Sun - Para alertas y elementos de atención */
+  --orange-fire: #f28b30; /* Orange Fire - Para llamadas a la acción secundarias */
+  --red-passion: #f32613; /* Red Passion - Para errores y elementos urgentes */
 }
 
 .dark {
@@ -132,16 +132,16 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  
+
   /* ============================================ */
   /* Custom Brand Colors - Loto Pets Play        */
   /* ============================================ */
-  --violet-royal: #483E8C;      /* Violet Royal - Para elementos destacados y branding */
-  --blue-ocean: #1730C0;        /* Blue Ocean - Para acciones primarias y enlaces */
-  --green-nature: #418C0B;      /* Green Nature - Para estados de éxito y naturaleza */
-  --yellow-sun: #F2D231;        /* Yellow Sun - Para alertas y elementos de atención */
-  --orange-fire: #F28B30;       /* Orange Fire - Para llamadas a la acción secundarias */
-  --red-passion: #F32613;       /* Red Passion - Para errores y elementos urgentes */
+  --violet-royal: #483e8c; /* Violet Royal - Para elementos destacados y branding */
+  --blue-ocean: #1730c0; /* Blue Ocean - Para acciones primarias y enlaces */
+  --green-nature: #418c0b; /* Green Nature - Para estados de éxito y naturaleza */
+  --yellow-sun: #f2d231; /* Yellow Sun - Para alertas y elementos de atención */
+  --orange-fire: #f28b30; /* Orange Fire - Para llamadas a la acción secundarias */
+  --red-passion: #f32613; /* Red Passion - Para errores y elementos urgentes */
 }
 
 @layer base {
@@ -164,7 +164,8 @@
 }
 
 @keyframes bounce-slow {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0);
   }
   50% {
@@ -195,7 +196,8 @@
 
 /* Animación de pulso sutil para el botón de jackpot */
 @keyframes pulse-subtle {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
@@ -227,7 +229,8 @@
 
 /* Animación de pulso dorado para resultados */
 @keyframes golden-pulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 20px rgba(234, 179, 8, 0.3);
   }
   50% {
@@ -241,11 +244,10 @@
 
 /* Ocultar scrollbar pero mantener funcionalidad */
 .scrollbar-hide {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
 }
 
 .scrollbar-hide::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari and Opera */
+  display: none; /* Chrome, Safari and Opera */
 }
-

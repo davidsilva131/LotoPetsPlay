@@ -1,5 +1,5 @@
-import type { UserStats } from '../entities'
+import type { UserStats } from '../entities';
 
 export interface IUserStatsRepository {
-  getUserStats(): Promise<UserStats>
+  getUserStats(): Promise<UserStats>;
 }

@@ -13,7 +13,7 @@ export {
   generateProductSchema,
   generateFAQSchema,
   generateLotteryFAQSchema,
-} from './seo'
+} from './seo';
 
 // Re-exportar tipos si los necesitas
-export type { } from './seo'
+export type {} from './seo';

@@ -1,153 +1,155 @@
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
-import Image from 'next/image'
-import { ANIMALS } from '@/lib/data/animals'
-import type { GameSettings, Bet } from '@/src/domain/entities/Bet'
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { ANIMALS } from '@/lib/data/animals';
+import type { GameSettings, Bet } from '@/src/domain/entities/Bet';
 
 interface BettingBoardProps {
-  userBalance: number
-  roundStatus: 'active' | 'finished' | 'pending' | string
-  gameSettings: GameSettings | null
-  userBets: Bet[]
-  totalBetInRound: number
-  isLoading: boolean
-  onPlaceBet: (animalNumber: string, animalName: string, amount: number) => Promise<void>
+  userBalance: number;
+  roundStatus: 'active' | 'finished' | 'pending' | string;
+  gameSettings: GameSettings | null;
+  userBets: Bet[];
+  totalBetInRound: number;
+  isLoading: boolean;
+  onPlaceBet: (animalNumber: string, animalName: string, amount: number) => Promise<void>;
 }
 
-export function BettingBoard({ 
-  userBalance, 
+export function BettingBoard({
+  userBalance,
   roundStatus,
   gameSettings,
   userBets,
   totalBetInRound,
   isLoading,
-  onPlaceBet 
+  onPlaceBet,
 }: BettingBoardProps) {
-  const [betAmount, setBetAmount] = useState('')
-  const [selectedAnimal, setSelectedAnimal] = useState<{ number: string; name: string } | null>(null)
-  const [acceptTerms, setAcceptTerms] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [betAmount, setBetAmount] = useState('');
+  const [selectedAnimal, setSelectedAnimal] = useState<{ number: string; name: string } | null>(
+    null,
+  );
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const amount = parseFloat(betAmount) || 0
-  const minBet = gameSettings?.minBetAmount ?? 1
-  const maxBet = gameSettings?.maxBetAmount ?? 500
-  const maxTotalPerRound = gameSettings?.maxTotalBetPerRound ?? 1000
-  const remainingBudget = maxTotalPerRound - totalBetInRound
+  const amount = parseFloat(betAmount) || 0;
+  const minBet = gameSettings?.minBetAmount ?? 1;
+  const maxBet = gameSettings?.maxBetAmount ?? 500;
+  const maxTotalPerRound = gameSettings?.maxTotalBetPerRound ?? 1000;
+  const remainingBudget = maxTotalPerRound - totalBetInRound;
 
   // Calcular multiplicador y ganancia potencial
-  const isDogblette = selectedAnimal?.number === '28'
-  const multiplier = isDogblette 
+  const isDogblette = selectedAnimal?.number === '28';
+  const multiplier = isDogblette
     ? (gameSettings?.dogbletteMultiplier ?? 100)
-    : (gameSettings?.winMultiplier ?? 50)
-  const potentialWin = amount * multiplier
+    : (gameSettings?.winMultiplier ?? 50);
+  const potentialWin = amount * multiplier;
 
   // Verificar si el animal ya tiene una apuesta en esta ronda
   const getExistingBet = (animalNumber: string) => {
-    return userBets.find(bet => bet.animalNumber === animalNumber)
-  }
+    return userBets.find((bet) => bet.animalNumber === animalNumber);
+  };
 
   // Determinar si las apuestas están habilitadas
   // Soporta tanto 'active' (DB) como 'betting' (legacy)
-  const bettingEnabled = roundStatus === 'active' || roundStatus === 'betting'
+  const bettingEnabled = roundStatus === 'active' || roundStatus === 'betting';
 
   const handleAnimalClick = (number: string, name: string) => {
-    if (!bettingEnabled) return
-    
+    if (!bettingEnabled) return;
+
     // Toggle selection - si es el mismo animal, deseleccionar
     if (selectedAnimal?.number === number) {
-      setSelectedAnimal(null)
+      setSelectedAnimal(null);
     } else {
-      setSelectedAnimal({ number, name })
+      setSelectedAnimal({ number, name });
     }
-    setError(null)
-  }
+    setError(null);
+  };
 
   const handleBetAmountChange = (value: string) => {
     // Solo permitir números y un punto decimal
-    const cleaned = value.replace(/[^0-9.]/g, '')
+    const cleaned = value.replace(/[^0-9.]/g, '');
     // Evitar múltiples puntos decimales
-    const parts = cleaned.split('.')
-    const formatted = parts.length > 2 
-      ? parts[0] + '.' + parts.slice(1).join('')
-      : cleaned
-    
+    const parts = cleaned.split('.');
+    const formatted = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+
     // Limitar al máximo permitido (el menor entre: balance, maxBet y remainingBudget)
-    const numValue = parseFloat(formatted) || 0
-    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget)
-    
+    const numValue = parseFloat(formatted) || 0;
+    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget);
+
     if (numValue > maxAllowed) {
-      setBetAmount(maxAllowed.toString())
+      setBetAmount(maxAllowed.toString());
     } else {
-      setBetAmount(formatted)
+      setBetAmount(formatted);
     }
-    setError(null)
-  }
+    setError(null);
+  };
 
   const adjustBetAmount = (delta: number) => {
-    const current = parseFloat(betAmount) || 0
+    const current = parseFloat(betAmount) || 0;
     // Limitar al máximo permitido (el menor entre: balance, maxBet y remainingBudget)
-    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget)
-    const newAmount = Math.max(0, Math.min(current + delta, maxAllowed))
-    setBetAmount(newAmount.toString())
-    setError(null)
-  }
+    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget);
+    const newAmount = Math.max(0, Math.min(current + delta, maxAllowed));
+    setBetAmount(newAmount.toString());
+    setError(null);
+  };
 
   const validateBet = (): string | null => {
     if (!selectedAnimal) {
-      return 'Selecciona un animal para apostar'
+      return 'Selecciona un animal para apostar';
     }
 
     if (amount < minBet) {
-      return `El monto mínimo es $${minBet} USD`
+      return `El monto mínimo es $${minBet} USD`;
     }
 
     if (amount > maxBet) {
-      return `El monto máximo por apuesta es $${maxBet} USD`
+      return `El monto máximo por apuesta es $${maxBet} USD`;
     }
 
     if (amount > userBalance) {
-      return `Saldo insuficiente. Tu saldo es $${userBalance.toFixed(2)} USD`
+      return `Saldo insuficiente. Tu saldo es $${userBalance.toFixed(2)} USD`;
     }
 
     if (amount > remainingBudget) {
-      return `Excedes el límite por ronda. Te quedan $${remainingBudget.toFixed(2)} USD disponibles`
+      return `Excedes el límite por ronda. Te quedan $${remainingBudget.toFixed(2)} USD disponibles`;
     }
 
     if (!acceptTerms) {
-      return 'Debes aceptar los términos y condiciones'
+      return 'Debes aceptar los términos y condiciones';
     }
 
-    return null
-  }
+    return null;
+  };
 
   const handlePlaceBet = async () => {
-    const validationError = validateBet()
+    const validationError = validateBet();
     if (validationError) {
-      setError(validationError)
-      return
+      setError(validationError);
+      return;
     }
 
-    if (!selectedAnimal) return
+    if (!selectedAnimal) return;
 
     try {
-      await onPlaceBet(selectedAnimal.number, selectedAnimal.name, amount)
+      await onPlaceBet(selectedAnimal.number, selectedAnimal.name, amount);
       // Limpiar después de apostar exitosamente
-      setBetAmount('')
-      setSelectedAnimal(null)
-      setAcceptTerms(false)
+      setBetAmount('');
+      setSelectedAnimal(null);
+      setAcceptTerms(false);
     } catch {
-      setError('Error al procesar la apuesta')
+      setError('Error al procesar la apuesta');
     }
-  }
+  };
 
   // Limpiar selección cuando cambia la ronda
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    setSelectedAnimal(null)
-    setBetAmount('')
-    setAcceptTerms(false)
-    setError(null)
-  }, [roundStatus])
+    setSelectedAnimal(null);
+    setBetAmount('');
+    setAcceptTerms(false);
+    setError(null);
+  }, [roundStatus]);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   return (
     <div className="bg-[#0a0a1a] rounded-xl md:rounded-2xl p-3 md:p-6 border border-gray-700">
@@ -168,11 +170,22 @@ export function BettingBoard({
           </h4>
           <div className="flex flex-wrap gap-2">
             {userBets.map((bet) => (
-              <div 
-                key={bet.id} 
+              <div
+                key={bet.id}
                 className="bg-blue-900/50 px-2 py-1 rounded text-xs text-white flex items-center gap-1"
               >
-                {(() => { const a = ANIMALS.find(a => a.number === bet.animalNumber); return a ? <Image src={encodeURI(a.image)} alt={a.name} width={16} height={16} className="object-contain" /> : null })()}
+                {(() => {
+                  const a = ANIMALS.find((a) => a.number === bet.animalNumber);
+                  return a ? (
+                    <Image
+                      src={encodeURI(a.image)}
+                      alt={a.name}
+                      width={16}
+                      height={16}
+                      className="object-contain"
+                    />
+                  ) : null;
+                })()}
                 <span>{bet.animalName}</span>
                 <span className="text-blue-300">${bet.betAmount.toFixed(2)}</span>
               </div>
@@ -185,10 +198,10 @@ export function BettingBoard({
       <div className="w-full mb-4 md:mb-6">
         <div className="grid grid-cols-5 xs:grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-16 gap-1 w-full">
           {ANIMALS.map((animal) => {
-            const isSelected = selectedAnimal?.number === animal.number
-            const existingBet = getExistingBet(animal.number)
-            const hasBet = !!existingBet
-            
+            const isSelected = selectedAnimal?.number === animal.number;
+            const existingBet = getExistingBet(animal.number);
+            const hasBet = !!existingBet;
+
             return (
               <button
                 key={animal.number}
@@ -197,22 +210,30 @@ export function BettingBoard({
                 className={`
                   w-full aspect-square flex flex-col items-center justify-center
                   border transition-all transform relative rounded-sm
-                  ${!bettingEnabled 
-                    ? 'opacity-50 cursor-not-allowed' 
-                    : 'active:scale-95 hover:scale-105 hover:z-10'
+                  ${
+                    !bettingEnabled
+                      ? 'opacity-50 cursor-not-allowed'
+                      : 'active:scale-95 hover:scale-105 hover:z-10'
                   }
-                  ${isSelected 
-                    ? 'border-yellow-400 bg-yellow-500/30 scale-105 z-10 ring-2 ring-yellow-400' 
-                    : hasBet
-                      ? 'border-green-400 bg-green-500/20'
-                      : 'border-white/40 hover:border-yellow-300 bg-black/40'
+                  ${
+                    isSelected
+                      ? 'border-yellow-400 bg-yellow-500/30 scale-105 z-10 ring-2 ring-yellow-400'
+                      : hasBet
+                        ? 'border-green-400 bg-green-500/20'
+                        : 'border-white/40 hover:border-yellow-300 bg-black/40'
                   }
                 `}
                 title={`${animal.name} (${animal.number})${hasBet ? ` - Apostado: $${existingBet.betAmount}` : ''}`}
               >
                 {/* Imagen */}
                 <div className="relative w-4/5 aspect-square">
-                  <Image src={encodeURI(animal.image)} alt={animal.name} fill className="object-contain" sizes="(max-width: 640px) 20vw, (max-width: 768px) 12vw, (max-width: 1024px) 10vw, 6vw" />
+                  <Image
+                    src={encodeURI(animal.image)}
+                    alt={animal.name}
+                    fill
+                    className="object-contain"
+                    sizes="(max-width: 640px) 20vw, (max-width: 768px) 12vw, (max-width: 1024px) 10vw, 6vw"
+                  />
                 </div>
                 {/* Indicador de apuesta existente */}
                 {hasBet && (
@@ -221,7 +242,7 @@ export function BettingBoard({
                   </div>
                 )}
               </button>
-            )
+            );
           })}
         </div>
       </div>
@@ -230,7 +251,19 @@ export function BettingBoard({
       {selectedAnimal && (
         <div className="mb-4 p-3 bg-yellow-900/30 border border-yellow-500/50 rounded-lg text-center">
           <span className="text-yellow-400 font-semibold">
-{(() => { const a = ANIMALS.find(a => a.number === selectedAnimal.number); return a ? <Image src={encodeURI(a.image)} alt={a.name} width={20} height={20} className="object-contain inline-block mr-1" /> : null })()} Apostando al: {selectedAnimal.name} ({selectedAnimal.number})
+            {(() => {
+              const a = ANIMALS.find((a) => a.number === selectedAnimal.number);
+              return a ? (
+                <Image
+                  src={encodeURI(a.image)}
+                  alt={a.name}
+                  width={20}
+                  height={20}
+                  className="object-contain inline-block mr-1"
+                />
+              ) : null;
+            })()}{' '}
+            Apostando al: {selectedAnimal.name} ({selectedAnimal.number})
             {isDogblette && <span className="ml-2 text-pink-400">🐕 ¡Dogblette 100x!</span>}
           </span>
         </div>
@@ -242,29 +275,33 @@ export function BettingBoard({
         <div className="flex flex-col items-center bg-black/60 rounded-lg px-4 md:px-6 py-2 md:py-3 border border-gray-600 w-full md:w-auto">
           <span className="text-gray-400 text-xs md:text-sm">USD</span>
           <span className="text-orange-400 text-lg md:text-2xl font-bold">
-            ${userBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            $
+            {userBalance.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
           </span>
           <span className="text-orange-400 text-[10px] md:text-xs font-semibold">SALDO</span>
         </div>
 
         {/* Apuesta Total */}
         <div className="flex items-center gap-2 md:gap-4 bg-blue-900 rounded-lg px-3 md:px-6 py-2 md:py-3 flex-1 w-full md:max-w-sm lg:max-w-md">
-          <button 
+          <button
             onClick={() => adjustBetAmount(-1)}
             disabled={!bettingEnabled || amount <= 0}
             className="w-8 h-8 md:w-10 md:h-10 bg-blue-700 hover:bg-blue-600 disabled:bg-blue-900 disabled:cursor-not-allowed rounded text-white text-xl md:text-2xl font-bold flex items-center justify-center"
           >
             −
           </button>
-          
+
           <div className="flex-1 text-center">
             <span className="text-gray-300 text-xs md:text-sm block">USD</span>
             <input
               type="text"
               value={betAmount ? `$${betAmount}` : ''}
               onChange={(e) => {
-                const value = e.target.value.replace(/^\$/, '')
-                handleBetAmountChange(value)
+                const value = e.target.value.replace(/^\$/, '');
+                handleBetAmountChange(value);
               }}
               disabled={!bettingEnabled}
               className="bg-transparent text-white text-xl md:text-3xl font-bold text-center w-full outline-none disabled:cursor-not-allowed"
@@ -273,7 +310,7 @@ export function BettingBoard({
             <span className="text-white text-[10px] md:text-xs font-semibold block">APUESTA</span>
           </div>
 
-          <button 
+          <button
             onClick={() => adjustBetAmount(1)}
             disabled={!bettingEnabled}
             className="w-8 h-8 md:w-10 md:h-10 bg-blue-700 hover:bg-blue-600 disabled:bg-blue-900 disabled:cursor-not-allowed rounded text-white text-xl md:text-2xl font-bold flex items-center justify-center"
@@ -286,7 +323,11 @@ export function BettingBoard({
         <div className="flex flex-col items-center bg-black/60 rounded-lg px-4 md:px-6 py-2 md:py-3 border border-gray-600 w-full md:w-auto">
           <span className="text-gray-400 text-xs md:text-sm">USD</span>
           <span className="text-green-400 text-lg md:text-2xl font-bold">
-            ${potentialWin.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            $
+            {potentialWin.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}
           </span>
           <span className="text-green-400 text-[10px] md:text-xs font-semibold">
             GANANCIA ({multiplier}x)
@@ -341,5 +382,5 @@ export function BettingBoard({
         </button>
       </div>
     </div>
-  )
+  );
 }

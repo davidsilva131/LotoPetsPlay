@@ -17,12 +17,14 @@ Este agente se encarga de la gestión, creación y refactorización de component
 - Refactorizar componentes para mantener la coherencia visual y funcional.
 
 ## Reglas
+
 - No incluir lógica de negocio compleja en los componentes de UI.
 - Usar hooks y stores para acceder a datos y acciones.
 - Mantener los componentes reutilizables y bien documentados.
 - Priorizar la experiencia de usuario y la accesibilidad.
 
 ## Ejemplo de tareas
+
 - Crear un nuevo componente para mostrar el historial de ganadores.
 - Refactorizar un componente para usar un nuevo hook de estado.
 - Mejorar la accesibilidad de un formulario de login.

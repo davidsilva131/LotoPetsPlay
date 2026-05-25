@@ -19,22 +19,23 @@ Reglas de desarrollo para el agente AI. Este archivo define cómo debe comportar
 
 ## 2. Stack Tecnológico (Referencia Rápida)
 
-| Tecnología | Versión | Uso |
-|---|---|---|
-| Next.js | 16 (App Router) | Framework principal (file-based routing en `app/`) |
-| React | 19 | UI (Server Components default, `'use client'` explícito) |
-| TypeScript | 5 (strict) | Tipado estricto |
-| Tailwind CSS | 4 (CSS-only) | Estilos via `@theme inline {}`, sin `tailwind.config.ts` |
-| shadcn/ui | new-york style | **PRIORITARIO** para todos los diseños UI |
-| Zustand | 5 | Estado global (auth store en `lib/store/`) |
-| Zod | 4 | Validación de esquemas (`lib/validations/`) |
-| React Hook Form | 7 | Formularios (con `@hookform/resolvers/zod`) |
-| Supabase SSR | `@supabase/ssr` | Auth + DB + Realtime (cookie-based) |
-| Sonner | 2 | Toast notifications |
-| Lucide React | 0.548 | Iconos |
-| PayU | - | Pasarela de pagos (API routes) |
-| pnpm | - | **Único package manager** (NO usar npm/yarn) |
-| Poppins | Google Font | Tipografía principal via `next/font` |
+| Tecnología      | Versión         | Uso                                                      |
+| --------------- | --------------- | -------------------------------------------------------- |
+| Next.js         | 16 (App Router) | Framework principal (file-based routing en `app/`)       |
+| React           | 19              | UI (Server Components default, `'use client'` explícito) |
+| TypeScript      | 5 (strict)      | Tipado estricto                                          |
+| Tailwind CSS    | 4 (CSS-only)    | Estilos via `@theme inline {}`, sin `tailwind.config.ts` |
+| shadcn/ui       | new-york style  | **PRIORITARIO** para todos los diseños UI                |
+| Zustand         | 5               | Estado global (auth store en `lib/store/`)               |
+| Zod             | 4               | Validación de esquemas (`lib/validations/`)              |
+| React Hook Form | 7               | Formularios (con `@hookform/resolvers/zod`)              |
+| Supabase SSR    | `@supabase/ssr` | Auth + DB + Realtime (cookie-based)                      |
+| Sonner          | 2               | Toast notifications                                      |
+| Lucide React    | 0.548           | Iconos                                                   |
+| PayU            | -               | Pasarela de pagos (API routes)                           |
+| pnpm            | -               | **Único package manager** (NO usar npm/yarn)             |
+| Poppins         | Google Font     | Tipografía principal via `next/font`                     |
+| Prettier        | 3               | Formateo automático (`pnpm format`)                      |
 
 ### Comandos clave
 
@@ -43,6 +44,8 @@ pnpm dev          # Desarrollo
 pnpm build        # Build producción
 pnpm start        # Iniciar producción
 pnpm lint         # ESLint (solo a pedido)
+pnpm format       # Formatear todo con Prettier
+pnpm format:check # Verificar formato sin escribir
 pnpm dlx shadcn@latest add <componente>  # Agregar shadcn/ui
 ```
 
@@ -52,16 +55,16 @@ pnpm dlx shadcn@latest add <componente>  # Agregar shadcn/ui
 
 ### 3.1 Naming
 
-| Elemento | Convención | Ejemplo |
-|---|---|---|
-| Componentes React | `kebab-case.tsx` | `hero-section.tsx`, `animal-roulette.tsx` |
-| Entidades dominio | `PascalCase.ts` | `User.ts`, `Winner.ts` |
-| Interfaces repositorio | `I{PascalCase}Repository.ts` | `IAuthRepository.ts` |
-| Repositorios (impl) | `{PascalCase}Repository.ts` | `AuthRepository.ts` |
-| Casos de uso | `{Verb}{Noun}UseCase.ts` | `RegisterUserUseCase.ts` |
-| Hooks | `use-{kebab-case}.ts` | `use-auth-session.ts` |
-| Schemas validación | `{noun}.schema.ts` | `login.schema.ts` |
-| API routes | `app/api/{feature}/{action}/route.ts` | `app/api/auth/login/route.ts` |
+| Elemento               | Convención                            | Ejemplo                                   |
+| ---------------------- | ------------------------------------- | ----------------------------------------- |
+| Componentes React      | `kebab-case.tsx`                      | `hero-section.tsx`, `animal-roulette.tsx` |
+| Entidades dominio      | `PascalCase.ts`                       | `User.ts`, `Winner.ts`                    |
+| Interfaces repositorio | `I{PascalCase}Repository.ts`          | `IAuthRepository.ts`                      |
+| Repositorios (impl)    | `{PascalCase}Repository.ts`           | `AuthRepository.ts`                       |
+| Casos de uso           | `{Verb}{Noun}UseCase.ts`              | `RegisterUserUseCase.ts`                  |
+| Hooks                  | `use-{kebab-case}.ts`                 | `use-auth-session.ts`                     |
+| Schemas validación     | `{noun}.schema.ts`                    | `login.schema.ts`                         |
+| API routes             | `app/api/{feature}/{action}/route.ts` | `app/api/auth/login/route.ts`             |
 
 ### 3.2 Componentes
 
@@ -176,6 +179,7 @@ User Interaction (UI) → Components → Use Cases → Domain Entities
   ```
 - Tipos comunes: `feat`, `fix`, `chore`, `refactor`, `docs`, `style`
 - NO hacer commits a menos que el usuario lo solicite explícitamente
+- **Husky + lint-staged**: Antes de cada commit se ejecuta automáticamente `prettier --write` + `eslint --fix` en los archivos staged
 - Antes de commitear: revisar `git status` + `git diff`
 - Solo stagesear los archivos intencionados (no secrets, no `.env`, no `node_modules`)
 
@@ -186,36 +190,43 @@ User Interaction (UI) → Components → Use Cases → Domain Entities
 Estos agentes están definidos para GitHub Copilot. Úsalos según el contexto:
 
 ### domain-entity.agent.md
+
 **Cuándo usarlo**: Crear o modificar entidades de dominio, interfaces de repositorio
 **Archivos**: `src/domain/**/*.ts`
 **Regla**: Código puro sin dependencias de infraestructura o frameworks
 
 ### use-case.agent.md
+
 **Cuándo usarlo**: Crear o modificar casos de uso, registrar dependencias en DI container
 **Archivos**: `src/application/**/*.ts`, `src/infrastructure/di/container.ts`
 **Regla**: Los casos de uso solo dependen de interfaces del dominio
 
 ### infra-repo.agent.md
+
 **Cuándo usarlo**: Implementar repositorios, integrar Supabase, scripts SQL
 **Archivos**: `src/infrastructure/repositories/**/*.ts`, `supabase/**/*.sql`
 **Regla**: Seguir las interfaces del dominio, mantener acceso a datos separado
 
 ### presentation-ui.agent.md
+
 **Cuándo usarlo**: Crear/modificar componentes UI, hooks, stores de estado
 **Archivos**: `components/**/*.tsx`, `lib/hooks/**`, `lib/store/**`
 **Regla**: No incluir lógica de negocio compleja
 
 ### integration-flows.agent.md
+
 **Cuándo usarlo**: Orquestar flujos completos (login → apuesta → ganadores), integración entre capas
 **Archivos**: Múltiples capas (app, components, lib, src)
 **Regla**: Mantener separación de responsabilidades
 
 ### supabase-expert.agent.md
+
 **Cuándo usarlo**: Trabajar con Supabase SQL, RLS, triggers, funciones DB, optimización
 **Archivos**: `supabase/**/*.sql`, repositorios Supabase
 **Regla**: Seguridad y performance de Supabase
 
 ### tailwind-design-expert.agent.md
+
 **Cuándo usarlo**: Maquetado responsive, animaciones, refactor visual, accesibilidad UI
 **Archivos**: `components/**/*.tsx`, `app/**/*.tsx`
 **Regla**: Priorizar accesibilidad y UX, usar Tailwind moderno
@@ -228,35 +239,35 @@ Skills disponibles para cargar según la tarea. Cargar con la herramienta `skill
 
 ### 🔴 PRIORIDAD ALTA (usar siempre que aplique)
 
-| Skill | Cuándo usarlo |
-|---|---|
-| **shadcn** | **Cualquier diseño UI** - componentes, formularios, layouts. Usar siempre antes de escribir CSS custom. Reglas: `FieldGroup` + `Field`, `InputGroup`, `ToggleGroup`, colores semánticos, `data-icon` en botones, `cn()` para condicionales |
-| **frontend-design** | Interfaces visualmente impactantes, landing pages, posters, decks. Evita estética AI genérica. Tipografía distintiva, layouts atrevidos, animaciones bien pensadas |
-| **tailwind-v4-shadcn** | Configuración Tailwind v4 + shadcn/ui, dark mode, debugging de CSS variables. Patrón 4-step: `:root` → `@theme inline` → `@layer base` → componentes |
-| **accessibility** | Auditorías WCAG 2.2, screen readers, navegación teclado, contraste de color, focus management. Nivel AA como objetivo |
+| Skill                  | Cuándo usarlo                                                                                                                                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **shadcn**             | **Cualquier diseño UI** - componentes, formularios, layouts. Usar siempre antes de escribir CSS custom. Reglas: `FieldGroup` + `Field`, `InputGroup`, `ToggleGroup`, colores semánticos, `data-icon` en botones, `cn()` para condicionales |
+| **frontend-design**    | Interfaces visualmente impactantes, landing pages, posters, decks. Evita estética AI genérica. Tipografía distintiva, layouts atrevidos, animaciones bien pensadas                                                                         |
+| **tailwind-v4-shadcn** | Configuración Tailwind v4 + shadcn/ui, dark mode, debugging de CSS variables. Patrón 4-step: `:root` → `@theme inline` → `@layer base` → componentes                                                                                       |
+| **accessibility**      | Auditorías WCAG 2.2, screen readers, navegación teclado, contraste de color, focus management. Nivel AA como objetivo                                                                                                                      |
 
 ### 🟡 PRIORIDAD MEDIA
 
-| Skill | Cuándo usarlo |
-|---|---|
-| **react-best-practices** | Optimizar rendimiento React/Next.js, eliminar waterfalls, reducir bundle, memoización, Suspense |
-| **next-best-practices** | Patrones App Router, RSC boundaries, data fetching, error handling, metadata, image/font optimization |
-| **composition-patterns** | Refactorizar componentes con muchas props booleanas, compound components, provider pattern. React 19: no `forwardRef`, usar `use()` |
-| **zod** | Schemas de validación, `z.infer`, `safeParse`, `flatten()` para errores, discriminated unions. Zod v4 specifics |
-| **react-hook-form** | Formularios complejos client-side con RHF. `useForm`, `useWatch`, `useController`, `useFieldArray`. Integración con shadcn/ui |
-| **tailwind-css-patterns** | Patrones de styling responsive, flexbox/grid, dark mode, animaciones. Mobile-first |
-| **supabase-postgres-best-practices** | Optimización de queries SQL, índices, RLS, connection pooling, schema design |
-| **seo** | Meta tags, structured data (JSON-LD), sitemap, robots.txt, OG images, Core Web Vitals |
+| Skill                                | Cuándo usarlo                                                                                                                       |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **react-best-practices**             | Optimizar rendimiento React/Next.js, eliminar waterfalls, reducir bundle, memoización, Suspense                                     |
+| **next-best-practices**              | Patrones App Router, RSC boundaries, data fetching, error handling, metadata, image/font optimization                               |
+| **composition-patterns**             | Refactorizar componentes con muchas props booleanas, compound components, provider pattern. React 19: no `forwardRef`, usar `use()` |
+| **zod**                              | Schemas de validación, `z.infer`, `safeParse`, `flatten()` para errores, discriminated unions. Zod v4 specifics                     |
+| **react-hook-form**                  | Formularios complejos client-side con RHF. `useForm`, `useWatch`, `useController`, `useFieldArray`. Integración con shadcn/ui       |
+| **tailwind-css-patterns**            | Patrones de styling responsive, flexbox/grid, dark mode, animaciones. Mobile-first                                                  |
+| **supabase-postgres-best-practices** | Optimización de queries SQL, índices, RLS, connection pooling, schema design                                                        |
+| **seo**                              | Meta tags, structured data (JSON-LD), sitemap, robots.txt, OG images, Core Web Vitals                                               |
 
 ### 🟢 PRIORIDAD BAJA (uso específico)
 
-| Skill | Cuándo usarlo |
-|---|---|
-| **next-cache-components** | Partial Prerendering (PPR), `'use cache'` directive, `cacheLife()`, `cacheTag()`, `updateTag()` |
-| **next-upgrade** | Actualizar Next.js versión + React + peer deps usando guías oficiales y codemods |
-| **nodejs-backend-patterns** | Crear APIs externas con Express/Fastify, middleware patterns, auth JWT |
-| **nodejs-best-practices** | Decisiones de arquitectura Node: selección de framework, patrones async, seguridad |
-| **typescript-advanced-types** | Tipos complejos: genéricos, conditional types, mapped types, template literals, branded types |
+| Skill                         | Cuándo usarlo                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| **next-cache-components**     | Partial Prerendering (PPR), `'use cache'` directive, `cacheLife()`, `cacheTag()`, `updateTag()` |
+| **next-upgrade**              | Actualizar Next.js versión + React + peer deps usando guías oficiales y codemods                |
+| **nodejs-backend-patterns**   | Crear APIs externas con Express/Fastify, middleware patterns, auth JWT                          |
+| **nodejs-best-practices**     | Decisiones de arquitectura Node: selección de framework, patrones async, seguridad              |
+| **typescript-advanced-types** | Tipos complejos: genéricos, conditional types, mapped types, template literals, branded types   |
 
 ---
 
@@ -278,18 +289,18 @@ Skills disponibles para cargar según la tarea. Cargar con la herramienta `skill
 
 ### Mapa de componentes
 
-| Necesitas | Usar |
-|---|---|
-| Botón/Acción | `Button` con variant |
-| Inputs | `Input`, `Select`, `Combobox`, `Switch`, `Checkbox`, `RadioGroup`, `Textarea` |
-| Toggle 2-5 opciones | `ToggleGroup` + `ToggleGroupItem` |
-| Data display | `Table`, `Card`, `Badge`, `Avatar` |
-| Navegación | `Tabs`, `Breadcrumb`, `Pagination` |
-| Overlays | `Dialog` (modal), `Sheet` (panel lateral), `Drawer` (bottom sheet), `AlertDialog` (confirmación) |
-| Feedback | `sonner` (toast), `Alert`, `Progress`, `Skeleton`, `Spinner` |
-| Layout | `Card`, `Separator`, `ScrollArea`, `Accordion` |
-| Menús | `DropdownMenu`, `ContextMenu` |
-| Tooltips | `Tooltip`, `HoverCard`, `Popover` |
+| Necesitas           | Usar                                                                                             |
+| ------------------- | ------------------------------------------------------------------------------------------------ |
+| Botón/Acción        | `Button` con variant                                                                             |
+| Inputs              | `Input`, `Select`, `Combobox`, `Switch`, `Checkbox`, `RadioGroup`, `Textarea`                    |
+| Toggle 2-5 opciones | `ToggleGroup` + `ToggleGroupItem`                                                                |
+| Data display        | `Table`, `Card`, `Badge`, `Avatar`                                                               |
+| Navegación          | `Tabs`, `Breadcrumb`, `Pagination`                                                               |
+| Overlays            | `Dialog` (modal), `Sheet` (panel lateral), `Drawer` (bottom sheet), `AlertDialog` (confirmación) |
+| Feedback            | `sonner` (toast), `Alert`, `Progress`, `Skeleton`, `Spinner`                                     |
+| Layout              | `Card`, `Separator`, `ScrollArea`, `Accordion`                                                   |
+| Menús               | `DropdownMenu`, `ContextMenu`                                                                    |
+| Tooltips            | `Tooltip`, `HoverCard`, `Popover`                                                                |
 
 ---
 
@@ -314,7 +325,10 @@ Skills disponibles para cargar según la tarea. Cargar con la herramienta `skill
   "@radix-ui/react-dialog": "^1.4.3",
   "@radix-ui/react-select": "^1.4.3",
   "@radix-ui/react-label": "^1.4.3",
-  "@radix-ui/react-slot": "^1.4.3"
+  "@radix-ui/react-slot": "^1.4.3",
+  "prettier": "^3.8.3",
+  "husky": "^9.1.7",
+  "lint-staged": "^17.0.5"
 }
 ```
 

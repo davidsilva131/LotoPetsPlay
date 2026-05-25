@@ -1,13 +1,13 @@
-import React from 'react'
+import React from 'react';
 
 interface BreadcrumbItem {
-  label: string
-  href: string
+  label: string;
+  href: string;
 }
 
 interface BreadcrumbsProps {
-  items: BreadcrumbItem[]
-  className?: string
+  items: BreadcrumbItem[];
+  className?: string;
 }
 
 /**
@@ -44,11 +44,7 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
               </>
             ) : (
               <>
-                <span
-                  itemProp="name"
-                  className="text-foreground font-medium"
-                  aria-current="page"
-                >
+                <span itemProp="name" className="text-foreground font-medium" aria-current="page">
                   {item.label}
                 </span>
                 <meta itemProp="position" content={String(index + 1)} />
@@ -58,5 +54,5 @@ export function Breadcrumbs({ items, className = '' }: BreadcrumbsProps) {
         ))}
       </ol>
     </nav>
-  )
+  );
 }

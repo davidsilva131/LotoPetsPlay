@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Indicador flotante del tiempo de sesión restante
- * 
+ *
  * Se muestra en la esquina inferior izquierda de la pantalla
  * Solo visible cuando el usuario está autenticado
  * Clickeable para abrir el modal de renovación de sesión
@@ -21,13 +21,15 @@ export function SessionTimerIndicator() {
 
   // Calcular el porcentaje de tiempo restante para el color
   const percentRemaining = (timeRemaining / SESSION_CONFIG.SESSION_DURATION) * 100;
-  
+
   // Determinar el color según el tiempo restante
   const getColorClasses = () => {
-    if (percentRemaining <= 16.67) { // ~5 minutos o menos (warning time)
+    if (percentRemaining <= 16.67) {
+      // ~5 minutos o menos (warning time)
       return 'bg-red-500/90 text-white border-red-600 hover:bg-red-600/90';
     }
-    if (percentRemaining <= 33.33) { // ~10 minutos o menos
+    if (percentRemaining <= 33.33) {
+      // ~10 minutos o menos
       return 'bg-yellow-500/90 text-yellow-950 border-yellow-600 hover:bg-yellow-600/90';
     }
     return 'bg-card/90 text-foreground border-border hover:bg-accent/90';
@@ -44,15 +46,13 @@ export function SessionTimerIndicator() {
         'cursor-pointer',
         'hover:scale-105 hover:shadow-xl',
         'focus:outline-none focus:ring-2 focus:ring-primary/50',
-        getColorClasses()
+        getColorClasses(),
       )}
       title="Clic para gestionar tu sesión"
       aria-label={`Tiempo de sesión restante: ${formattedTime}. Clic para gestionar tu sesión`}
     >
       <Clock className="w-4 h-4" />
-      <span className="font-mono text-sm font-medium tracking-wider">
-        {formattedTime}
-      </span>
+      <span className="font-mono text-sm font-medium tracking-wider">{formattedTime}</span>
     </button>
   );
 }

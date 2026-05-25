@@ -5,19 +5,13 @@ import { Clock, LogOut, RefreshCw, Timer } from 'lucide-react';
 
 /**
  * Modal de advertencia de expiración de sesión
- * 
+ *
  * Se muestra 5 minutos antes de que expire la sesión
  * Permite al usuario extender la sesión o cerrarla
  */
 export function SessionTimeoutModal() {
-  const { 
-    showWarning, 
-    extendSession, 
-    dismissWarning, 
-    formattedTime, 
-    isExtending,
-    logout
-  } = useSessionTimeoutContext();
+  const { showWarning, extendSession, dismissWarning, formattedTime, isExtending, logout } =
+    useSessionTimeoutContext();
 
   const handleExtendSession = async () => {
     const success = await extendSession();
@@ -60,9 +54,7 @@ export function SessionTimeoutModal() {
           </div>
 
           {/* Título */}
-          <h2 className="text-xl font-bold text-white text-center mb-2">
-            Sesión por expirar
-          </h2>
+          <h2 className="text-xl font-bold text-white text-center mb-2">Sesión por expirar</h2>
           <p className="text-gray-400 text-sm text-center mb-6">
             Por seguridad, tu sesión se cerrará automáticamente.
           </p>
