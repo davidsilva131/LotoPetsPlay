@@ -46,43 +46,51 @@ src/
 ## 🏗️ Capas de la Arquitectura
 
 ### 1. **Domain (Dominio)** 🎯
+
 La capa más interna, contiene la lógica de negocio pura.
 
 - **Entities**: Modelos de datos del dominio (User, Winner, UserStats, etc.)
 - **Repositories (Interfaces)**: Contratos que definen cómo acceder a los datos
 
 **Características:**
+
 - ✅ No depende de ninguna otra capa
 - ✅ No contiene código de framework o biblioteca
 - ✅ Define las reglas de negocio
 
 ### 2. **Application (Aplicación)** 🔧
+
 Contiene los casos de uso de la aplicación.
 
 - **Use Cases**: Orquestan el flujo de datos hacia y desde las entidades
 
 **Características:**
+
 - ✅ Depende solo de la capa de Dominio
 - ✅ Implementa la lógica de la aplicación
 - ✅ No conoce detalles de UI o infraestructura
 
 ### 3. **Infrastructure (Infraestructura)** 🏢
+
 Implementaciones concretas de las interfaces del dominio.
 
 - **Repositories**: Implementaciones que acceden a APIs, bases de datos, etc.
 - **DI Container**: Configuración de inyección de dependencias
 
 **Características:**
+
 - ✅ Implementa las interfaces del dominio
 - ✅ Maneja comunicación con servicios externos
 - ✅ Puede usar librerías específicas (Axios, Fetch, etc.)
 
 ### 4. **Presentation (Presentación)** 🎨
+
 La capa de UI y componentes de React/Next.js.
 
 - **Components**: Componentes React que muestran datos al usuario
 
 **Características:**
+
 - ✅ Usa los casos de uso de la capa de aplicación
 - ✅ No conoce detalles de implementación de repositorios
 - ✅ Se enfoca en la experiencia del usuario
@@ -106,23 +114,28 @@ External Services (API, Database, etc.)
 ## 🎯 Principios SOLID Aplicados
 
 ### Single Responsibility Principle (SRP)
+
 - Cada clase/módulo tiene una sola responsabilidad
 - Los componentes solo se encargan de la UI
 - Los casos de uso solo orquestan lógica de negocio
 
 ### Open/Closed Principle (OCP)
+
 - Las entidades están abiertas a extensión, cerradas a modificación
 - Nuevos casos de uso pueden agregarse sin modificar los existentes
 
 ### Liskov Substitution Principle (LSP)
+
 - Las implementaciones de repositorios pueden ser intercambiadas
 - Los componentes funcionan con cualquier implementación del caso de uso
 
 ### Interface Segregation Principle (ISP)
+
 - Interfaces específicas para cada repositorio
 - No hay interfaces gordas con métodos innecesarios
 
 ### Dependency Inversion Principle (DIP)
+
 - Las capas de alto nivel no dependen de las de bajo nivel
 - Ambas dependen de abstracciones (interfaces)
 
@@ -132,12 +145,12 @@ El archivo `src/infrastructure/di/container.ts` centraliza la creación de insta
 
 ```typescript
 // Repositories
-const userStatsRepository = new UserStatsRepository()
-const winnerRepository = new WinnerRepository()
+const userStatsRepository = new UserStatsRepository();
+const winnerRepository = new WinnerRepository();
 
 // Use Cases
-export const getUserStatsUseCase = new GetUserStatsUseCase(userStatsRepository)
-export const getLatestWinnersUseCase = new GetLatestWinnersUseCase(winnerRepository)
+export const getUserStatsUseCase = new GetUserStatsUseCase(userStatsRepository);
+export const getLatestWinnersUseCase = new GetLatestWinnersUseCase(winnerRepository);
 ```
 
 ## 🚀 Ventajas de esta Arquitectura

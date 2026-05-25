@@ -1,6 +1,11 @@
-import { supabase } from '../config/supabase'
-import type { IBetRepository } from '@/src/domain/repositories/IBetRepository'
-import type { Bet, PlaceBetRequest, PlaceBetResponse, GameSettings } from '@/src/domain/entities/Bet'
+import { supabase } from '../config/supabase';
+import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
+import type {
+  Bet,
+  PlaceBetRequest,
+  PlaceBetResponse,
+  GameSettings,
+} from '@/src/domain/entities/Bet';
 
 export class BetRepository implements IBetRepository {
   async placeBet(request: PlaceBetRequest): Promise<PlaceBetResponse> {
@@ -11,31 +16,31 @@ export class BetRepository implements IBetRepository {
         p_animal_number: request.animalNumber,
         p_animal_name: request.animalName,
         p_bet_amount: request.betAmount,
-      })
+      });
 
       if (error) {
-        console.error('Error calling place_bet:', error)
+        console.error('Error calling place_bet:', error);
         return {
           success: false,
           error: error.message || 'Error al procesar la apuesta',
-        }
+        };
       }
 
       // La función devuelve un objeto JSON
       const result = data as {
-        success: boolean
-        bet_id?: string
-        new_balance?: number
-        potential_win?: number
-        message?: string
-        error?: string
-      }
+        success: boolean;
+        bet_id?: string;
+        new_balance?: number;
+        potential_win?: number;
+        message?: string;
+        error?: string;
+      };
 
       if (!result.success) {
         return {
           success: false,
           error: result.error || 'Error desconocido al procesar la apuesta',
-        }
+        };
       }
 
       return {
@@ -44,13 +49,13 @@ export class BetRepository implements IBetRepository {
         newBalance: result.new_balance,
         potentialWin: result.potential_win,
         message: result.message,
-      }
+      };
     } catch (error) {
-      console.error('Error in placeBet:', error)
+      console.error('Error in placeBet:', error);
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Error inesperado',
-      }
+      };
     }
   }
 
@@ -59,15 +64,15 @@ export class BetRepository implements IBetRepository {
       const { data, error } = await supabase.rpc('get_user_bets_for_round', {
         p_user_id: userId,
         p_round_id: roundId,
-      })
+      });
 
       if (error) {
-        console.error('Error getting user bets:', error)
-        return []
+        console.error('Error getting user bets:', error);
+        return [];
       }
 
       if (!data || !Array.isArray(data)) {
-        return []
+        return [];
       }
 
       return data.map((bet: Record<string, unknown>) => ({
@@ -81,32 +86,30 @@ export class BetRepository implements IBetRepository {
         isWinner: bet.is_winner as boolean,
         payoutAmount: bet.payout_amount as number,
         createdAt: new Date(bet.created_at as string),
-      }))
+      }));
     } catch (error) {
-      console.error('Error in getUserBetsForRound:', error)
-      return []
+      console.error('Error in getUserBetsForRound:', error);
+      return [];
     }
   }
 
   async getGameSettings(): Promise<GameSettings> {
     try {
-      const { data, error } = await supabase
-        .from('game_settings')
-        .select('key, value')
+      const { data, error } = await supabase.from('game_settings').select('key, value');
 
       if (error) {
-        console.error('Error getting game settings:', error)
-        return this.getDefaultSettings()
+        console.error('Error getting game settings:', error);
+        return this.getDefaultSettings();
       }
 
       if (!data || data.length === 0) {
-        return this.getDefaultSettings()
+        return this.getDefaultSettings();
       }
 
-      const settings: Record<string, number> = {}
+      const settings: Record<string, number> = {};
       data.forEach((row: { key: string; value: number }) => {
-        settings[row.key] = row.value
-      })
+        settings[row.key] = row.value;
+      });
 
       return {
         minBetAmount: settings['min_bet_amount'] ?? 1,
@@ -116,10 +119,10 @@ export class BetRepository implements IBetRepository {
         dogbletteMultiplier: settings['dogblette_multiplier'] ?? 100,
         approximationMultiplier: settings['approximation_multiplier'] ?? 5,
         dogNumber: settings['dog_number'] ?? 28,
-      }
+      };
     } catch (error) {
-      console.error('Error in getGameSettings:', error)
-      return this.getDefaultSettings()
+      console.error('Error in getGameSettings:', error);
+      return this.getDefaultSettings();
     }
   }
 
@@ -132,9 +135,9 @@ export class BetRepository implements IBetRepository {
       dogbletteMultiplier: 100,
       approximationMultiplier: 5,
       dogNumber: 28,
-    }
+    };
   }
 }
 
 // Singleton instance
-export const betRepository = new BetRepository()
+export const betRepository = new BetRepository();

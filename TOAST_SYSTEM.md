@@ -7,9 +7,11 @@ Se ha implementado un sistema de notificaciones toast moderno usando **Sonner**,
 ## 📦 Componentes Creados
 
 ### 1. `components/ui/toaster.tsx`
+
 Componente de Toaster con estilos personalizados para cada tipo de notificación.
 
 ### 2. `lib/utils/toast.ts`
+
 Utilidades helper para usar toasts de forma consistente en toda la aplicación.
 
 ## 🎨 Tipos de Toast Disponibles
@@ -17,81 +19,78 @@ Utilidades helper para usar toasts de forma consistente en toda la aplicación.
 ### Notificaciones Básicas
 
 ```typescript
-import { showToast } from '@/lib/utils/toast'
+import { showToast } from '@/lib/utils/toast';
 
 // Toast de éxito
-showToast.success('Título', 'Descripción opcional')
+showToast.success('Título', 'Descripción opcional');
 
 // Toast de error
-showToast.error('Error', 'Mensaje de error')
+showToast.error('Error', 'Mensaje de error');
 
 // Toast de advertencia
-showToast.warning('Atención', 'Mensaje de advertencia')
+showToast.warning('Atención', 'Mensaje de advertencia');
 
 // Toast de información
-showToast.info('Información', 'Mensaje informativo')
+showToast.info('Información', 'Mensaje informativo');
 
 // Toast de loading
-const toastId = showToast.loading('Cargando...', 'Por favor espera')
+const toastId = showToast.loading('Cargando...', 'Por favor espera');
 // Luego puedes cerrarlo con:
-showToast.dismiss(toastId)
+showToast.dismiss(toastId);
 ```
 
 ### Notificaciones Específicas de Autenticación
 
 ```typescript
 // Registro exitoso
-showToast.registerSuccess('Juan')
+showToast.registerSuccess('Juan');
 // Muestra: "¡Registro exitoso! Bienvenido Juan. Por favor, verifica tu correo..."
 
 // Login exitoso
-showToast.loginSuccess('María')
+showToast.loginSuccess('María');
 // Muestra: "¡Bienvenido! Hola María, has iniciado sesión exitosamente."
 
 // Error de autenticación
-showToast.authError('Email o contraseña incorrectos')
+showToast.authError('Email o contraseña incorrectos');
 
 // Sesión expirada
-showToast.sessionExpired()
+showToast.sessionExpired();
 
 // Email de verificación enviado
-showToast.verificationEmailSent()
+showToast.verificationEmailSent();
 ```
 
 ### Otras Notificaciones
 
 ```typescript
 // Perfil actualizado
-showToast.profileUpdated()
+showToast.profileUpdated();
 
 // Contraseña actualizada
-showToast.passwordUpdated()
+showToast.passwordUpdated();
 
 // Error de validación
-showToast.validationError('Por favor completa todos los campos')
+showToast.validationError('Por favor completa todos los campos');
 
 // Error de red
-showToast.networkError()
+showToast.networkError();
 
 // Operación exitosa genérica
-showToast.operationSuccess('El archivo se subió correctamente')
+showToast.operationSuccess('El archivo se subió correctamente');
 ```
 
 ### Toast con Promise (Loading → Success/Error)
 
 ```typescript
-import { showToast } from '@/lib/utils/toast'
+import { showToast } from '@/lib/utils/toast';
 
 const uploadFile = async (file: File) => {
-  return showToast.promise(
-    fetch('/api/upload', { method: 'POST', body: file }),
-    {
-      loading: 'Subiendo archivo...',
-      success: 'Archivo subido exitosamente',
-      error: 'Error al subir el archivo',
-    }
-  )
-}
+  return showToast.promise(fetch('/api/upload', { method: 'POST', body: file }), {
+    loading: 'Subiendo archivo...',
+    success: 'Archivo subido exitosamente',
+    error: 'Error al subir el archivo',
+  });
+};
 ```
 
 ## 🎯 Integración en Componentes
@@ -99,57 +98,56 @@ const uploadFile = async (file: File) => {
 ### Ejemplo: Formulario de Registro
 
 ```tsx
-'use client'
+'use client';
 
-import { showToast } from '@/lib/utils/toast'
+import { showToast } from '@/lib/utils/toast';
 
 export function RegisterForm() {
   const handleSubmit = async (data: FormData) => {
     try {
-      const result = await registerUser(data)
-      
+      const result = await registerUser(data);
+
       if (result.error) {
-        showToast.authError(result.error)
-        return
+        showToast.authError(result.error);
+        return;
       }
-      
-      showToast.registerSuccess(result.user.firstName)
-      router.push('/dashboard')
+
+      showToast.registerSuccess(result.user.firstName);
+      router.push('/dashboard');
     } catch (error) {
-      showToast.networkError()
+      showToast.networkError();
     }
-  }
-  
-  return (
-    <form onSubmit={handleSubmit}>
-      {/* Tu formulario */}
-    </form>
-  )
+  };
+
+  return <form onSubmit={handleSubmit}>{/* Tu formulario */}</form>;
 }
 ```
 
 ### Ejemplo: Validación de Formulario
 
 ```tsx
-import { showToast } from '@/lib/utils/toast'
-import { zodResolver } from '@hookform/resolvers/zod'
+import { showToast } from '@/lib/utils/toast';
+import { zodResolver } from '@hookform/resolvers/zod';
 
 export function MyForm() {
-  const { handleSubmit, formState: { errors } } = useForm({
+  const {
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(schema),
-  })
-  
+  });
+
   useEffect(() => {
     // Mostrar toast cuando hay errores de validación
     if (Object.keys(errors).length > 0) {
-      const firstError = Object.values(errors)[0]?.message
+      const firstError = Object.values(errors)[0]?.message;
       if (firstError) {
-        showToast.validationError(firstError as string)
+        showToast.validationError(firstError as string);
       }
     }
-  }, [errors])
-  
-  return <form>{/* ... */}</form>
+  }, [errors]);
+
+  return <form>{/* ... */}</form>;
 }
 ```
 
@@ -168,7 +166,7 @@ Por defecto está en `top-right`. Para cambiarla, edita `components/ui/toaster.t
 
 ```tsx
 <Sonner
-  position="top-right"  // Opciones: top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
+  position="top-right" // Opciones: top-left, top-center, top-right, bottom-left, bottom-center, bottom-right
   // ... resto de props
 />
 ```
@@ -178,18 +176,18 @@ Por defecto está en `top-right`. Para cambiarla, edita `components/ui/toaster.t
 ### Duración Personalizada
 
 ```typescript
-import { toast } from 'sonner'
+import { toast } from 'sonner';
 
 toast.success('Mensaje', {
   description: 'Descripción',
   duration: 10000, // 10 segundos
-})
+});
 ```
 
 ### Toast con Acción
 
 ```typescript
-import { toast } from 'sonner'
+import { toast } from 'sonner';
 
 toast.success('Cambios guardados', {
   description: 'Tu perfil ha sido actualizado',
@@ -197,18 +195,18 @@ toast.success('Cambios guardados', {
     label: 'Deshacer',
     onClick: () => console.log('Deshacer'),
   },
-})
+});
 ```
 
 ### Toast con ID Único
 
 ```typescript
-import { toast } from 'sonner'
+import { toast } from 'sonner';
 
-const toastId = toast.loading('Cargando...')
+const toastId = toast.loading('Cargando...');
 
 // Más tarde...
-toast.success('¡Completado!', { id: toastId })
+toast.success('¡Completado!', { id: toastId });
 ```
 
 ## 📊 Estado Actual de Implementación
@@ -225,7 +223,7 @@ toast.success('¡Completado!', { id: toastId })
 
 ### 🎯 Casos de Uso Actuales
 
-1. **Registro de usuario**: 
+1. **Registro de usuario**:
    - ✅ Toast de éxito con mensaje de verificación de email
    - ✅ Toast de error si ya existe el usuario
    - ✅ Toast de rate limiting si excede intentos
@@ -242,18 +240,21 @@ toast.success('¡Completado!', { id: toastId })
 ## 🚀 Próximas Mejoras Sugeridas
 
 1. **Notificaciones de Depósitos/Retiros**:
+
 ```typescript
 showToast.depositSuccess(amount: number)
 showToast.withdrawalSuccess(amount: number)
 ```
 
 2. **Notificaciones de Juego**:
+
 ```typescript
 showToast.gameWin(amount: number)
 showToast.gameLose()
 ```
 
 3. **Notificaciones de Sistema**:
+
 ```typescript
 showToast.maintenance()
 showToast.newFeature(featureName: string)
@@ -262,19 +263,21 @@ showToast.newFeature(featureName: string)
 ## 💡 Mejores Prácticas
 
 1. **Usa mensajes claros y concisos**
+
    ```typescript
    // ❌ Malo
-   showToast.error('Error')
-   
+   showToast.error('Error');
+
    // ✅ Bueno
-   showToast.authError('El email ingresado no está registrado')
+   showToast.authError('El email ingresado no está registrado');
    ```
 
 2. **Evita múltiples toasts simultáneos**
+
    ```typescript
    // Cierra el anterior antes de mostrar uno nuevo
-   showToast.dismiss()
-   showToast.success('Nueva operación')
+   showToast.dismiss();
+   showToast.success('Nueva operación');
    ```
 
 3. **Usa el tipo correcto para cada situación**
@@ -284,12 +287,13 @@ showToast.newFeature(featureName: string)
    - `info`: Información general sin urgencia
 
 4. **Provee contexto útil**
+
    ```typescript
    // ❌ Malo
-   showToast.error('Error al guardar')
-   
+   showToast.error('Error al guardar');
+
    // ✅ Bueno
-   showToast.error('Error al guardar', 'Verifica tu conexión a internet e intenta nuevamente')
+   showToast.error('Error al guardar', 'Verifica tu conexión a internet e intenta nuevamente');
    ```
 
 ## 📱 Compatibilidad

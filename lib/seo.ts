@@ -3,18 +3,18 @@
  * Este archivo contiene funciones helper para mejorar el SEO del sitio
  */
 
-import { Metadata } from 'next'
+import { Metadata } from 'next';
 
 interface PageSEOProps {
-  title: string
-  description: string
-  keywords?: string[]
-  image?: string
-  url?: string
-  type?: 'website' | 'article' | 'profile'
-  publishedTime?: string
-  modifiedTime?: string
-  author?: string
+  title: string;
+  description: string;
+  keywords?: string[];
+  image?: string;
+  url?: string;
+  type?: 'website' | 'article' | 'profile';
+  publishedTime?: string;
+  modifiedTime?: string;
+  author?: string;
 }
 
 /**
@@ -31,8 +31,8 @@ export function generatePageMetadata({
   modifiedTime,
   author,
 }: PageSEOProps): Metadata {
-  const baseUrl = 'https://lotopetsplay.com'
-  const fullUrl = `${baseUrl}${url}`
+  const baseUrl = 'https://lotopetsplay.com';
+  const fullUrl = `${baseUrl}${url}`;
 
   return {
     title,
@@ -67,7 +67,7 @@ export function generatePageMetadata({
     alternates: {
       canonical: fullUrl,
     },
-  }
+  };
 }
 
 /**
@@ -80,7 +80,8 @@ export function generateOrganizationSchema() {
     name: 'Loto Pets Play',
     url: 'https://lotopetsplay.com',
     logo: 'https://lotopetsplay.com/logo.png',
-    description: 'Plataforma de lotería de animales online. Juega, apuesta y gana con la ruleta de animales más emocionante.',
+    description:
+      'Plataforma de lotería de animales online. Juega, apuesta y gana con la ruleta de animales más emocionante.',
     sameAs: [
       'https://facebook.com/lotopetsplay',
       'https://twitter.com/lotopetsplay',
@@ -93,7 +94,7 @@ export function generateOrganizationSchema() {
       availableLanguage: ['Spanish', 'English'],
       email: 'soporte@lotopetsplay.com',
     },
-  }
+  };
 }
 
 /**
@@ -104,7 +105,8 @@ export function generateGameSchema() {
     '@context': 'https://schema.org',
     '@type': 'Game',
     name: 'Loto Pets Play - Lotería de Animales',
-    description: 'Juego de lotería online estilo ruleta donde apuestas por animales y ganas premios en efectivo',
+    description:
+      'Juego de lotería online estilo ruleta donde apuestas por animales y ganas premios en efectivo',
     url: 'https://lotopetsplay.com',
     image: 'https://lotopetsplay.com/game-preview.jpg',
     genre: 'Casino, Lotería, Juegos de Azar',
@@ -117,7 +119,7 @@ export function generateGameSchema() {
       price: '0',
       priceCurrency: 'USD',
     },
-  }
+  };
 }
 
 /**
@@ -133,7 +135,7 @@ export function generateBreadcrumbSchema(items: Array<{ name: string; url: strin
       name: item.name,
       item: `https://lotopetsplay.com${item.url}`,
     })),
-  }
+  };
 }
 
 /**
@@ -147,12 +149,12 @@ export function generateArticleSchema({
   dateModified,
   author,
 }: {
-  title: string
-  description: string
-  image: string
-  datePublished: string
-  dateModified?: string
-  author: string
+  title: string;
+  description: string;
+  image: string;
+  datePublished: string;
+  dateModified?: string;
+  author: string;
 }) {
   return {
     '@context': 'https://schema.org',
@@ -174,7 +176,7 @@ export function generateArticleSchema({
         url: 'https://lotopetsplay.com/logo.png',
       },
     },
-  }
+  };
 }
 
 /**
@@ -190,14 +192,14 @@ export function generateProductSchema({
   rating,
   reviewCount,
 }: {
-  name: string
-  description: string
-  image: string
-  price: number
-  currency?: string
-  availability?: string
-  rating?: number
-  reviewCount?: number
+  name: string;
+  description: string;
+  image: string;
+  price: number;
+  currency?: string;
+  availability?: string;
+  rating?: number;
+  reviewCount?: number;
 }) {
   return {
     '@context': 'https://schema.org',
@@ -218,7 +220,7 @@ export function generateProductSchema({
           reviewCount: reviewCount || 0,
         }
       : undefined,
-  }
+  };
 }
 
 /**
@@ -270,7 +272,7 @@ export function generateLotteryFAQSchema() {
         },
       },
     ],
-  }
+  };
 }
 
 /**
@@ -288,5 +290,5 @@ export function generateFAQSchema(faqs: Array<{ question: string; answer: string
         text: faq.answer,
       },
     })),
-  }
+  };
 }

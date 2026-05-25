@@ -1,5 +1,5 @@
-import type { IWinnerRepository } from '@/domain/repositories'
-import type { Winner } from '@/domain/entities'
+import type { IWinnerRepository } from '@/domain/repositories';
+import type { Winner } from '@/domain/entities';
 
 export class WinnerRepository implements IWinnerRepository {
   async getLatestWinners(limit: number): Promise<Winner[]> {
@@ -34,8 +34,8 @@ export class WinnerRepository implements IWinnerRepository {
         animal: 'León',
         timestamp: new Date(),
       },
-    ]
+    ];
 
-    return mockWinners.slice(0, limit)
+    return mockWinners.slice(0, limit);
   }
 }

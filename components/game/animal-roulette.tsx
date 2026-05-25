@@ -1,127 +1,120 @@
-'use client'
+'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react'
-import Image from 'next/image'
-import { ANIMALS, type Animal } from '@/lib/data/animals'
+import { useEffect, useRef, useState, useCallback } from 'react';
+import Image from 'next/image';
+import { ANIMALS, type Animal } from '@/lib/data/animals';
 
 interface AnimalRouletteProps {
-  onResult?: (animal: Animal) => void
-  isSpinning?: boolean
-  targetAnimal?: Animal | null
+  onResult?: (animal: Animal) => void;
+  isSpinning?: boolean;
+  targetAnimal?: Animal | null;
 }
 
-const GAP = 12
-const TOTAL_ITEM_WIDTH = 152 + GAP // w-38 = 152px + gap
+const GAP = 12;
+const TOTAL_ITEM_WIDTH = 152 + GAP; // w-38 = 152px + gap
 
-export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: AnimalRouletteProps) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [items, setItems] = useState<Animal[]>([])
-  const [offset, setOffset] = useState(0)
-  const animationRef = useRef<number | null>(null)
-  const hasSpunRef = useRef(false)
-  const offsetRef = useRef(0) // Ref para rastrear el offset sin causar re-renders
+export function AnimalRoulette({
+  onResult,
+  isSpinning = false,
+  targetAnimal,
+}: AnimalRouletteProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [items] = useState<Animal[]>(() => Array(10).fill(ANIMALS).flat());
+  const [offset, setOffset] = useState(() => ANIMALS.length * TOTAL_ITEM_WIDTH * 3);
+  const animationRef = useRef<number | null>(null);
+  const hasSpunRef = useRef(false);
+  const offsetRef = useRef(ANIMALS.length * TOTAL_ITEM_WIDTH * 3);
 
   const findTargetIndex = useCallback((animal: Animal): number => {
-    return ANIMALS.findIndex(a => a.number === animal.number)
-  }, [])
-
-  // Crear array con muchas copias para evitar que se acaben los items
-  useEffect(() => {
-    // 10 copias asegura que nunca se queden sin items visibles
-    const duplicatedItems = Array(10).fill(ANIMALS).flat()
-    setItems(duplicatedItems)
-    // Iniciar en una posición segura en el medio
-    const initialOffset = ANIMALS.length * TOTAL_ITEM_WIDTH * 3
-    setOffset(initialOffset)
-    offsetRef.current = initialOffset
-  }, [])
+    return ANIMALS.findIndex((a) => a.number === animal.number);
+  }, []);
 
   useEffect(() => {
     if (isSpinning && !hasSpunRef.current) {
-      hasSpunRef.current = true
-      const startOffset = offsetRef.current
-      
-      const containerWidth = containerRef.current?.parentElement?.clientWidth || window.innerWidth
-      const centerPosition = containerWidth / 2
-      const totalAnimalsWidth = ANIMALS.length * TOTAL_ITEM_WIDTH
-      const fullRotations = 3 + Math.floor(Math.random() * 2)
-      
-      let targetOffset: number
-      
+      hasSpunRef.current = true;
+      const startOffset = offsetRef.current;
+
+      const containerWidth = containerRef.current?.parentElement?.clientWidth || window.innerWidth;
+      const centerPosition = containerWidth / 2;
+      const totalAnimalsWidth = ANIMALS.length * TOTAL_ITEM_WIDTH;
+      const fullRotations = 3 + Math.floor(Math.random() * 2);
+
+      let targetOffset: number;
+
       if (targetAnimal) {
-        const targetIndex = findTargetIndex(targetAnimal)
-        
+        const targetIndex = findTargetIndex(targetAnimal);
+
         // Usar una copia que esté adelante de la posición actual
-        const currentCopy = Math.floor(startOffset / totalAnimalsWidth)
-        const targetCopyIndex = currentCopy + fullRotations
-        const targetPositionInArray = (targetCopyIndex * ANIMALS.length) + targetIndex
-        
-        const targetItemPosition = targetPositionInArray * TOTAL_ITEM_WIDTH
-        targetOffset = targetItemPosition - centerPosition + (TOTAL_ITEM_WIDTH / 2)
-        
+        const currentCopy = Math.floor(startOffset / totalAnimalsWidth);
+        const targetCopyIndex = currentCopy + fullRotations;
+        const targetPositionInArray = targetCopyIndex * ANIMALS.length + targetIndex;
+
+        const targetItemPosition = targetPositionInArray * TOTAL_ITEM_WIDTH;
+        targetOffset = targetItemPosition - centerPosition + TOTAL_ITEM_WIDTH / 2;
+
         console.log('🎯 Calculando spin hacia:', {
           targetAnimal: targetAnimal.name,
           targetNumber: targetAnimal.number,
           startOffset: startOffset.toFixed(2),
-          targetOffset: targetOffset.toFixed(2)
-        })
+          targetOffset: targetOffset.toFixed(2),
+        });
       } else {
-        const spinDistance = 8000 + Math.random() * 2000
-        targetOffset = startOffset + spinDistance
+        const spinDistance = 8000 + Math.random() * 2000;
+        targetOffset = startOffset + spinDistance;
       }
-      
-      const spinDistance = targetOffset - startOffset
-      const duration = 8000
-      const startTime = performance.now()
+
+      const spinDistance = targetOffset - startOffset;
+      const duration = 8000;
+      const startTime = performance.now();
 
       const animate = (currentTime: number) => {
-        const elapsed = currentTime - startTime
-        const progress = Math.min(elapsed / duration, 1)
-        
-        const easeOutCubic = 1 - Math.pow(1 - progress, 3)
-        
-        const newOffset = startOffset + spinDistance * easeOutCubic
-        setOffset(newOffset)
-        offsetRef.current = newOffset
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        const easeOutCubic = 1 - Math.pow(1 - progress, 3);
+
+        const newOffset = startOffset + spinDistance * easeOutCubic;
+        setOffset(newOffset);
+        offsetRef.current = newOffset;
 
         if (progress < 1) {
-          animationRef.current = requestAnimationFrame(animate)
+          animationRef.current = requestAnimationFrame(animate);
         } else {
           // Spin completado
           if (targetAnimal) {
-            console.log('🎯 ¡Spin completado! Animal ganador:', targetAnimal.name)
-            onResult?.(targetAnimal)
+            console.log('🎯 ¡Spin completado! Animal ganador:', targetAnimal.name);
+            onResult?.(targetAnimal);
           } else {
-            const absolutePositionAtCenter = newOffset + centerPosition - (TOTAL_ITEM_WIDTH / 2)
-            const itemIndex = Math.round(absolutePositionAtCenter / TOTAL_ITEM_WIDTH)
-            const actualIndex = ((itemIndex % ANIMALS.length) + ANIMALS.length) % ANIMALS.length
-            onResult?.(ANIMALS[actualIndex])
+            const absolutePositionAtCenter = newOffset + centerPosition - TOTAL_ITEM_WIDTH / 2;
+            const itemIndex = Math.round(absolutePositionAtCenter / TOTAL_ITEM_WIDTH);
+            const actualIndex = ((itemIndex % ANIMALS.length) + ANIMALS.length) % ANIMALS.length;
+            onResult?.(ANIMALS[actualIndex]);
           }
-          
+
           // Normalizar si el offset es muy grande
           if (newOffset > totalAnimalsWidth * 8) {
             setTimeout(() => {
-              const normalizedOffset = (newOffset % totalAnimalsWidth) + (totalAnimalsWidth * 3)
-              setOffset(normalizedOffset)
-              offsetRef.current = normalizedOffset
-            }, 100)
+              const normalizedOffset = (newOffset % totalAnimalsWidth) + totalAnimalsWidth * 3;
+              setOffset(normalizedOffset);
+              offsetRef.current = normalizedOffset;
+            }, 100);
           }
         }
-      }
+      };
 
-      animationRef.current = requestAnimationFrame(animate)
+      animationRef.current = requestAnimationFrame(animate);
     }
-    
+
     if (!isSpinning) {
-      hasSpunRef.current = false
+      hasSpunRef.current = false;
     }
 
     return () => {
       if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current)
+        cancelAnimationFrame(animationRef.current);
       }
-    }
-  }, [isSpinning, targetAnimal, findTargetIndex, onResult])
+    };
+  }, [isSpinning, targetAnimal, findTargetIndex, onResult]);
 
   return (
     <div className="relative w-full overflow-hidden py-6">
@@ -136,21 +129,18 @@ export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: A
       </div>
 
       {/* Contenedor de items */}
-      <div 
+      <div
         ref={containerRef}
         className="flex gap-3"
-        style={{ 
+        style={{
           transform: `translate3d(-${offset}px, 0, 0)`,
           backfaceVisibility: 'hidden',
           perspective: '1000px',
-          WebkitFontSmoothing: 'antialiased'
+          WebkitFontSmoothing: 'antialiased',
         }}
       >
         {items.map((animal, index) => (
-          <div
-            key={`${animal.number}-${index}`}
-            className="shrink-0 w-38"
-          >
+          <div key={`${animal.number}-${index}`} className="shrink-0 w-38">
             <div className="relative group">
               {/* Hexágono de fondo */}
               <div className="relative h-38 flex items-center justify-center">
@@ -178,8 +168,6 @@ export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: A
                   </div>
                 </div>
               </div>
-
-
             </div>
           </div>
         ))}
@@ -189,5 +177,5 @@ export function AnimalRoulette({ onResult, isSpinning = false, targetAnimal }: A
       <div className="absolute left-0 top-0 bottom-0 w-24 bg-linear-to-r from-[#0a0a0f] to-transparent pointer-events-none z-10"></div>
       <div className="absolute right-0 top-0 bottom-0 w-24 bg-linear-to-l from-[#0a0a0f] to-transparent pointer-events-none z-10"></div>
     </div>
-  )
+  );
 }

@@ -10,7 +10,7 @@ export function sanitizeHtml(dirty: string): string {
     .replace(/[<>]/g, '')
     .replace(/javascript:/gi, '')
     .replace(/on\w+=/gi, '')
-    .trim()
+    .trim();
 }
 
 /**
@@ -20,7 +20,7 @@ export function sanitizeString(str: string): string {
   return str
     .trim()
     .replace(/[<>"'&]/g, '') // Remover caracteres HTML peligrosos
-    .replace(/\s+/g, ' ') // Normalizar espacios
+    .replace(/\s+/g, ' '); // Normalizar espacios
 }
 
 /**
@@ -30,7 +30,7 @@ export function sanitizeEmail(email: string): string {
   return email
     .toLowerCase()
     .trim()
-    .replace(/[<>"'&]/g, '')
+    .replace(/[<>"'&]/g, '');
 }
 
 /**
@@ -38,7 +38,7 @@ export function sanitizeEmail(email: string): string {
  */
 export function sanitizePhoneNumber(phone: string): string {
   // Remover todo excepto números, +, -, (, ), espacios
-  return phone.replace(/[^0-9+\-() ]/g, '').trim()
+  return phone.replace(/[^0-9+\-() ]/g, '').trim();
 }
 
 /**
@@ -46,7 +46,10 @@ export function sanitizePhoneNumber(phone: string): string {
  */
 export function sanitizeDocumentNumber(doc: string): string {
   // Solo alfanuméricos
-  return doc.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().trim()
+  return doc
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toUpperCase()
+    .trim();
 }
 
 /**
@@ -54,14 +57,14 @@ export function sanitizeDocumentNumber(doc: string): string {
  */
 export function sanitizeUrl(url: string): string | null {
   try {
-    const parsed = new URL(url)
+    const parsed = new URL(url);
     // Solo permitir http y https
     if (!['http:', 'https:'].includes(parsed.protocol)) {
-      return null
+      return null;
     }
-    return parsed.toString()
+    return parsed.toString();
   } catch {
-    return null
+    return null;
   }
 }
 
@@ -69,25 +72,26 @@ export function sanitizeUrl(url: string): string | null {
  * Previene inyección SQL básica en strings
  */
 export function preventSqlInjection(input: string): string {
-  const sqlPattern = /('|(--)|;|\*|\bOR\b|\bAND\b|\bDROP\b|\bINSERT\b|\bDELETE\b|\bUPDATE\b|\bSELECT\b)/gi
-  return input.replace(sqlPattern, '')
+  const sqlPattern =
+    /('|(--)|;|\*|\bOR\b|\bAND\b|\bDROP\b|\bINSERT\b|\bDELETE\b|\bUPDATE\b|\bSELECT\b)/gi;
+  return input.replace(sqlPattern, '');
 }
 
 /**
  * Sanitiza un objeto completo recursivamente
  */
-export function sanitizeObject<T extends Record<string, any>>(obj: T): T {
-  const sanitized = {} as T
-  
+export function sanitizeObject<T extends Record<string, unknown>>(obj: T): T {
+  const sanitized = {} as T;
+
   for (const [key, value] of Object.entries(obj)) {
     if (typeof value === 'string') {
-      sanitized[key as keyof T] = sanitizeString(value) as any
+      sanitized[key as keyof T] = sanitizeString(value) as T[keyof T];
     } else if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-      sanitized[key as keyof T] = sanitizeObject(value)
+      sanitized[key as keyof T] = sanitizeObject(value);
     } else {
-      sanitized[key as keyof T] = value
+      sanitized[key as keyof T] = value;
     }
   }
-  
-  return sanitized
+
+  return sanitized;
 }

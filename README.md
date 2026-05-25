@@ -22,7 +22,8 @@ Loto Pets Play es una plataforma de lotería online innovadora donde los usuario
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 20+ 
+
+- Node.js 20+
 - pnpm (recomendado) o npm
 
 ### Installation
@@ -88,6 +89,7 @@ loto-pets-play/
 ## 🎨 Características
 
 ### ✨ Funcionalidades del Juego
+
 - **Ruleta de Animales**: Sistema de lotería estilo ruleta con animales
 - **Apuestas en tiempo real**: Apuesta por tu animal favorito
 - **Múltiples opciones de pago**: Depósitos y retiros seguros
@@ -96,6 +98,7 @@ loto-pets-play/
 - **Responsive**: Juega desde cualquier dispositivo
 
 ### 🔐 Seguridad
+
 - Autenticación de usuarios
 - Transacciones encriptadas
 - Verificación de identidad
@@ -103,6 +106,7 @@ loto-pets-play/
 - Sistema de límites de apuesta
 
 ### ⚡ Tecnologías
+
 - **Framework**: Next.js 16.0 (App Router)
 - **Lenguaje**: TypeScript 5
 - **Estilos**: Tailwind CSS 4
@@ -110,6 +114,7 @@ loto-pets-play/
 - **Fuente**: Poppins (Google Fonts)
 
 ### 🎯 SEO & Performance
+
 - ✅ Metadata completa para buscadores
 - ✅ Datos estructurados (Schema.org)
 - ✅ Sitemap dinámico
@@ -119,6 +124,7 @@ loto-pets-play/
 - ✅ Image optimization
 
 ### 📊 Analytics
+
 - Google Analytics 4
 - Google Tag Manager
 - Facebook Pixel
@@ -126,6 +132,7 @@ loto-pets-play/
 - Conversion tracking
 
 ### 🎨 Diseño
+
 - **Colores de marca**:
   - Violet Royal: `#483E8C`
   - Blue Ocean: `#1730C0`
@@ -187,6 +194,7 @@ NEXT_PUBLIC_BING_VERIFICATION=tu-codigo
 3. Deploy automático en cada push a `main`
 
 ### Otros Servicios
+
 - **Netlify**: Compatible
 - **AWS Amplify**: Compatible
 - **Railway**: Compatible
@@ -227,6 +235,7 @@ Este proyecto es privado y está protegido por derechos de autor.
 ## 👥 Team
 
 **Loto Pets Play Development Team**
+
 - Repository: [F1shing-Bugs/LotoPetsPlay](https://github.com/F1shing-Bugs/LotoPetsPlay)
 - Branch: DEV
 
@@ -235,6 +244,7 @@ Este proyecto es privado y está protegido por derechos de autor.
 ## 📞 Soporte
 
 Para soporte técnico o preguntas:
+
 - Email: soporte@lotopetsplay.com
 - Documentación: [Next.js Docs](https://nextjs.org/docs)
 

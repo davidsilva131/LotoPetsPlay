@@ -1,10 +1,11 @@
-import { MetadataRoute } from 'next'
+import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Loto Pets Play - Lotería de Animales Online',
     short_name: 'Loto Pets',
-    description: 'Juega a la lotería de animales. Apuesta, gira la ruleta y gana premios en efectivo.',
+    description:
+      'Juega a la lotería de animales. Apuesta, gira la ruleta y gana premios en efectivo.',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',
@@ -16,5 +17,5 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ['games', 'entertainment', 'casino'],
     lang: 'es',
     dir: 'ltr',
-  }
+  };
 }

@@ -3,6 +3,7 @@
 ## 📋 Pasos para configurar Supabase
 
 ### 1. Crear proyecto en Supabase
+
 1. Ve a [https://supabase.com](https://supabase.com)
 2. Crea una nueva organización o usa una existente
 3. Haz clic en "New Project"
@@ -69,6 +70,7 @@ Por defecto, Supabase usa un servicio de email limitado. Para producción, confi
 2. Personaliza las plantillas de email (confirmación, recuperación de contraseña, etc.)
 
 Para configurar un proveedor SMTP personalizado:
+
 1. Ve a **Project Settings > Auth**
 2. Desactiva "Enable email confirmations" temporalmente para desarrollo
 3. Para producción, configura SMTP en **Settings > Auth > SMTP Settings**
@@ -82,6 +84,7 @@ pnpm run dev
 ```
 
 Prueba registrar un usuario desde tu aplicación. Si todo está bien:
+
 - El usuario aparecerá en **Authentication > Users**
 - El perfil aparecerá en **Table Editor > profiles**
 

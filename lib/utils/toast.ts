@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { toast } from 'sonner';
 
 /**
  * Utilidades para mostrar notificaciones toast en la aplicación
@@ -12,7 +12,7 @@ export const showToast = {
     toast.success(title, {
       description,
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -22,7 +22,7 @@ export const showToast = {
     toast.error(title, {
       description,
       duration: 5000,
-    })
+    });
   },
 
   /**
@@ -32,7 +32,7 @@ export const showToast = {
     toast.warning(title, {
       description,
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -42,7 +42,7 @@ export const showToast = {
     toast.info(title, {
       description,
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -51,7 +51,7 @@ export const showToast = {
   loading: (title: string, description?: string) => {
     return toast.loading(title, {
       description,
-    })
+    });
   },
 
   /**
@@ -60,19 +60,19 @@ export const showToast = {
   promise: <T>(
     promise: Promise<T>,
     messages: {
-      loading: string
-      success: string | ((data: T) => string)
-      error: string | ((error: any) => string)
-    }
+      loading: string;
+      success: string | ((data: T) => string);
+      error: string | ((error: unknown) => string);
+    },
   ) => {
-    return toast.promise(promise, messages)
+    return toast.promise(promise, messages);
   },
 
   /**
    * Cerrar un toast específico
    */
   dismiss: (toastId?: string | number) => {
-    toast.dismiss(toastId)
+    toast.dismiss(toastId);
   },
 
   /**
@@ -82,7 +82,7 @@ export const showToast = {
     toast.success('¡Registro exitoso!', {
       description: `Bienvenido ${userName}. Por favor, verifica tu correo electrónico para activar tu cuenta.`,
       duration: 6000,
-    })
+    });
   },
 
   /**
@@ -92,7 +92,7 @@ export const showToast = {
     toast.success('¡Bienvenido!', {
       description: `Hola ${userName}, has iniciado sesión exitosamente.`,
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -102,7 +102,7 @@ export const showToast = {
     toast.error('Error de autenticación', {
       description: message,
       duration: 5000,
-    })
+    });
   },
 
   /**
@@ -112,7 +112,7 @@ export const showToast = {
     toast.error('Error de validación', {
       description: message,
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -122,7 +122,7 @@ export const showToast = {
     toast.warning('Sesión expirada', {
       description: 'Tu sesión ha expirado. Por favor, inicia sesión nuevamente.',
       duration: 5000,
-    })
+    });
   },
 
   /**
@@ -132,7 +132,7 @@ export const showToast = {
     toast.success('Email de verificación enviado', {
       description: 'Revisa tu bandeja de entrada y sigue las instrucciones.',
       duration: 5000,
-    })
+    });
   },
 
   /**
@@ -140,9 +140,10 @@ export const showToast = {
    */
   emailNotConfirmed: () => {
     toast.warning('Email no confirmado', {
-      description: 'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
+      description:
+        'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
       duration: 6000,
-    })
+    });
   },
 
   /**
@@ -152,7 +153,7 @@ export const showToast = {
     toast.success('Contraseña actualizada', {
       description: 'Tu contraseña ha sido cambiada exitosamente.',
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -162,7 +163,7 @@ export const showToast = {
     toast.success('Perfil actualizado', {
       description: 'Tus datos han sido guardados correctamente.',
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -172,7 +173,7 @@ export const showToast = {
     toast.success('Operación exitosa', {
       description: operation,
       duration: 4000,
-    })
+    });
   },
 
   /**
@@ -182,6 +183,6 @@ export const showToast = {
     toast.error('Error de conexión', {
       description: 'No se pudo conectar con el servidor. Verifica tu conexión a internet.',
       duration: 5000,
-    })
+    });
   },
-}
+};

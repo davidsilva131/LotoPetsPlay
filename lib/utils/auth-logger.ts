@@ -18,12 +18,12 @@ export enum AuthEventType {
 }
 
 interface AuthLogData {
-  eventType: AuthEventType
-  userId?: string
-  email?: string
-  success: boolean
-  errorMessage?: string
-  metadata?: Record<string, any>
+  eventType: AuthEventType;
+  userId?: string;
+  email?: string;
+  success: boolean;
+  errorMessage?: string;
+  metadata?: Record<string, unknown>;
 }
 
 class AuthLogger {
@@ -37,12 +37,12 @@ class AuthLogger {
       timestamp: new Date().toISOString(),
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
       // No incluir información sensible como contraseñas o tokens
-    }
+    };
 
     // En desarrollo, log a consola
     if (process.env.NODE_ENV === 'development') {
-      const emoji = this.getEmojiForEvent(data.eventType)
-      console.log(`${emoji} [AUTH LOG]`, JSON.stringify(logEntry, null, 2))
+      const emoji = this.getEmojiForEvent(data.eventType);
+      console.log(`${emoji} [AUTH LOG]`, JSON.stringify(logEntry, null, 2));
     }
 
     // En producción, enviar a servicio de logging
@@ -50,11 +50,11 @@ class AuthLogger {
       try {
         // Aquí integrarías con un servicio real de logging
         // Ejemplo: await fetch('/api/logs', { method: 'POST', body: JSON.stringify(logEntry) })
-        
+
         // Por ahora, solo guardamos en localStorage para análisis
-        this.saveToLocalStorage(logEntry)
-      } catch (error) {
-        console.error('Error guardando log:', error)
+        this.saveToLocalStorage(logEntry);
+      } catch {
+        console.error('Error guardando log:');
       }
     }
   }
@@ -62,20 +62,20 @@ class AuthLogger {
   /**
    * Guarda logs en localStorage (solo para desarrollo/debug)
    */
-  private saveToLocalStorage(logEntry: any): void {
-    if (typeof window === 'undefined') return
+  private saveToLocalStorage(logEntry: AuthLogData): void {
+    if (typeof window === 'undefined') return;
 
     try {
-      const logs = JSON.parse(localStorage.getItem('auth_logs') || '[]')
-      logs.push(logEntry)
-      
+      const logs = JSON.parse(localStorage.getItem('auth_logs') || '[]');
+      logs.push(logEntry);
+
       // Mantener solo los últimos 100 logs
       if (logs.length > 100) {
-        logs.shift()
+        logs.shift();
       }
-      
-      localStorage.setItem('auth_logs', JSON.stringify(logs))
-    } catch (error) {
+
+      localStorage.setItem('auth_logs', JSON.stringify(logs));
+    } catch {
       // Ignorar errores de localStorage
     }
   }
@@ -97,18 +97,18 @@ class AuthLogger {
       [AuthEventType.EMAIL_VERIFICATION]: '📧',
       [AuthEventType.RATE_LIMIT_EXCEEDED]: '⏱️',
       [AuthEventType.SUSPICIOUS_ACTIVITY]: '⚠️',
-    }
-    return emojiMap[eventType] || '📋'
+    };
+    return emojiMap[eventType] || '📋';
   }
 
   /**
    * Registra actividad sospechosa
    */
   async logSuspiciousActivity(details: {
-    email?: string
-    userId?: string
-    reason: string
-    metadata?: Record<string, any>
+    email?: string;
+    userId?: string;
+    reason: string;
+    metadata?: Record<string, unknown>;
   }): Promise<void> {
     await this.log({
       eventType: AuthEventType.SUSPICIOUS_ACTIVITY,
@@ -117,18 +117,18 @@ class AuthLogger {
       success: false,
       errorMessage: details.reason,
       metadata: details.metadata,
-    })
+    });
   }
 
   /**
    * Obtiene todos los logs (solo para desarrollo)
    */
-  getLogs(): any[] {
-    if (typeof window === 'undefined') return []
+  getLogs(): AuthLogData[] {
+    if (typeof window === 'undefined') return [];
     try {
-      return JSON.parse(localStorage.getItem('auth_logs') || '[]')
+      return JSON.parse(localStorage.getItem('auth_logs') || '[]');
     } catch {
-      return []
+      return [];
     }
   }
 
@@ -136,10 +136,10 @@ class AuthLogger {
    * Limpia todos los logs
    */
   clearLogs(): void {
-    if (typeof window === 'undefined') return
-    localStorage.removeItem('auth_logs')
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem('auth_logs');
   }
 }
 
 // Singleton
-export const authLogger = new AuthLogger()
+export const authLogger = new AuthLogger();

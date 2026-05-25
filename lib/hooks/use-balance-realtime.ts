@@ -1,48 +1,48 @@
-'use client'
+'use client';
 
-import { useEffect, useCallback } from 'react'
-import { supabase } from '@/src/infrastructure/config/supabase'
-import { useAuthStore } from '@/lib/store/auth-store'
-import { showToast } from '@/lib/utils/toast'
+import { useEffect, useCallback } from 'react';
+import { supabase } from '@/src/infrastructure/config/supabase';
+import { useAuthStore } from '@/lib/store/auth-store';
+import { showToast } from '@/lib/utils/toast';
 
 /**
  * Hook para suscribirse a cambios en el balance del usuario en tiempo real
  * Actualiza automáticamente el store cuando el balance cambia
  */
 export function useBalanceRealtime() {
-  const { user, setUser } = useAuthStore()
+  const { user, setUser } = useAuthStore();
 
   const refreshBalance = useCallback(async () => {
-    if (!user?.id) return
+    if (!user?.id) return;
 
     try {
       const { data, error } = await supabase
         .from('profiles')
         .select('balance')
         .eq('id', user.id)
-        .single()
+        .single();
 
       if (error) {
-        console.error('Error fetching balance:', error)
-        return
+        console.error('Error fetching balance:', error);
+        return;
       }
 
       if (data && data.balance !== user.balance) {
-        console.log('💰 Balance actualizado:', data.balance)
+        console.log('💰 Balance actualizado:', data.balance);
         setUser({
           ...user,
           balance: data.balance,
-        })
+        });
       }
     } catch (error) {
-      console.error('Error refreshing balance:', error)
+      console.error('Error refreshing balance:', error);
     }
-  }, [user, setUser])
+  }, [user, setUser]);
 
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id) return;
 
-    console.log('📡 Suscribiendo a cambios de balance para usuario:', user.id)
+    console.log('📡 Suscribiendo a cambios de balance para usuario:', user.id);
 
     // Suscribirse a cambios en el perfil del usuario
     const channel = supabase
@@ -55,12 +55,13 @@ export function useBalanceRealtime() {
           table: 'profiles',
           filter: `id=eq.${user.id}`,
         },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
-          const newData = payload.new as { balance: number }
-          const oldData = payload.old as { balance: number }
-          
-          const oldBalance = oldData?.balance ?? undefined
-          console.log('💰 Cambio de balance detectado:', { old: oldBalance, new: newData.balance })
+          const newData = payload.new as { balance: number };
+          const oldData = payload.old as { balance: number };
+
+          const oldBalance = oldData?.balance ?? undefined;
+          console.log('💰 Cambio de balance detectado:', { old: oldBalance, new: newData.balance });
 
           if (newData.balance !== undefined) {
             // Actualizar el store con el nuevo balance.
@@ -71,13 +72,14 @@ export function useBalanceRealtime() {
             setUser({
               ...user,
               balance: newData.balance,
-            })
+            });
           }
-        }
+        },
       )
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .subscribe((status: any) => {
-        console.log('📡 Estado de suscripción balance:', status)
-      })
+        console.log('📡 Estado de suscripción balance:', status);
+      });
 
     // También suscribirse a la tabla winners para detectar ganancias
     const winnersChannel = supabase
@@ -90,41 +92,44 @@ export function useBalanceRealtime() {
           table: 'winners',
           filter: `user_id=eq.${user.id}`,
         },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
           const winnerData = payload.new as {
-            animal_name: string
-            bet_amount: number
-            win_amount: number
-            multiplier: number
-          }
-          
-          console.log('🏆 ¡GANASTE!', winnerData)
-          
+            animal_name: string;
+            bet_amount: number;
+            win_amount: number;
+            multiplier: number;
+          };
+
+          console.log('🏆 ¡GANASTE!', winnerData);
+
           // Mostrar notificación más detallada
-          const winType = winnerData.multiplier >= 100 
-            ? '🐕 ¡DOGBLETTE!' 
-            : winnerData.multiplier <= 5 
-              ? '📍 Aproximación' 
-              : '🎯 ¡Acierto!'
-          
+          const winType =
+            winnerData.multiplier >= 100
+              ? '🐕 ¡DOGBLETTE!'
+              : winnerData.multiplier <= 5
+                ? '📍 Aproximación'
+                : '🎯 ¡Acierto!';
+
           showToast.success(
-            `${winType} ${winnerData.animal_name}: +$${winnerData.win_amount.toFixed(2)} (${winnerData.multiplier}x)`
-          )
+            `${winType} ${winnerData.animal_name}: +$${winnerData.win_amount.toFixed(2)} (${winnerData.multiplier}x)`,
+          );
 
           // Refrescar balance
-          refreshBalance()
-        }
+          refreshBalance();
+        },
       )
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .subscribe((status: any) => {
-        console.log('📡 Estado de suscripción winners:', status)
-      })
+        console.log('📡 Estado de suscripción winners:', status);
+      });
 
     return () => {
-      console.log('🔌 Desuscribiendo de cambios de balance...')
-      supabase.removeChannel(channel)
-      supabase.removeChannel(winnersChannel)
-    }
-  }, [user?.id, user, setUser, refreshBalance])
+      console.log('🔌 Desuscribiendo de cambios de balance...');
+      supabase.removeChannel(channel);
+      supabase.removeChannel(winnersChannel);
+    };
+  }, [user?.id, user, setUser, refreshBalance]);
 
-  return { refreshBalance }
+  return { refreshBalance };
 }
