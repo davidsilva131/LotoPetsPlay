@@ -61,7 +61,7 @@ export function WinnersSectionComponent() {
 
                   <div className="relative w-full h-full">
                     <Image
-                      src={encodeURI(winner.animal.image)}
+                      src={winner.animal.image}
                       alt={winner.animal.name}
                       fill
                       className="object-contain"

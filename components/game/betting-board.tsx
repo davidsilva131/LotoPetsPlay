@@ -178,7 +178,7 @@ export function BettingBoard({
                   const a = ANIMALS.find((a) => a.number === bet.animalNumber);
                   return a ? (
                     <Image
-                      src={encodeURI(a.image)}
+                      src={a.image}
                       alt={a.name}
                       width={16}
                       height={16}
@@ -228,7 +228,7 @@ export function BettingBoard({
                 {/* Imagen */}
                 <div className="relative w-4/5 aspect-square">
                   <Image
-                    src={encodeURI(animal.image)}
+                    src={animal.image}
                     alt={animal.name}
                     fill
                     className="object-contain"
@@ -255,7 +255,7 @@ export function BettingBoard({
               const a = ANIMALS.find((a) => a.number === selectedAnimal.number);
               return a ? (
                 <Image
-                  src={encodeURI(a.image)}
+                  src={a.image}
                   alt={a.name}
                   width={20}
                   height={20}
