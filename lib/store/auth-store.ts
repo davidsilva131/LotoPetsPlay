@@ -6,7 +6,6 @@ interface AuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
 
-  // Actions
   setUser: (user: User | null) => void;
   logout: () => void;
   setLoading: (loading: boolean) => void;
@@ -24,12 +23,17 @@ export const useAuthStore = create<AuthState>()((set) => ({
       isLoading: false,
     }),
 
-  logout: () =>
+  logout: () => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('supabase-auth-token');
+      localStorage.removeItem('sb-<project-ref>-auth-token');
+    }
     set({
       user: null,
       isAuthenticated: false,
       isLoading: false,
-    }),
+    });
+  },
 
   setLoading: (loading) => set({ isLoading: loading }),
 }));
