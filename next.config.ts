@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
 
   // Optimización de imágenes
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
