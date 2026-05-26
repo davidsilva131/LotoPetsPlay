@@ -53,6 +53,10 @@
       "workerd"
     ]
   },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10"
+  },
   "devDependencies": {
     "@opennextjs/cloudflare": "^1.19.11",
     "@tailwindcss/postcss": "4",
