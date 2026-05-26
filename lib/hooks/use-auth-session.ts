@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useRef } from 'react';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
@@ -43,29 +43,24 @@ export function useAuthSession() {
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURED) {
-      console.error('⚠️ [AUTH-SESSION] Supabase no está configurado');
       setLoading(false);
       return;
     }
 
     loadingTimeoutRef.current = setTimeout(() => {
-      console.warn('⚠️ [AUTH-SESSION] Timeout de seguridad - forzando setLoading(false)');
       setLoading(false);
     }, 20000);
 
     const isRecoveryFlow = isPasswordRecoveryFlow();
     if (isRecoveryFlow) {
       isRecoveryModeRef.current = true;
-      console.log('🔐 [AUTH-SESSION] Flujo de recuperación detectado');
     }
 
     const checkSession = async () => {
       try {
-        console.log('🔍 [AUTH-SESSION] Verificando sesión...');
         setLoading(true);
 
         if (isRecoveryFlow || isRecoveryModeRef.current) {
-          console.log('🔐 [AUTH-SESSION] Flujo de recovery - omitiendo sync');
           setLoading(false);
           return;
         }
@@ -74,11 +69,7 @@ export function useAuthSession() {
           data: { session },
         } = await supabase.auth.getSession();
 
-        console.log('📦 [AUTH-SESSION] Sesión:', session ? 'Existe' : 'No existe');
-
         if (session?.user) {
-          console.log('✅ [AUTH-SESSION] Usuario autenticado:', session.user.email);
-
           const basicUser = buildUserFromSession(session);
           setUser(basicUser);
 
@@ -96,21 +87,16 @@ export function useAuthSession() {
                   profileImage: profile.avatar_url,
                   balance: profile.balance || 0,
                 });
-                console.log('✅ [AUTH-SESSION] Perfil actualizado desde DB');
               }
-            } catch (err) {
-              console.warn(
-                '⚠️ [AUTH-SESSION] Error consultando perfil, usando metadata:',
-                (err as Error).message,
-              );
+            } catch {
+              // Silently fail
             }
           })();
         } else {
-          console.log('⚠️ [AUTH-SESSION] Sin sesión');
           logout();
         }
-      } catch (error) {
-        console.error('❌ [AUTH-SESSION] Error al verificar sesión:', error);
+      } catch {
+        // Silently fail
       } finally {
         if (loadingTimeoutRef.current) {
           clearTimeout(loadingTimeoutRef.current);
@@ -125,8 +111,6 @@ export function useAuthSession() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
-      console.log('🔐 [AUTH-SESSION] Auth event:', event);
-
       const currentlyInRecoveryFlow = isPasswordRecoveryFlow() || isRecoveryModeRef.current;
 
       if (event === 'PASSWORD_RECOVERY') {
@@ -141,7 +125,6 @@ export function useAuthSession() {
       }
 
       if (event === 'SIGNED_IN' && session?.user) {
-        console.log('✅ [AUTH-SESSION] Login detectado');
         const basicUser = buildUserFromSession(session);
         setUser(basicUser);
 
@@ -160,8 +143,8 @@ export function useAuthSession() {
                 balance: profile.balance || 0,
               });
             }
-          } catch (err) {
-            console.warn('⚠️ [AUTH-SESSION] Error actualizando perfil:', (err as Error).message);
+          } catch {
+            // Silently fail
           }
         })();
       } else if (event === 'SIGNED_OUT') {

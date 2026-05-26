@@ -12,7 +12,13 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    '.agents/**',
   ]),
+  {
+    rules: {
+      'no-console': 'error',
+    },
+  },
 ]);
 
 export default eslintConfig;

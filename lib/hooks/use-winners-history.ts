@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
@@ -17,9 +17,9 @@ interface UseWinnersHistoryReturn {
   winners: WinnerRecord[];
   isLoading: boolean;
   error: string | null;
-  addPendingWinner: () => void; // Función para agregar el ganador pendiente
+  addPendingWinner: () => void;
   hasPendingWinner: boolean;
-  refresh: () => void; // Nueva función para refrescar datos manualmente
+  refresh: () => void;
 }
 
 export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
@@ -31,12 +31,10 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
   const winnersRef = useRef(winners);
   winnersRef.current = winners;
 
-  // Función para obtener el animal por su número
   const getAnimalByNumber = useCallback((number: string): Animal | null => {
     return ANIMALS.find((animal) => animal.number === number) || null;
   }, []);
 
-  // Función para transformar los datos de la ronda a WinnerRecord
   const transformToWinnerRecord = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (round: any): WinnerRecord | null => {
@@ -57,7 +55,6 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
     [getAnimalByNumber],
   );
 
-  // Cargar historial inicial
   const fetchWinnersHistory = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -77,14 +74,11 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
           .filter((w: WinnerRecord | null): w is WinnerRecord => w !== null);
 
         setWinners(transformedWinners);
-        console.log('📜 Historial de ganadores cargado:', transformedWinners.length);
       }
-    } catch (err) {
-      console.error('Error fetching winners history:', err);
+    } catch {
       setError('Error al cargar el historial');
-      setWinners([]); // Establecer array vacío en caso de error
+      setWinners([]);
     } finally {
-      // Limpiar timeout de seguridad
       if (loadingTimeoutRef.current) {
         clearTimeout(loadingTimeoutRef.current);
         loadingTimeoutRef.current = null;
@@ -93,11 +87,9 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
     }
   }, [limit, transformToWinnerRecord]);
 
-  // Hook para refrescar cuando la ventana vuelve a estar visible
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        console.log('🔄 Página visible, refrescando historial...');
         fetchWinnersHistory();
       }
     };
@@ -106,11 +98,8 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [fetchWinnersHistory]);
 
-  // Suscripción a Realtime
   useEffect(() => {
-    // Timeout de seguridad: si después de 5 segundos sigue en loading, forzar a false
     loadingTimeoutRef.current = setTimeout(() => {
-      console.warn('⚠️ [WINNERS-HISTORY] Timeout de seguridad - forzando setIsLoading(false)');
       setIsLoading(false);
       if (winnersRef.current.length === 0) {
         setWinners([]);
@@ -119,7 +108,6 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
 
     fetchWinnersHistory();
 
-    // Suscribirse a cambios en game_rounds
     const channel = supabase
       .channel('winners_history_changes')
       .on(
@@ -131,29 +119,20 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
-          console.log('🏆 Cambio detectado para historial:', payload.eventType);
-
           if (payload.eventType === 'UPDATE') {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const updatedRound = payload.new as any;
 
-            // Si se agregó un winning_number, guardarlo como pendiente (no mostrar aún)
             if (updatedRound.winning_number) {
               const newWinner = transformToWinnerRecord(updatedRound);
 
               if (newWinner) {
-                // Verificar si ya existe en el historial
                 setWinners((prev) => {
                   const exists = prev.some((w) => w.id === newWinner.id);
                   if (exists) {
-                    // Si ya existe, actualizar
                     return prev.map((w) => (w.id === newWinner.id ? newWinner : w));
                   }
-                  // Si no existe, guardarlo como pendiente para agregarlo después del spin
-                  console.log(
-                    '🏆 Ganador pendiente (esperando fin del spin):',
-                    newWinner.winning_animal,
-                  );
+
                   setPendingWinner(newWinner);
                   return prev;
                 });
@@ -165,33 +144,26 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             const newRound = payload.new as any;
 
-            // Si la nueva ronda ya tiene ganador (poco común pero posible)
             if (newRound.winning_number) {
               const newWinner = transformToWinnerRecord(newRound);
 
               if (newWinner) {
-                // Guardarlo como pendiente
                 setPendingWinner(newWinner);
               }
             }
           }
         },
       )
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .subscribe((status: any) => {
-        console.log('📡 Suscripción historial:', status);
-      });
+      .subscribe();
 
     return () => {
       supabase.removeChannel(channel);
-      // Limpiar timeout al desmontar
       if (loadingTimeoutRef.current) {
         clearTimeout(loadingTimeoutRef.current);
       }
     };
   }, [fetchWinnersHistory, transformToWinnerRecord, limit]);
 
-  // Función para agregar el ganador pendiente al historial (llamar cuando termine el spin)
   const addPendingWinner = useCallback(() => {
     if (pendingWinner) {
       setWinners((prev) => {
@@ -200,7 +172,7 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
           return prev;
         }
         const updated = [pendingWinner, ...prev].slice(0, limit);
-        console.log('🏆 Ganador agregado al historial:', pendingWinner.winning_animal);
+
         return updated;
       });
       setPendingWinner(null);
@@ -208,7 +180,6 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
   }, [pendingWinner, limit]);
 
   const refresh = useCallback(() => {
-    console.log('🔄 Refrescando historial de ganadores...');
     fetchWinnersHistory();
   }, [fetchWinnersHistory]);
 

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 
@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic';
  * MD5("apiKey~merchantId~value~currency~state_pol~reference_sale")
  *
  * The `value` must match PayU's formatting:
- *   - 1 decimal if second decimal is 0  (e.g. 20.00 → "20.0")
- *   - 2 decimals otherwise              (e.g. 19.99 → "19.99")
+ *   - 1 decimal if second decimal is 0  (e.g. 20.00 â†’ "20.0")
+ *   - 2 decimals otherwise              (e.g. 19.99 â†’ "19.99")
  */
 function formatPayUValue(raw: string): string {
   const num = parseFloat(raw);
@@ -44,7 +44,6 @@ export async function POST(req: NextRequest) {
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!supabaseUrl || !serviceRoleKey) {
-    console.error('[payu/notification] Missing Supabase env vars');
     return new NextResponse('Server configuration incomplete', { status: 500 });
   }
 
@@ -78,7 +77,6 @@ export async function POST(req: NextRequest) {
     sign,
   );
   if (!isValid) {
-    console.error('[payu/notification] Invalid signature for reference:', referenceSale);
     return new NextResponse('Invalid signature', { status: 401 });
   }
 
@@ -95,7 +93,6 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (!existing) {
-    console.error('[payu/notification] Order not found:', referenceSale);
     return new NextResponse('Order not found', { status: 404 });
   }
 
@@ -115,7 +112,6 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (profileError || !profile) {
-    console.error('[payu/notification] Profile not found:', userId);
     return new NextResponse('Profile not found', { status: 500 });
   }
 
@@ -129,7 +125,6 @@ export async function POST(req: NextRequest) {
     .eq('id', userId);
 
   if (updateError) {
-    console.error('[payu/notification] Balance update error:', updateError);
     return new NextResponse('Balance update failed', { status: 500 });
   }
 
@@ -140,7 +135,7 @@ export async function POST(req: NextRequest) {
     new_balance: newBalance,
     amount,
     transaction_type: 'recharge',
-    description: `Recarga vía PayU - ${referenceSale}`,
+    description: `Recarga vÃ­a PayU - ${referenceSale}`,
   });
 
   // Mark payment as approved

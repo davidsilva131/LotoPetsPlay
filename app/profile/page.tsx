@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useRef } from 'react';
 import Image from 'next/image';
@@ -57,11 +57,11 @@ function ProfileContent() {
 
     // Validar tipo de archivo
     if (!file.type.startsWith('image/')) {
-      showToast.error('Solo se permiten imágenes');
+      showToast.error('Solo se permiten imÃ¡genes');
       return;
     }
 
-    // Validar tamaño (2MB)
+    // Validar tamaÃ±o (2MB)
     if (file.size > 2 * 1024 * 1024) {
       showToast.error('La imagen no debe superar 2MB');
       return;
@@ -86,7 +86,7 @@ function ProfileContent() {
 
       if (uploadError) throw uploadError;
 
-      // Obtener URL pública
+      // Obtener URL pÃºblica
       const {
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath);
@@ -105,8 +105,7 @@ function ProfileContent() {
       }
 
       showToast.success('Foto de perfil actualizada');
-    } catch (error) {
-      console.error('Error al subir avatar:', error);
+    } catch {
       showToast.error('Error al actualizar la foto');
     } finally {
       setIsUploading(false);
@@ -145,7 +144,6 @@ function ProfileContent() {
       showToast.success('Perfil actualizado correctamente');
       setIsEditing(false);
     } catch (error) {
-      console.error('Error al actualizar perfil:', error);
       showToast.error(error instanceof Error ? error.message : 'Error al actualizar el perfil');
     } finally {
       setIsSaving(false);
@@ -183,7 +181,7 @@ function ProfileContent() {
       </div>
 
       <div className="container mx-auto px-4 py-4 max-w-6xl">
-        {/* Header con botón de volver */}
+        {/* Header con botÃ³n de volver */}
         <div className="mb-4">
           <Button
             onClick={() => router.push('/home')}
@@ -283,10 +281,10 @@ function ProfileContent() {
           <CardContent className="space-y-4 py-4">
             {/* Grid de 2 columnas */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Columna 1: Información Personal */}
+              {/* Columna 1: InformaciÃ³n Personal */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-bold text-purple-900">Información Personal</h3>
+                  <h3 className="text-lg font-bold text-purple-900">InformaciÃ³n Personal</h3>
                   {!isEditing && (
                     <Button
                       onClick={() => setIsEditing(true)}
@@ -327,7 +325,7 @@ function ProfileContent() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Teléfono</Label>
+                        <Label className="text-xs text-gray-600">TelÃ©fono</Label>
                         <p className="text-sm font-medium text-gray-900">
                           {user?.phoneNumber || 'No especificado'}
                         </p>
@@ -376,7 +374,7 @@ function ProfileContent() {
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label htmlFor="phoneNumber" className="text-xs">
-                          Teléfono *
+                          TelÃ©fono *
                         </Label>
                         <Input
                           id="phoneNumber"
@@ -434,12 +432,12 @@ function ProfileContent() {
                 )}
               </div>
 
-              {/* Columna 2: Información de la Cuenta y Seguridad */}
+              {/* Columna 2: InformaciÃ³n de la Cuenta y Seguridad */}
               <div className="space-y-4">
-                {/* Información de la Cuenta */}
+                {/* InformaciÃ³n de la Cuenta */}
                 <div>
                   <h3 className="text-lg font-bold text-purple-900 mb-3">
-                    Información de la Cuenta
+                    InformaciÃ³n de la Cuenta
                   </h3>
                   <div className="space-y-3 bg-gray-50 p-3 rounded-lg">
                     <div className="space-y-1">
@@ -457,7 +455,7 @@ function ProfileContent() {
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Número de Documento</Label>
+                        <Label className="text-xs text-gray-600">NÃºmero de Documento</Label>
                         <p className="text-sm font-medium text-gray-900">{user?.documentNumber}</p>
                       </div>
                     </div>
@@ -499,7 +497,7 @@ function ProfileContent() {
                         d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                       />
                     </svg>
-                    Cambiar Contraseña
+                    Cambiar ContraseÃ±a
                   </Button>
                 </div>
               </div>

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Image from 'next/image';
@@ -44,20 +44,13 @@ export function AnimalRoulette({
       if (targetAnimal) {
         const targetIndex = findTargetIndex(targetAnimal);
 
-        // Usar una copia que esté adelante de la posición actual
+        // Usar una copia que estÃ© adelante de la posiciÃ³n actual
         const currentCopy = Math.floor(startOffset / totalAnimalsWidth);
         const targetCopyIndex = currentCopy + fullRotations;
         const targetPositionInArray = targetCopyIndex * ANIMALS.length + targetIndex;
 
         const targetItemPosition = targetPositionInArray * TOTAL_ITEM_WIDTH;
         targetOffset = targetItemPosition - centerPosition + TOTAL_ITEM_WIDTH / 2;
-
-        console.log('🎯 Calculando spin hacia:', {
-          targetAnimal: targetAnimal.name,
-          targetNumber: targetAnimal.number,
-          startOffset: startOffset.toFixed(2),
-          targetOffset: targetOffset.toFixed(2),
-        });
       } else {
         const spinDistance = 8000 + Math.random() * 2000;
         targetOffset = startOffset + spinDistance;
@@ -82,7 +75,6 @@ export function AnimalRoulette({
         } else {
           // Spin completado
           if (targetAnimal) {
-            console.log('🎯 ¡Spin completado! Animal ganador:', targetAnimal.name);
             onResult?.(targetAnimal);
           } else {
             const absolutePositionAtCenter = newOffset + centerPosition - TOTAL_ITEM_WIDTH / 2;
@@ -118,12 +110,12 @@ export function AnimalRoulette({
 
   return (
     <div className="relative w-full overflow-hidden py-6">
-      {/* Indicador superior - triángulo */}
+      {/* Indicador superior - triÃ¡ngulo */}
       <div className="absolute top-0 left-1/2 transform -translate-x-1/2 z-20">
         <div className="w-0 h-0 border-l-15 border-l-transparent border-r-15 border-r-transparent border-t-20 border-t-red-500 drop-shadow-lg"></div>
       </div>
 
-      {/* Indicador inferior - triángulo */}
+      {/* Indicador inferior - triÃ¡ngulo */}
       <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-20">
         <div className="w-0 h-0 border-l-15 border-l-transparent border-r-15 border-r-transparent border-b-20 border-b-red-500 drop-shadow-lg"></div>
       </div>
@@ -142,7 +134,7 @@ export function AnimalRoulette({
         {items.map((animal, index) => (
           <div key={`${animal.number}-${index}`} className="shrink-0 w-38">
             <div className="relative group">
-              {/* Hexágono de fondo */}
+              {/* HexÃ¡gono de fondo */}
               <div className="relative h-38 flex items-center justify-center">
                 <svg
                   viewBox="0 0 100 100"

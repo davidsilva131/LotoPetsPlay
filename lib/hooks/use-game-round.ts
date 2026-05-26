@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
@@ -26,11 +26,11 @@ interface UseGameRoundReturn {
   previousRound: GameRound | null;
   isLoading: boolean;
   error: string | null;
-  timeRemaining: number; // segundos restantes hasta end_time
+  timeRemaining: number;
   winningAnimal: Animal | null;
   shouldSpin: boolean;
   resetSpin: () => void;
-  refresh: () => void; // Nueva función para refrescar datos manualmente
+  refresh: () => void;
 }
 
 export function useGameRound(): UseGameRoundReturn {
@@ -43,16 +43,13 @@ export function useGameRound(): UseGameRoundReturn {
   const [winningAnimal, setWinningAnimal] = useState<Animal | null>(null);
   const [hasCalledFinish, setHasCalledFinish] = useState(false);
 
-  // Función para obtener el animal por su número
   const getAnimalByNumber = useCallback((number: string): Animal | null => {
     return ANIMALS.find((animal) => animal.number === number) || null;
   }, []);
 
-  // Función para buscar el ganador de una ronda específica
   const fetchPreviousRoundWinner = useCallback(
     async (roundNumber: number) => {
       try {
-        console.log('🔍 Buscando ganador de ronda:', roundNumber);
         const { data, error: fetchError } = await supabase
           .from('game_rounds')
           .select('*')
@@ -60,7 +57,6 @@ export function useGameRound(): UseGameRoundReturn {
           .single();
 
         if (fetchError) {
-          console.error('Error buscando ronda anterior:', fetchError);
           return;
         }
 
@@ -70,19 +66,17 @@ export function useGameRound(): UseGameRoundReturn {
 
           const animal = getAnimalByNumber(prevRound.winning_number!);
           if (animal) {
-            console.log('🎡 Ganador encontrado, disparando spin:', animal.name);
             setWinningAnimal(animal);
             setShouldSpin(true);
           }
         }
-      } catch (err) {
-        console.error('Error en fetchPreviousRoundWinner:', err);
+      } catch {
+        // Silently fail
       }
     },
     [getAnimalByNumber],
   );
 
-  // Obtener la ronda actual (la más reciente)
   const fetchCurrentRound = useCallback(async () => {
     try {
       const { data, error: fetchError } = await supabase
@@ -97,46 +91,26 @@ export function useGameRound(): UseGameRoundReturn {
         const latestRound = data[0] as GameRound;
         setCurrentRound(latestRound);
 
-        console.log('🎰 Ronda actual cargada:', {
-          round_number: latestRound.round_number,
-          status: latestRound.status,
-          winning_number: latestRound.winning_number,
-          winning_animal: latestRound.winning_animal,
-          start_time: latestRound.start_time,
-          end_time: latestRound.end_time,
-        });
-
-        // Si hay una ronda anterior con ganador, guardarla
         if (data.length > 1) {
           const prevRound = data[1] as GameRound;
           setPreviousRound(prevRound);
-
-          console.log('📜 Ronda anterior:', {
-            round_number: prevRound.round_number,
-            winning_number: prevRound.winning_number,
-            winning_animal: prevRound.winning_animal,
-          });
         }
 
-        // Si la ronda actual tiene ganador, establecer el animal
         if (latestRound.winning_number) {
           const animal = getAnimalByNumber(latestRound.winning_number);
           setWinningAnimal(animal);
         }
       }
-    } catch (err) {
-      console.error('Error fetching current round:', err);
+    } catch {
       setError('Error al cargar la ronda actual');
     } finally {
       setIsLoading(false);
     }
   }, [getAnimalByNumber]);
 
-  // Hook para refrescar cuando la ventana vuelve a estar visible
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        console.log('🔄 Página visible, refrescando datos...');
         fetchCurrentRound();
       }
     };
@@ -145,49 +119,33 @@ export function useGameRound(): UseGameRoundReturn {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [fetchCurrentRound]);
 
-  // Suscripción a Realtime
   useEffect(() => {
     fetchCurrentRound();
 
-    // Suscribirse a cambios en game_rounds
     const channel = supabase
       .channel('game_rounds_changes')
       .on(
         'postgres_changes',
         {
-          event: '*', // INSERT, UPDATE, DELETE
+          event: '*',
           schema: 'public',
           table: 'game_rounds',
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
-          console.log('🔔 Cambio detectado en game_rounds:', payload);
-
           if (payload.eventType === 'INSERT') {
-            // Nueva ronda creada - significa que la ronda anterior terminó
             const newRound = payload.new as GameRound;
-            console.log('🆕 Nueva ronda creada:', newRound);
 
             setCurrentRound((prev) => {
-              // La ronda actual (que está terminando) pasa a ser la anterior
               if (prev && prev.winning_number) {
-                console.log(
-                  '🎯 Ronda anterior tenía ganador:',
-                  prev.winning_animal,
-                  prev.winning_number,
-                );
                 setPreviousRound(prev);
 
-                // Disparar el spin con el ganador de la ronda que acaba de terminar
                 const animal = getAnimalByNumber(prev.winning_number);
                 if (animal) {
-                  console.log('🎡 Disparando spin para mostrar ganador:', animal.name);
                   setWinningAnimal(animal);
                   setShouldSpin(true);
                 }
               } else {
-                // Si no hay ganador previo, intentar obtener la ronda anterior del servidor
-                console.log('⚠️ Ronda anterior sin ganador, buscando en servidor...');
                 fetchPreviousRoundWinner(newRound.round_number - 1);
               }
               return newRound;
@@ -198,15 +156,8 @@ export function useGameRound(): UseGameRoundReturn {
             const updatedRound = payload.new as GameRound;
             const oldRound = payload.old as Partial<GameRound>;
 
-            console.log('📝 Ronda actualizada:', {
-              old: oldRound,
-              new: updatedRound,
-            });
-
             setCurrentRound(updatedRound);
 
-            // Si cambió a 'finished' y tiene winning_number, disparar la animación
-            // Soportamos tanto 'finished' (nuevo) como 'spinning'/'completed' (legacy)
             const statusChangedToFinished =
               (oldRound.status !== 'finished' && updatedRound.status === 'finished') ||
               (oldRound.status !== 'spinning' && updatedRound.status === 'spinning') ||
@@ -215,12 +166,9 @@ export function useGameRound(): UseGameRoundReturn {
             const winningNumberAdded = !oldRound.winning_number && updatedRound.winning_number;
 
             if (statusChangedToFinished || winningNumberAdded) {
-              console.log('🎡 ¡Ronda finalizada! Animal ganador:', updatedRound.winning_animal);
-
               if (updatedRound.winning_number) {
                 const animal = getAnimalByNumber(updatedRound.winning_number);
                 if (animal) {
-                  console.log('🎰 Disparando spin hacia:', animal.name);
                   setWinningAnimal(animal);
                   setShouldSpin(true);
                 }
@@ -229,21 +177,15 @@ export function useGameRound(): UseGameRoundReturn {
           }
         },
       )
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .subscribe((status: any) => {
-        console.log('📡 Estado de suscripción Realtime:', status);
-      });
+      .subscribe();
 
     return () => {
-      console.log('🔌 Desuscribiendo de game_rounds...');
       supabase.removeChannel(channel);
     };
   }, [fetchCurrentRound, fetchPreviousRoundWinner, getAnimalByNumber]);
 
-  // Timer para countdown
   useEffect(() => {
     const calculateTimeRemaining = () => {
-      // Si hay end_time, usar ese
       if (currentRound?.end_time) {
         const endTime = new Date(currentRound.end_time).getTime();
         const now = Date.now();
@@ -252,10 +194,9 @@ export function useGameRound(): UseGameRoundReturn {
         return remaining;
       }
 
-      // Si no hay end_time, calcular basándose en start_time + 5 minutos
       if (currentRound?.start_time) {
         const startTime = new Date(currentRound.start_time).getTime();
-        const roundDuration = 5 * 60 * 1000; // 5 minutos en milisegundos
+        const roundDuration = 5 * 60 * 1000;
         const expectedEndTime = startTime + roundDuration;
         const now = Date.now();
         const remaining = Math.max(0, Math.floor((expectedEndTime - now) / 1000));
@@ -263,7 +204,6 @@ export function useGameRound(): UseGameRoundReturn {
         return remaining;
       }
 
-      // Si no hay ninguno, calcular próxima ronda (cada 5 minutos desde hora en punto)
       const now = new Date();
       const minutes = now.getMinutes();
       const nextRoundMinutes = Math.ceil((minutes + 1) / 5) * 5;
@@ -279,37 +219,30 @@ export function useGameRound(): UseGameRoundReturn {
       return remaining;
     };
 
-    // Calcular inmediatamente
     const initialRemaining = calculateTimeRemaining();
     setTimeRemaining(initialRemaining);
 
-    // Actualizar cada segundo
     const interval = setInterval(async () => {
       const remaining = calculateTimeRemaining();
       setTimeRemaining(remaining);
 
-      // Si llegó a 0, llamar al backend para acelerar la finalización (una sola vez)
       if (
         remaining === 0 &&
         !hasCalledFinish &&
         (currentRound?.status === 'betting' || currentRound?.status === 'active')
       ) {
-        console.log('⏰ Tiempo agotado, solicitando finalización al servidor...');
         setHasCalledFinish(true);
 
         try {
           const { error } = await supabase.rpc('check_and_finish_round');
           if (error) {
-            console.error('Error al solicitar finalización:', error);
-          } else {
-            console.log('✅ Solicitud de finalización enviada');
+            // Silently fail
           }
-        } catch (err) {
-          console.error('Error en check_and_finish_round:', err);
+        } catch {
+          // Silently fail
         }
       }
 
-      // Reset flag cuando hay tiempo restante (nueva ronda)
       if (remaining > 0 && hasCalledFinish) {
         setHasCalledFinish(false);
       }
@@ -323,7 +256,6 @@ export function useGameRound(): UseGameRoundReturn {
   }, []);
 
   const refresh = useCallback(() => {
-    console.log('🔄 Refrescando datos de ronda...');
     fetchCurrentRound();
   }, [fetchCurrentRound]);
 

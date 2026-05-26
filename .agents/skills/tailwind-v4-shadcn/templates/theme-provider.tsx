@@ -69,7 +69,6 @@ export function ThemeProvider({
           sessionStorage.setItem(storageKey, theme);
         } catch (err) {
           // Both unavailable - just update state without persistence
-          console.warn('Storage unavailable, theme preference will not persist');
         }
       }
       setTheme(theme);

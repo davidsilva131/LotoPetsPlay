@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -18,7 +18,6 @@ import {
   WinnersHistory,
 } from '@/components/game';
 import type { WinnersHistoryRef } from '@/components/game/winners-history';
-import type { Animal } from '@/lib/data/animals';
 
 export default function HomePage() {
   const { user, isLoading, isAuthenticated } = useAuthStore();
@@ -52,10 +51,9 @@ export default function HomePage() {
     refreshBets,
   } = usePlaceBet(currentRound?.id || null);
 
-  // Efecto para refrescar todos los datos cuando el usuario regresa a la página
+  // Efecto para refrescar todos los datos cuando el usuario regresa a la pÃ¡gina
   useEffect(() => {
     const handleFocus = () => {
-      console.log('🔄 Usuario regresó a la página, refrescando todos los datos...');
       refreshGameRound();
       refreshBets();
     };
@@ -68,30 +66,25 @@ export default function HomePage() {
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (shouldSpin && winningAnimal && !isSpinning) {
-      console.log('🎰 Iniciando spin automático hacia:', winningAnimal.name);
       setIsSpinning(true);
     }
   }, [shouldSpin, winningAnimal, isSpinning]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   // Callback cuando la ruleta termina de girar
-  const handleRouletteResult = useCallback(
-    (animal: Animal) => {
-      console.log('🎯 Ruleta terminó en:', animal.name);
-      setIsSpinning(false);
-      resetSpin();
+  const handleRouletteResult = useCallback(() => {
+    setIsSpinning(false);
+    resetSpin();
 
-      // Agregar el ganador al historial ahora que terminó el spin
-      winnersHistoryRef.current?.addPendingWinner();
+    // Agregar el ganador al historial ahora que terminÃ³ el spin
+    winnersHistoryRef.current?.addPendingWinner();
 
-      // Mostrar modal con el resultado
-      setShowWinnerModal(true);
+    // Mostrar modal con el resultado
+    setShowWinnerModal(true);
 
-      // Refrescar apuestas para ver resultados
-      refreshBets();
-    },
-    [resetSpin, refreshBets],
-  );
+    // Refrescar apuestas para ver resultados
+    refreshBets();
+  }, [resetSpin, refreshBets]);
 
   // Cerrar modal
   const handleCloseWinnerModal = useCallback(() => {
@@ -110,13 +103,13 @@ export default function HomePage() {
   );
 
   useEffect(() => {
-    // Si NO está autenticado, redirigir a landing
+    // Si NO estÃ¡ autenticado, redirigir a landing
     if (!isLoading && !isAuthenticated) {
       router.replace('/');
     }
   }, [isLoading, isAuthenticated, router]);
 
-  // Mostrar loading mientras verifica sesión
+  // Mostrar loading mientras verifica sesiÃ³n
   if (isLoading) {
     return (
       <div className="min-h-screen relative overflow-hidden flex items-center justify-center">
@@ -132,13 +125,13 @@ export default function HomePage() {
         </div>
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-white text-lg">Verificando sesión...</p>
+          <p className="text-white text-lg">Verificando sesiÃ³n...</p>
         </div>
       </div>
     );
   }
 
-  // Si no está autenticado, no mostrar nada (se redirige)
+  // Si no estÃ¡ autenticado, no mostrar nada (se redirige)
   if (!isAuthenticated) {
     return null;
   }
@@ -169,13 +162,13 @@ export default function HomePage() {
           <div className="flex items-center gap-2 md:gap-3 px-3 md:px-6 py-2 md:py-0">
             <Image
               src="/assets/+18.svg"
-              alt="Mayores de 18 años"
+              alt="Mayores de 18 aÃ±os"
               width={40}
               height={40}
               className="w-8 h-8 md:w-10 md:h-10 shrink-0"
             />
             <p className="text-white text-xs md:text-sm font-semibold leading-tight">
-              Al acceder a este sitio, confirmas tener más de 18 años.
+              Al acceder a este sitio, confirmas tener mÃ¡s de 18 aÃ±os.
             </p>
           </div>
         </div>
@@ -187,7 +180,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Sección de la Ruleta */}
+        {/* SecciÃ³n de la Ruleta */}
         <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
           <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-pink-500/30 p-4 md:p-8 shadow-2xl">
             {/* Countdown Timer */}

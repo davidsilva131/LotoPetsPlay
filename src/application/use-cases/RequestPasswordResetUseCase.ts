@@ -1,4 +1,4 @@
-import { IAuthRepository } from '@/src/domain/repositories/IAuthRepository';
+﻿import { IAuthRepository } from '@/src/domain/repositories/IAuthRepository';
 import { PasswordResetRequest } from '@/src/domain/entities/PasswordReset';
 import { requestPasswordResetSchema } from '@/lib/validations/reset-password.schema';
 import { ZodError } from 'zod';
@@ -8,8 +8,6 @@ export class RequestPasswordResetUseCase {
 
   async execute(data: PasswordResetRequest): Promise<{ success: boolean; error: string | null }> {
     try {
-      console.log('🔄 [USE-CASE] Ejecutando RequestPasswordResetUseCase');
-
       // Validar entrada con Zod
       const validatedData = requestPasswordResetSchema.parse(data);
 
@@ -28,8 +26,6 @@ export class RequestPasswordResetUseCase {
         error: null,
       };
     } catch (error) {
-      console.error('❌ [USE-CASE] Error en RequestPasswordResetUseCase:', error);
-
       if (error instanceof ZodError) {
         const firstError = error.issues[0];
         return {

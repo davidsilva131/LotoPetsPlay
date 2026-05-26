@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -48,21 +48,20 @@ export function LoginModal({
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    console.log('🔐 [LOGIN-MODAL] Iniciando onSubmit...');
     setIsLoading(true);
     setRateLimitError(null);
 
     try {
-      // Verificar rate limiting (máximo 5 intentos cada 15 minutos)
+      // Verificar rate limiting (mÃ¡ximo 5 intentos cada 15 minutos)
       const clientId = getClientIdentifier();
       const canProceed = rateLimiter.check(clientId + '_login', 5, 15 * 60 * 1000);
 
       if (!canProceed) {
         const resetTime = rateLimiter.getResetTime(clientId + '_login');
         const minutes = Math.ceil(resetTime / 60);
-        const errorMsg = `Has excedido el límite de intentos de inicio de sesión. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
+        const errorMsg = `Has excedido el lÃ­mite de intentos de inicio de sesiÃ³n. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
         setRateLimitError(errorMsg);
-        showToast.warning('Límite de intentos excedido', errorMsg);
+        showToast.warning('LÃ­mite de intentos excedido', errorMsg);
         setIsLoading(false);
         return;
       }
@@ -72,25 +71,18 @@ export function LoginModal({
         password: data.password,
       };
 
-      console.log('📞 [LOGIN-MODAL] Llamando a onLogin...');
-      // Solo ejecutar onLogin, toda la lógica está en auth-buttons
+      // Solo ejecutar onLogin, toda la lÃ³gica estÃ¡ en auth-buttons
       await onLogin?.(credentials);
-
-      console.log('✅ [LOGIN-MODAL] onLogin completado');
 
       // Si el login es exitoso, resetear el rate limiter
       rateLimiter.reset(clientId + '_login');
 
-      console.log('🔄 [LOGIN-MODAL] Cerrando modal y limpiando formulario...');
       reset();
       onClose();
-      console.log('✅ [LOGIN-MODAL] Modal cerrado exitosamente');
     } catch (error) {
-      console.error('💥 [LOGIN-MODAL] Error capturado:', error);
       // Re-lanzar el error para que auth-buttons lo maneje
       throw error;
     } finally {
-      console.log('🏁 [LOGIN-MODAL] Finalizando onSubmit, setIsLoading(false)');
       setIsLoading(false);
     }
   };
@@ -108,7 +100,7 @@ export function LoginModal({
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogHeader className="space-y-3 pb-4">
             <DialogTitle className="text-2xl font-bold text-center" style={{ color: '#483E8C' }}>
-              Iniciar Sesión
+              Iniciar SesiÃ³n
             </DialogTitle>
             <DialogDescription className="text-center text-base">
               Ingresa tus credenciales para acceder a tu cuenta
@@ -142,8 +134,8 @@ export function LoginModal({
 
             <PasswordInput
               {...register('password')}
-              label="Contraseña"
-              placeholder="••••••••"
+              label="ContraseÃ±a"
+              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
               error={errors.password?.message}
               disabled={isLoading}
               autoComplete="current-password"
@@ -200,7 +192,7 @@ export function LoginModal({
                   Iniciando...
                 </span>
               ) : (
-                'Iniciar Sesión'
+                'Iniciar SesiÃ³n'
               )}
             </Button>
           </DialogFooter>
@@ -216,13 +208,13 @@ export function LoginModal({
                 onOpenForgotPassword?.();
               }}
             >
-              ¿Olvidaste tu contraseña?
+              Â¿Olvidaste tu contraseÃ±a?
             </button>
           </div>
 
           <div className="text-center pt-6 mt-6 border-t">
             <p className="text-sm text-muted-foreground">
-              ¿No tienes una cuenta?{' '}
+              Â¿No tienes una cuenta?{' '}
               <button
                 type="button"
                 className="font-bold hover:underline transition-colors duration-200"
@@ -233,7 +225,7 @@ export function LoginModal({
                   onOpenRegister?.();
                 }}
               >
-                Regístrate aquí
+                RegÃ­strate aquÃ­
               </button>
             </p>
           </div>

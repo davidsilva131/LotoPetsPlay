@@ -1,4 +1,4 @@
-import { supabase } from '../config/supabase';
+﻿import { supabase } from '../config/supabase';
 import type { IAuthRepository, AuthResponse } from '../../domain/repositories/IAuthRepository';
 import type { RegisterData } from '../../domain/entities/RegisterData';
 import type { User } from '../../domain/entities/User';
@@ -7,14 +7,9 @@ import { sanitizeEmail, preventSqlInjection } from '@/lib/utils/sanitization';
 import { authLogger, AuthEventType } from '@/lib/utils/auth-logger';
 
 export class AuthRepository implements IAuthRepository {
-  constructor() {
-    console.log('🏗️ AuthRepository - Constructor llamado');
-  }
+  constructor() {}
 
   async register(data: RegisterData): Promise<AuthResponse> {
-    console.log('📡 AuthRepository.register - Iniciando registro en Supabase');
-    console.log('📡 Datos recibidos:', { email: data.email, firstName: data.firstName });
-
     // Log del intento de registro
     await authLogger.log({
       eventType: AuthEventType.REGISTER_ATTEMPT,
@@ -41,7 +36,7 @@ export class AuthRepository implements IAuthRepository {
           success: true,
         });
 
-        // No iniciar sesión: solo confirmar que el signup se disparó.
+        // No iniciar sesiÃ³n: solo confirmar que el signup se disparÃ³.
         return { user: null, error: null };
       }
 
@@ -65,7 +60,6 @@ export class AuthRepository implements IAuthRepository {
       });
       return { user: null, error: message };
     } catch (error) {
-      console.error('💥 Error inesperado:', error);
       return {
         user: null,
         error: error instanceof Error ? error.message : 'Unknown error occurred',
@@ -78,11 +72,6 @@ export class AuthRepository implements IAuthRepository {
       // Sanitizar y validar datos de entrada
       const sanitizedEmail = preventSqlInjection(sanitizeEmail(email));
 
-      console.log('🔐 Intento de login:', {
-        email: sanitizedEmail,
-        timestamp: new Date().toISOString(),
-      });
-
       // Log del intento de login
       await authLogger.log({
         eventType: AuthEventType.LOGIN_ATTEMPT,
@@ -92,19 +81,17 @@ export class AuthRepository implements IAuthRepository {
 
       const { data, error } = await supabase.auth.signInWithPassword({
         email: sanitizedEmail,
-        password, // Supabase maneja la contraseña de forma segura
+        password, // Supabase maneja la contraseÃ±a de forma segura
       });
 
       if (error) {
-        console.warn('⚠️ Login fallido:', { email: sanitizedEmail, error: error.message });
-
         // Traducir errores comunes
         let errorMessage = error.message;
         if (error.message.includes('Email not confirmed')) {
           errorMessage =
-            'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.';
+            'Debes confirmar tu email antes de iniciar sesiÃ³n. Revisa tu bandeja de entrada.';
         } else if (error.message.includes('Invalid login credentials')) {
-          errorMessage = 'Credenciales inválidas. Verifica tu email y contraseña.';
+          errorMessage = 'Credenciales invÃ¡lidas. Verifica tu email y contraseÃ±a.';
         }
 
         // Log del fallo de login
@@ -122,8 +109,6 @@ export class AuthRepository implements IAuthRepository {
       }
 
       if (!data.user) {
-        console.warn('⚠️ Login fallido: No se recibió usuario');
-
         await authLogger.log({
           eventType: AuthEventType.LOGIN_FAILED,
           email: sanitizedEmail,
@@ -137,10 +122,8 @@ export class AuthRepository implements IAuthRepository {
         };
       }
 
-      // SEGURIDAD: Verificar que el email esté confirmado
+      // SEGURIDAD: Verificar que el email estÃ© confirmado
       if (!data.user.email_confirmed_at) {
-        console.warn('⚠️ Login bloqueado: Email no confirmado');
-
         await authLogger.log({
           eventType: AuthEventType.LOGIN_FAILED,
           email: sanitizedEmail,
@@ -149,18 +132,16 @@ export class AuthRepository implements IAuthRepository {
           errorMessage: 'Email not confirmed',
         });
 
-        // Cerrar la sesión automáticamente
+        // Cerrar la sesiÃ³n automÃ¡ticamente
         await supabase.auth.signOut();
 
         return {
           user: null,
-          error: 'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
+          error: 'Debes confirmar tu email antes de iniciar sesiÃ³n. Revisa tu bandeja de entrada.',
         };
       }
 
-      console.log('✅ Login exitoso:', { userId: data.user.id, email: sanitizedEmail });
-
-      // Log del éxito de login
+      // Log del Ã©xito de login
       await authLogger.log({
         eventType: AuthEventType.LOGIN_SUCCESS,
         userId: data.user.id,
@@ -236,23 +217,19 @@ export class AuthRepository implements IAuthRepository {
   }
 
   /**
-   * Solicitar reset de contraseña
-   * Envía email con link de recuperación
+   * Solicitar reset de contraseÃ±a
+   * EnvÃ­a email con link de recuperaciÃ³n
    */
   async requestPasswordReset(data: PasswordResetRequest): Promise<{ error: string | null }> {
     try {
       // Sanitizar email
       const sanitizedEmail = preventSqlInjection(sanitizeEmail(data.email));
 
-      console.log('📧 [AUTH-REPO] Solicitando reset de contraseña para:', sanitizedEmail);
-
       // Determinar la URL base para el redirect
       const appUrl =
         process.env.NEXT_PUBLIC_APP_URL ||
         (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000');
       const redirectUrl = `${appUrl}/reset-password`;
-
-      console.log('🔗 [AUTH-REPO] Redirect URL:', redirectUrl);
 
       // Log del intento
       await authLogger.log({
@@ -261,14 +238,12 @@ export class AuthRepository implements IAuthRepository {
         success: false,
       });
 
-      // Supabase enviará automáticamente el email con el link de recuperación
+      // Supabase enviarÃ¡ automÃ¡ticamente el email con el link de recuperaciÃ³n
       const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {
         redirectTo: redirectUrl,
       });
 
       if (error) {
-        console.error('❌ [AUTH-REPO] Error al solicitar reset:', error.message);
-
         await authLogger.log({
           eventType: AuthEventType.PASSWORD_RESET_REQUEST,
           email: sanitizedEmail,
@@ -279,8 +254,6 @@ export class AuthRepository implements IAuthRepository {
         return { error: error.message };
       }
 
-      console.log('✅ [AUTH-REPO] Email de recuperación enviado');
-
       await authLogger.log({
         eventType: AuthEventType.PASSWORD_RESET_REQUEST,
         email: sanitizedEmail,
@@ -289,7 +262,6 @@ export class AuthRepository implements IAuthRepository {
 
       return { error: null };
     } catch (error) {
-      console.error('💥 [AUTH-REPO] Error inesperado:', error);
       return {
         error: error instanceof Error ? error.message : 'Error desconocido',
       };
@@ -297,41 +269,35 @@ export class AuthRepository implements IAuthRepository {
   }
 
   /**
-   * Actualizar contraseña del usuario autenticado
-   * Se usa después de que el usuario hace clic en el link del email
+   * Actualizar contraseÃ±a del usuario autenticado
+   * Se usa despuÃ©s de que el usuario hace clic en el link del email
    */
   async resetPassword(password: string): Promise<{ error: string | null }> {
     try {
-      console.log('🔐 [AUTH-REPO] Actualizando contraseña...');
-
-      // Actualizar contraseña
+      // Actualizar contraseÃ±a
       const { error } = await supabase.auth.updateUser({
         password: password,
       });
 
       if (error) {
-        console.error('❌ [AUTH-REPO] Error al actualizar contraseña:', error.message);
-
         await authLogger.log({
           eventType: AuthEventType.PASSWORD_RESET_COMPLETE,
           success: false,
           errorMessage: error.message,
         });
 
-        // Traducir mensajes de error de Supabase al español
+        // Traducir mensajes de error de Supabase al espaÃ±ol
         let errorMessage = error.message;
         if (error.message.includes('New password should be different from the old password')) {
-          errorMessage = 'La nueva contraseña debe ser diferente a la contraseña anterior';
+          errorMessage = 'La nueva contraseÃ±a debe ser diferente a la contraseÃ±a anterior';
         } else if (error.message.includes('Password should be at least')) {
-          errorMessage = 'La contraseña debe tener al menos 6 caracteres';
+          errorMessage = 'La contraseÃ±a debe tener al menos 6 caracteres';
         } else if (error.message.includes('Auth session missing')) {
-          errorMessage = 'Sesión expirada. Solicita un nuevo enlace de recuperación';
+          errorMessage = 'SesiÃ³n expirada. Solicita un nuevo enlace de recuperaciÃ³n';
         }
 
         return { error: errorMessage };
       }
-
-      console.log('✅ [AUTH-REPO] Contraseña actualizada exitosamente');
 
       await authLogger.log({
         eventType: AuthEventType.PASSWORD_RESET_COMPLETE,
@@ -340,7 +306,6 @@ export class AuthRepository implements IAuthRepository {
 
       return { error: null };
     } catch (error) {
-      console.error('💥 [AUTH-REPO] Error inesperado:', error);
       return {
         error: error instanceof Error ? error.message : 'Error desconocido',
       };

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -16,7 +16,6 @@ import { showToast } from '@/lib/utils/toast';
 import { useAuthStore } from '@/lib/store/auth-store';
 
 export function AuthButtons() {
-  console.log('🎯 [AUTH-BUTTONS] Componente montado - VERSION NUEVA CON ZUSTAND');
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const [isForgotPasswordModalOpen, setIsForgotPasswordModalOpen] = useState(false);
@@ -24,14 +23,9 @@ export function AuthButtons() {
   const router = useRouter();
 
   const handleLogin = async (credentials: LoginCredentials) => {
-    console.log('🔐 [AUTH-BUTTONS] Iniciando handleLogin...');
     const result = await loginUserUseCase.execute(credentials);
 
-    console.log('📦 [AUTH-BUTTONS] Resultado de loginUserUseCase:', result);
-
     if (result.error) {
-      console.error('❌ [AUTH-BUTTONS] Error en login:', result.error);
-      // Mostrar toast específico según el error
       if (
         result.error.includes('Email not confirmed') ||
         result.error.includes('confirmar tu email')
@@ -39,43 +33,24 @@ export function AuthButtons() {
         showToast.emailNotConfirmed();
       } else if (
         result.error.includes('Invalid login credentials') ||
-        result.error.includes('Credenciales inválidas')
+        result.error.includes('Credenciales invÃ¡lidas')
       ) {
-        showToast.authError('Credenciales inválidas. Verifica tu email y contraseña.');
+        showToast.authError('Credenciales invÃ¡lidas. Verifica tu email y contraseÃ±a.');
       } else {
         showToast.authError(result.error);
       }
       throw new Error(result.error);
     }
 
-    console.log('✅ [AUTH-BUTTONS] Usuario autenticado:', result.user);
-
-    // Guardar usuario en el store de Zustand PRIMERO
     if (result.user) {
-      console.log('💾 [AUTH-BUTTONS] Guardando usuario en Zustand store...');
       const { setUser } = useAuthStore.getState();
       setUser(result.user);
-      console.log('✅ [AUTH-BUTTONS] Usuario guardado en store');
-
-      // Verificar que se guardó correctamente
-      const state = useAuthStore.getState();
-      console.log('🔍 [AUTH-BUTTONS] Estado después de guardar:', {
-        isAuthenticated: state.isAuthenticated,
-        user: state.user?.email,
-      });
     }
 
     showToast.loginSuccess(result.user?.firstName || 'Usuario');
-
-    // Cerrar el modal
     setIsLoginModalOpen(false);
 
-    console.log('🔄 [AUTH-BUTTONS] Modal cerrado');
-    console.log('➡️ [AUTH-BUTTONS] Redirigiendo a /home');
-
-    // Pequeño delay para asegurar que el DOM se actualice
     setTimeout(() => {
-      console.log('🚀 [AUTH-BUTTONS] Ejecutando router.replace("/home")');
       router.replace('/home');
     }, 100);
 
@@ -83,43 +58,31 @@ export function AuthButtons() {
   };
 
   const handleRegister = async (data: RegisterData) => {
-    console.log('🚀 [AUTH-BUTTONS] Iniciando registro con datos:', data);
-
     try {
-      console.log('📞 [AUTH-BUTTONS] Llamando a registerUserUseCase.execute()');
       const result = await registerUserUseCase.execute(data);
-
-      console.log('📦 [AUTH-BUTTONS] Respuesta recibida:', result);
-
-      // El modal es el encargado de mostrar errores por campo/toasts.
       return result;
     } catch (error) {
-      console.error('💥 [AUTH-BUTTONS] Error capturado en registro:', error);
       throw error;
     }
   };
 
   const handleLogout = () => {
     logout();
-    showToast.success('Sesión cerrada', 'Has cerrado sesión correctamente');
+    showToast.success('SesiÃ³n cerrada', 'Has cerrado sesiÃ³n correctamente');
     window.location.href = '/';
   };
 
   const handleForgotPassword = async (data: PasswordResetRequest) => {
-    console.log('📧 [AUTH-BUTTONS] Solicitando reset de contraseña...');
-
     const result = await requestPasswordResetUseCase.execute(data);
 
     if (result.error) {
-      console.error('❌ [AUTH-BUTTONS] Error al solicitar reset:', result.error);
       showToast.authError(result.error);
       throw new Error(result.error);
     }
 
-    console.log('✅ [AUTH-BUTTONS] Email de recuperación enviado');
     showToast.success(
       'Email enviado',
-      'Revisa tu bandeja de entrada para restablecer tu contraseña',
+      'Revisa tu bandeja de entrada para restablecer tu contraseÃ±a',
     );
   };
 
@@ -150,7 +113,7 @@ export function AuthButtons() {
             className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide cursor-pointer"
             onClick={handleLogout}
           >
-            CERRAR SESIÓN
+            CERRAR SESIÃ“N
           </Button>
         </nav>
       ) : (
@@ -160,13 +123,13 @@ export function AuthButtons() {
             className="bg-transparent border-2 border-white text-white hover:bg-white hover:text-black px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide min-w-60"
             onClick={() => setIsLoginModalOpen(true)}
           >
-            INICIO DE SESIÓN
+            INICIO DE SESIÃ“N
           </Button>
           <Button
             className="bg-[#0052FF] hover:bg-white hover:text-[#0052FF] text-white border-2 border-white px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide hover:scale-105 min-w-60"
             onClick={() => setIsRegisterModalOpen(true)}
           >
-            REGÍSTRATE
+            REGÃSTRATE
           </Button>
         </nav>
       )}

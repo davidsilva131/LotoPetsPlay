@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -49,12 +49,12 @@ export function ForgotPasswordModal({
     try {
       await onSubmit(data);
       setEmailSent(true);
-      // Auto-cerrar después de 5 segundos
+      // Auto-cerrar despuÃ©s de 5 segundos
       setTimeout(() => {
         handleClose();
       }, 5000);
-    } catch (error) {
-      console.error('Error al solicitar reset:', error);
+    } catch {
+      // Silently fail
     } finally {
       setIsSubmitting(false);
     }
@@ -68,11 +68,11 @@ export function ForgotPasswordModal({
             {/* Header */}
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-[#483E8C] to-[#0052FF] rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">🔐</span>
+                <span className="text-3xl">ðŸ”</span>
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">¿Olvidaste tu contraseña?</h2>
+              <h2 className="text-2xl font-bold text-gray-800 mb-2">Â¿Olvidaste tu contraseÃ±a?</h2>
               <p className="text-gray-600 text-sm">
-                Ingresa tu email y te enviaremos un enlace para restablecer tu contraseña
+                Ingresa tu email y te enviaremos un enlace para restablecer tu contraseÃ±a
               </p>
             </div>
 
@@ -80,7 +80,7 @@ export function ForgotPasswordModal({
             <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
               <div>
                 <Label htmlFor="email" className="text-gray-700 font-medium">
-                  Correo Electrónico
+                  Correo ElectrÃ³nico
                 </Label>
                 <Input
                   id="email"
@@ -106,7 +106,7 @@ export function ForgotPasswordModal({
                     Enviando...
                   </span>
                 ) : (
-                  'Enviar enlace de recuperación'
+                  'Enviar enlace de recuperaciÃ³n'
                 )}
               </Button>
             </form>
@@ -117,7 +117,7 @@ export function ForgotPasswordModal({
                 onClick={onOpenLogin}
                 className="text-[#0052FF] hover:underline font-medium text-sm"
               >
-                ← Volver al inicio de sesión
+                â† Volver al inicio de sesiÃ³n
               </button>
             </div>
           </>
@@ -126,17 +126,17 @@ export function ForgotPasswordModal({
             {/* Success State */}
             <div className="text-center">
               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-4xl">✅</span>
+                <span className="text-4xl">âœ…</span>
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-3">¡Email enviado!</h2>
+              <h2 className="text-2xl font-bold text-gray-800 mb-3">Â¡Email enviado!</h2>
               <p className="text-gray-600 mb-6">
                 Revisa tu bandeja de entrada. Te hemos enviado un enlace para restablecer tu
-                contraseña.
+                contraseÃ±a.
               </p>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                 <p className="text-sm text-blue-800">
-                  <strong>💡 Consejo:</strong> Si no encuentras el email, revisa tu carpeta de spam
-                  o correo no deseado.
+                  <strong>ðŸ’¡ Consejo:</strong> Si no encuentras el email, revisa tu carpeta de
+                  spam o correo no deseado.
                 </p>
               </div>
               <Button

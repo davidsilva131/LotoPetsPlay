@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+﻿import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 
@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
 
     if (!supabaseUrl || !serviceRoleKey) {
       // Avoid crashing builds/edge runtimes when env vars are missing.
-      console.error('[payu/create-payment] Missing Supabase env vars');
+
       return NextResponse.json({ error: 'Configuracion del servidor incompleta' }, { status: 500 });
     }
 
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const { amount, userId, userEmail, userName } = await req.json();
 
     if (!amount || isNaN(Number(amount)) || Number(amount) < 1) {
-      return NextResponse.json({ error: 'Monto inválido' }, { status: 400 });
+      return NextResponse.json({ error: 'Monto invÃ¡lido' }, { status: 400 });
     }
     if (!userId) {
       return NextResponse.json({ error: 'Usuario no autenticado' }, { status: 401 });
@@ -59,7 +59,6 @@ export async function POST(req: NextRequest) {
     });
 
     if (insertError) {
-      console.error('[payu/create-payment] DB insert error:', insertError);
       return NextResponse.json({ error: 'Error al registrar el pago' }, { status: 500 });
     }
 
@@ -86,8 +85,7 @@ export async function POST(req: NextRequest) {
         confirmationUrl: `${appUrl}/api/payu/notification`,
       },
     });
-  } catch (err) {
-    console.error('[payu/create-payment] Unexpected error:', err);
+  } catch {
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 });
   }
 }

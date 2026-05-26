@@ -1,14 +1,10 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useCallback } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { showToast } from '@/lib/utils/toast';
 
-/**
- * Hook para suscribirse a cambios en el balance del usuario en tiempo real
- * Actualiza automáticamente el store cuando el balance cambia
- */
 export function useBalanceRealtime() {
   const { user, setUser } = useAuthStore();
 
@@ -23,28 +19,23 @@ export function useBalanceRealtime() {
         .single();
 
       if (error) {
-        console.error('Error fetching balance:', error);
         return;
       }
 
       if (data && data.balance !== user.balance) {
-        console.log('💰 Balance actualizado:', data.balance);
         setUser({
           ...user,
           balance: data.balance,
         });
       }
-    } catch (error) {
-      console.error('Error refreshing balance:', error);
+    } catch {
+      // Silently fail
     }
   }, [user, setUser]);
 
   useEffect(() => {
     if (!user?.id) return;
 
-    console.log('📡 Suscribiendo a cambios de balance para usuario:', user.id);
-
-    // Suscribirse a cambios en el perfil del usuario
     const channel = supabase
       .channel(`profile_balance_${user.id}`)
       .on(
@@ -58,17 +49,8 @@ export function useBalanceRealtime() {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
           const newData = payload.new as { balance: number };
-          const oldData = payload.old as { balance: number };
-
-          const oldBalance = oldData?.balance ?? undefined;
-          console.log('💰 Cambio de balance detectado:', { old: oldBalance, new: newData.balance });
 
           if (newData.balance !== undefined) {
-            // Actualizar el store con el nuevo balance.
-            // NOTA: No mostramos aquí un toast de "¡Ganaste!" porque las
-            // ganancias reales se manejan via la tabla `winners` (INSERT).
-            // Mostrar toasts basados únicamente en cambios de perfil puede
-            // generar falsos positivos (p. ej. al apostar el balance cambia).
             setUser({
               ...user,
               balance: newData.balance,
@@ -76,12 +58,8 @@ export function useBalanceRealtime() {
           }
         },
       )
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .subscribe((status: any) => {
-        console.log('📡 Estado de suscripción balance:', status);
-      });
+      .subscribe();
 
-    // También suscribirse a la tabla winners para detectar ganancias
     const winnersChannel = supabase
       .channel(`winners_${user.id}`)
       .on(
@@ -101,9 +79,6 @@ export function useBalanceRealtime() {
             multiplier: number;
           };
 
-          console.log('🏆 ¡GANASTE!', winnerData);
-
-          // Mostrar notificación más detallada
           const winType =
             winnerData.multiplier >= 100
               ? '🐕 ¡DOGBLETTE!'
@@ -115,17 +90,12 @@ export function useBalanceRealtime() {
             `${winType} ${winnerData.animal_name}: +$${winnerData.win_amount.toFixed(2)} (${winnerData.multiplier}x)`,
           );
 
-          // Refrescar balance
           refreshBalance();
         },
       )
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .subscribe((status: any) => {
-        console.log('📡 Estado de suscripción winners:', status);
-      });
+      .subscribe();
 
     return () => {
-      console.log('🔌 Desuscribiendo de cambios de balance...');
       supabase.removeChannel(channel);
       supabase.removeChannel(winnersChannel);
     };
