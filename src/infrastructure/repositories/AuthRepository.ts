@@ -36,7 +36,7 @@ export class AuthRepository implements IAuthRepository {
       if (res.ok && json?.success) {
         await authLogger.log({
           eventType: AuthEventType.REGISTER_SUCCESS,
-          userId: json.userId,
+          userId: json.userId as string | undefined,
           email: data.email,
           success: true,
         });
@@ -56,7 +56,7 @@ export class AuthRepository implements IAuthRepository {
         return { user: null, error: code };
       }
 
-      const message = json?.message || 'Error registrando usuario';
+      const message = (json?.message as string) || 'Error registrando usuario';
       await authLogger.log({
         eventType: AuthEventType.REGISTER_FAILED,
         email: data.email,
