@@ -84,7 +84,7 @@ export function WinnerModal({ isOpen, onClose, winningAnimal }: WinnerModalProps
             {/* Animal icon */}
             <div className="relative w-40 h-40 animate-bounce-slow">
               <Image
-                src={encodeURI(winningAnimal.image)}
+                src={winningAnimal.image}
                 alt={winningAnimal.name}
                 fill
                 className="object-contain"

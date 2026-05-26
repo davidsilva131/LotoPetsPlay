@@ -166,7 +166,7 @@ function WinnerCard({ winner, isLatest = false }: WinnerCardProps) {
       {/* Image */}
       <div className="relative w-14 h-14 leading-none">
         <Image
-          src={encodeURI(winner.animal.image)}
+          src={winner.animal.image}
           alt={winner.animal.name}
           fill
           className="object-contain"

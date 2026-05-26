@@ -159,7 +159,7 @@ export function AnimalRoulette({
                 <div className="relative z-10 flex flex-col items-center justify-center gap-1">
                   <div className="transform group-hover:scale-110 transition-transform w-24 h-24 relative">
                     <Image
-                      src={encodeURI(animal.image)}
+                      src={animal.image}
                       alt={animal.name}
                       fill
                       className="object-contain drop-shadow-lg"
