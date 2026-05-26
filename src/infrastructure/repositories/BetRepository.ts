@@ -1,4 +1,4 @@
-import { supabase } from '../config/supabase';
+﻿import { supabase } from '../config/supabase';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 import type {
   Bet,
@@ -19,14 +19,12 @@ export class BetRepository implements IBetRepository {
       });
 
       if (error) {
-        console.error('Error calling place_bet:', error);
         return {
           success: false,
           error: error.message || 'Error al procesar la apuesta',
         };
       }
 
-      // La función devuelve un objeto JSON
       const result = data as {
         success: boolean;
         bet_id?: string;
@@ -50,11 +48,10 @@ export class BetRepository implements IBetRepository {
         potentialWin: result.potential_win,
         message: result.message,
       };
-    } catch (error) {
-      console.error('Error in placeBet:', error);
+    } catch {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Error inesperado',
+        error: 'Error inesperado',
       };
     }
   }
@@ -67,7 +64,6 @@ export class BetRepository implements IBetRepository {
       });
 
       if (error) {
-        console.error('Error getting user bets:', error);
         return [];
       }
 
@@ -87,8 +83,7 @@ export class BetRepository implements IBetRepository {
         payoutAmount: bet.payout_amount as number,
         createdAt: new Date(bet.created_at as string),
       }));
-    } catch (error) {
-      console.error('Error in getUserBetsForRound:', error);
+    } catch {
       return [];
     }
   }
@@ -98,7 +93,6 @@ export class BetRepository implements IBetRepository {
       const { data, error } = await supabase.from('game_settings').select('key, value');
 
       if (error) {
-        console.error('Error getting game settings:', error);
         return this.getDefaultSettings();
       }
 
@@ -120,8 +114,7 @@ export class BetRepository implements IBetRepository {
         approximationMultiplier: settings['approximation_multiplier'] ?? 5,
         dogNumber: settings['dog_number'] ?? 28,
       };
-    } catch (error) {
-      console.error('Error in getGameSettings:', error);
+    } catch {
       return this.getDefaultSettings();
     }
   }
@@ -139,5 +132,4 @@ export class BetRepository implements IBetRepository {
   }
 }
 
-// Singleton instance
 export const betRepository = new BetRepository();

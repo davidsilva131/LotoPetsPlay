@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import Image from 'next/image';
@@ -25,7 +25,7 @@ export function Navbar() {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function handleLogout() {
-    // Prevenir múltiples clicks
+    // Prevenir mÃºltiples clicks
     if (isLoggingOut) return;
 
     setIsLoggingOut(true);
@@ -33,17 +33,15 @@ export function Navbar() {
       // Primero actualizar el store local para respuesta inmediata en UI
       logout();
 
-      // Luego cerrar sesión en Supabase
+      // Luego cerrar sesiÃ³n en Supabase
       const { error } = await supabase.auth.signOut();
       if (error) {
-        console.error('Error al cerrar sesión en Supabase:', error);
       }
 
-      showToast.success('Sesión cerrada', 'Has cerrado sesión correctamente');
+      showToast.success('SesiÃ³n cerrada', 'Has cerrado sesiÃ³n correctamente');
       router.push('/');
-    } catch (error) {
-      console.error('Error en logout:', error);
-      showToast.error('Error al cerrar sesión');
+    } catch {
+      showToast.error('Error al cerrar sesiÃ³n');
       setIsLoggingOut(false);
     }
   }
@@ -85,7 +83,7 @@ export function Navbar() {
 
           {/* User Menu */}
           <div className="flex items-center gap-3">
-            {/* Botón de Recargar */}
+            {/* BotÃ³n de Recargar */}
             <Button
               onClick={handleRecharge}
               className="bg-linear-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all"
@@ -226,7 +224,7 @@ export function Navbar() {
                   {isLoggingOut ? (
                     <>
                       <div className="w-4 h-4 mr-2 border-2 border-red-600 border-t-transparent rounded-full animate-spin" />
-                      Cerrando sesión...
+                      Cerrando sesiÃ³n...
                     </>
                   ) : (
                     <>
@@ -243,7 +241,7 @@ export function Navbar() {
                           d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
                         />
                       </svg>
-                      Cerrar Sesión
+                      Cerrar SesiÃ³n
                     </>
                   )}
                 </DropdownMenuItem>

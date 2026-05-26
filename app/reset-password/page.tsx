@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -33,24 +33,16 @@ export default function ResetPasswordPage() {
     resolver: zodResolver(resetPasswordSchema),
   });
 
-  // Verificar que existe el token en la URL y la sesión
+  // Verificar que existe el token en la URL y la sesiÃ³n
   useEffect(() => {
     const checkRecoverySession = async () => {
       try {
-        console.log('🔐 [RESET-PASSWORD] URL completa:', window.location.href);
-        console.log('🔐 [RESET-PASSWORD] Hash:', window.location.hash);
-        console.log('🔐 [RESET-PASSWORD] Verificando sesión de recuperación...');
-
-        // Escuchar específicamente el evento PASSWORD_RECOVERY de Supabase
+        // Escuchar especÃ­ficamente el evento PASSWORD_RECOVERY de Supabase
         const {
           data: { subscription },
         } = supabase.auth.onAuthStateChange(async (event: string, session: Session | null) => {
-          console.log('🔐 [RESET-PASSWORD] Auth event:', event);
-
           if (event === 'PASSWORD_RECOVERY') {
-            console.log('✅ [RESET-PASSWORD] Evento PASSWORD_RECOVERY detectado');
             if (session) {
-              console.log('👤 [RESET-PASSWORD] Usuario:', session.user.email);
               setIsValidToken(true);
             }
           }
@@ -59,18 +51,14 @@ export default function ResetPasswordPage() {
         // Esperar un poco para que Supabase procese el token del hash
         await new Promise((resolve) => setTimeout(resolve, 1500));
 
-        // Verificar si ya tenemos una sesión válida (el token se procesó)
+        // Verificar si ya tenemos una sesiÃ³n vÃ¡lida (el token se procesÃ³)
         const {
           data: { session },
           error,
         } = await supabase.auth.getSession();
 
-        console.log('📦 [RESET-PASSWORD] Session:', session);
-        console.log('📦 [RESET-PASSWORD] Error:', error);
-
         if (error) {
-          console.error('❌ [RESET-PASSWORD] Error al obtener sesión:', error);
-          showToast.error('Error al verificar sesión. Solicita un nuevo enlace.');
+          showToast.error('Error al verificar sesiÃ³n. Solicita un nuevo enlace.');
           setTimeout(() => {
             router.push('/');
           }, 3000);
@@ -78,15 +66,14 @@ export default function ResetPasswordPage() {
           return;
         }
 
-        // Si ya se detectó el token válido, no continuar
+        // Si ya se detectÃ³ el token vÃ¡lido, no continuar
         if (isValidToken) {
           subscription.unsubscribe();
           return;
         }
 
         if (!session) {
-          console.error('❌ [RESET-PASSWORD] Sin sesión activa');
-          showToast.error('Link inválido o expirado. Solicita un nuevo enlace de recuperación.');
+          showToast.error('Link invÃ¡lido o expirado. Solicita un nuevo enlace de recuperaciÃ³n.');
           setTimeout(() => {
             router.push('/');
           }, 3000);
@@ -94,24 +81,20 @@ export default function ResetPasswordPage() {
           return;
         }
 
-        // Si hay sesión pero no vino del evento PASSWORD_RECOVERY,
-        // verificar que el hash contenga tokens de recuperación
+        // Si hay sesiÃ³n pero no vino del evento PASSWORD_RECOVERY,
+        // verificar que el hash contenga tokens de recuperaciÃ³n
         const hash = window.location.hash;
         if (hash && (hash.includes('type=recovery') || hash.includes('access_token'))) {
-          console.log('✅ [RESET-PASSWORD] Sesión de recuperación válida (desde hash)');
-          console.log('👤 [RESET-PASSWORD] Usuario:', session.user.email);
           setIsValidToken(true);
         } else if (session) {
-          // Hay sesión pero puede que sea de recovery
-          console.log('✅ [RESET-PASSWORD] Sesión existente, permitiendo cambio de contraseña');
-          console.log('👤 [RESET-PASSWORD] Usuario:', session.user.email);
+          // Hay sesiÃ³n pero puede que sea de recovery
+
           setIsValidToken(true);
         }
 
         subscription.unsubscribe();
-      } catch (error) {
-        console.error('💥 [RESET-PASSWORD] Error inesperado:', error);
-        showToast.error('Error al verificar sesión');
+      } catch {
+        showToast.error('Error al verificar sesiÃ³n');
         setTimeout(() => {
           router.push('/');
         }, 3000);
@@ -125,33 +108,27 @@ export default function ResetPasswordPage() {
     setIsSubmitting(true);
 
     try {
-      console.log('🔐 [RESET-PASSWORD] Actualizando contraseña...');
-
       const result = await resetPasswordUseCase.execute(data);
 
       if (result.error) {
-        console.error('❌ [RESET-PASSWORD] Error:', result.error);
         showToast.authError(result.error);
         return;
       }
 
-      console.log('✅ [RESET-PASSWORD] Contraseña actualizada exitosamente');
-
-      // Cerrar sesión para forzar nuevo login con la nueva contraseña
+      // Cerrar sesiÃ³n para forzar nuevo login con la nueva contraseÃ±a
       await supabase.auth.signOut();
 
       showToast.success(
-        'Contraseña actualizada',
-        'Tu contraseña ha sido restablecida correctamente. Inicia sesión con tu nueva contraseña.',
+        'ContraseÃ±a actualizada',
+        'Tu contraseÃ±a ha sido restablecida correctamente. Inicia sesiÃ³n con tu nueva contraseÃ±a.',
       );
 
-      // Redirigir al login después de 2 segundos
+      // Redirigir al login despuÃ©s de 2 segundos
       setTimeout(() => {
         router.push('/');
       }, 2000);
-    } catch (error) {
-      console.error('💥 [RESET-PASSWORD] Error inesperado:', error);
-      showToast.error('Ocurrió un error inesperado');
+    } catch {
+      showToast.error('OcurriÃ³ un error inesperado');
     } finally {
       setIsSubmitting(false);
     }
@@ -159,13 +136,13 @@ export default function ResetPasswordPage() {
 
   const password = watch('password');
 
-  // Validación de requisitos de contraseña
+  // ValidaciÃ³n de requisitos de contraseÃ±a
   const passwordRequirements = [
-    { label: 'Mínimo 8 caracteres', met: password?.length >= 8 },
-    { label: 'Una mayúscula', met: /[A-Z]/.test(password || '') },
-    { label: 'Una minúscula', met: /[a-z]/.test(password || '') },
-    { label: 'Un número', met: /[0-9]/.test(password || '') },
-    { label: 'Un carácter especial', met: /[^A-Za-z0-9]/.test(password || '') },
+    { label: 'MÃ­nimo 8 caracteres', met: password?.length >= 8 },
+    { label: 'Una mayÃºscula', met: /[A-Z]/.test(password || '') },
+    { label: 'Una minÃºscula', met: /[a-z]/.test(password || '') },
+    { label: 'Un nÃºmero', met: /[0-9]/.test(password || '') },
+    { label: 'Un carÃ¡cter especial', met: /[^A-Za-z0-9]/.test(password || '') },
   ];
 
   // Mostrar loading mientras verifica el token
@@ -212,24 +189,24 @@ export default function ResetPasswordPage() {
         {/* Header */}
         <div className="text-center mb-6">
           <div className="w-16 h-16 bg-gradient-to-br from-[#483E8C] to-[#0052FF] rounded-full flex items-center justify-center mx-auto mb-4">
-            <span className="text-3xl">🔑</span>
+            <span className="text-3xl">ðŸ”‘</span>
           </div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Restablecer Contraseña</h1>
-          <p className="text-gray-600">Crea una nueva contraseña segura para tu cuenta</p>
+          <h1 className="text-3xl font-bold text-gray-800 mb-2">Restablecer ContraseÃ±a</h1>
+          <p className="text-gray-600">Crea una nueva contraseÃ±a segura para tu cuenta</p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-          {/* Nueva contraseña */}
+          {/* Nueva contraseÃ±a */}
           <div>
             <Label htmlFor="password" className="text-gray-700 font-medium">
-              Nueva Contraseña
+              Nueva ContraseÃ±a
             </Label>
             <div className="relative mt-1">
               <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Ingresa tu nueva contraseña"
+                placeholder="Ingresa tu nueva contraseÃ±a"
                 className={`pr-10 ${errors.password ? 'border-red-500' : ''}`}
                 {...register('password')}
                 disabled={isSubmitting}
@@ -239,7 +216,7 @@ export default function ResetPasswordPage() {
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
               >
-                {showPassword ? '👁️' : '👁️‍🗨️'}
+                {showPassword ? 'ðŸ‘ï¸' : 'ðŸ‘ï¸â€ðŸ—¨ï¸'}
               </button>
             </div>
             {errors.password && (
@@ -247,10 +224,10 @@ export default function ResetPasswordPage() {
             )}
           </div>
 
-          {/* Requisitos de contraseña */}
+          {/* Requisitos de contraseÃ±a */}
           {password && (
             <div className="bg-gray-50 rounded-lg p-4">
-              <p className="text-sm font-medium text-gray-700 mb-2">Requisitos de contraseña:</p>
+              <p className="text-sm font-medium text-gray-700 mb-2">Requisitos de contraseÃ±a:</p>
               <ul className="space-y-1">
                 {passwordRequirements.map((req, index) => (
                   <li
@@ -259,7 +236,7 @@ export default function ResetPasswordPage() {
                       req.met ? 'text-green-600' : 'text-gray-500'
                     }`}
                   >
-                    <span>{req.met ? '✅' : '⭕'}</span>
+                    <span>{req.met ? 'âœ…' : 'â­•'}</span>
                     {req.label}
                   </li>
                 ))}
@@ -267,16 +244,16 @@ export default function ResetPasswordPage() {
             </div>
           )}
 
-          {/* Confirmar contraseña */}
+          {/* Confirmar contraseÃ±a */}
           <div>
             <Label htmlFor="confirmPassword" className="text-gray-700 font-medium">
-              Confirmar Contraseña
+              Confirmar ContraseÃ±a
             </Label>
             <div className="relative mt-1">
               <Input
                 id="confirmPassword"
                 type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="Confirma tu nueva contraseña"
+                placeholder="Confirma tu nueva contraseÃ±a"
                 className={`pr-10 ${errors.confirmPassword ? 'border-red-500' : ''}`}
                 {...register('confirmPassword')}
                 disabled={isSubmitting}
@@ -286,7 +263,7 @@ export default function ResetPasswordPage() {
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
               >
-                {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
+                {showConfirmPassword ? 'ðŸ‘ï¸' : 'ðŸ‘ï¸â€ðŸ—¨ï¸'}
               </button>
             </div>
             {errors.confirmPassword && (
@@ -306,7 +283,7 @@ export default function ResetPasswordPage() {
                 Actualizando...
               </span>
             ) : (
-              'Restablecer Contraseña'
+              'Restablecer ContraseÃ±a'
             )}
           </Button>
         </form>
@@ -318,7 +295,7 @@ export default function ResetPasswordPage() {
             className="text-sm text-gray-600 hover:text-gray-800 hover:underline"
             disabled={isSubmitting}
           >
-            ← Volver al inicio
+            â† Volver al inicio
           </button>
         </div>
       </div>

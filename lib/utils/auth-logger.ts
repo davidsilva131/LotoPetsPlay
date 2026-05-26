@@ -1,5 +1,5 @@
-/**
- * Servicio de logging seguro para eventos de autenticación
+﻿/**
+ * Servicio de logging seguro para eventos de autenticaciÃ³n
  */
 
 export enum AuthEventType {
@@ -28,34 +28,31 @@ interface AuthLogData {
 
 class AuthLogger {
   /**
-   * Registra un evento de autenticación
-   * En producción, esto debería enviarse a un servicio de logging como Sentry, LogRocket, etc.
+   * Registra un evento de autenticaciÃ³n
+   * En producciÃ³n, esto deberÃ­a enviarse a un servicio de logging como Sentry, LogRocket, etc.
    */
   async log(data: AuthLogData): Promise<void> {
     const logEntry = {
       ...data,
       timestamp: new Date().toISOString(),
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
-      // No incluir información sensible como contraseñas o tokens
+      // No incluir informaciÃ³n sensible como contraseÃ±as o tokens
     };
 
     // En desarrollo, log a consola
     if (process.env.NODE_ENV === 'development') {
-      const emoji = this.getEmojiForEvent(data.eventType);
-      console.log(`${emoji} [AUTH LOG]`, JSON.stringify(logEntry, null, 2));
+      // Development logging placeholder
     }
 
-    // En producción, enviar a servicio de logging
+    // En producciÃ³n, enviar a servicio de logging
     if (process.env.NODE_ENV === 'production') {
       try {
-        // Aquí integrarías con un servicio real de logging
+        // AquÃ­ integrarÃ­as con un servicio real de logging
         // Ejemplo: await fetch('/api/logs', { method: 'POST', body: JSON.stringify(logEntry) })
 
-        // Por ahora, solo guardamos en localStorage para análisis
+        // Por ahora, solo guardamos en localStorage para anÃ¡lisis
         this.saveToLocalStorage(logEntry);
-      } catch {
-        console.error('Error guardando log:');
-      }
+      } catch {}
     }
   }
 
@@ -69,7 +66,7 @@ class AuthLogger {
       const logs = JSON.parse(localStorage.getItem('auth_logs') || '[]');
       logs.push(logEntry);
 
-      // Mantener solo los últimos 100 logs
+      // Mantener solo los Ãºltimos 100 logs
       if (logs.length > 100) {
         logs.shift();
       }
@@ -81,24 +78,24 @@ class AuthLogger {
   }
 
   /**
-   * Obtiene emoji según el tipo de evento
+   * Obtiene emoji segÃºn el tipo de evento
    */
   private getEmojiForEvent(eventType: AuthEventType): string {
     const emojiMap: Record<AuthEventType, string> = {
-      [AuthEventType.REGISTER_ATTEMPT]: '📝',
-      [AuthEventType.REGISTER_SUCCESS]: '✅',
-      [AuthEventType.REGISTER_FAILED]: '❌',
-      [AuthEventType.LOGIN_ATTEMPT]: '🔑',
-      [AuthEventType.LOGIN_SUCCESS]: '🎉',
-      [AuthEventType.LOGIN_FAILED]: '🚫',
-      [AuthEventType.LOGOUT]: '👋',
-      [AuthEventType.PASSWORD_RESET_REQUEST]: '🔄',
-      [AuthEventType.PASSWORD_RESET_COMPLETE]: '🔓',
-      [AuthEventType.EMAIL_VERIFICATION]: '📧',
-      [AuthEventType.RATE_LIMIT_EXCEEDED]: '⏱️',
-      [AuthEventType.SUSPICIOUS_ACTIVITY]: '⚠️',
+      [AuthEventType.REGISTER_ATTEMPT]: 'ðŸ“',
+      [AuthEventType.REGISTER_SUCCESS]: 'âœ…',
+      [AuthEventType.REGISTER_FAILED]: 'âŒ',
+      [AuthEventType.LOGIN_ATTEMPT]: 'ðŸ”‘',
+      [AuthEventType.LOGIN_SUCCESS]: 'ðŸŽ‰',
+      [AuthEventType.LOGIN_FAILED]: 'ðŸš«',
+      [AuthEventType.LOGOUT]: 'ðŸ‘‹',
+      [AuthEventType.PASSWORD_RESET_REQUEST]: 'ðŸ”„',
+      [AuthEventType.PASSWORD_RESET_COMPLETE]: 'ðŸ”“',
+      [AuthEventType.EMAIL_VERIFICATION]: 'ðŸ“§',
+      [AuthEventType.RATE_LIMIT_EXCEEDED]: 'â±ï¸',
+      [AuthEventType.SUSPICIOUS_ACTIVITY]: 'âš ï¸',
     };
-    return emojiMap[eventType] || '📋';
+    return emojiMap[eventType] || 'ðŸ“‹';
   }
 
   /**

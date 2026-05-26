@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -14,8 +14,8 @@ export function UserStatsComponent() {
       try {
         const data = await getUserStatsUseCase.execute();
         setStats(data);
-      } catch (error) {
-        console.error('Error loading user stats:', error);
+      } catch {
+        // Silently fail
       } finally {
         setIsLoading(false);
       }
@@ -28,7 +28,7 @@ export function UserStatsComponent() {
     return (
       <aside
         className="flex gap-6 items-center justify-start px-8 py-3 min-w-60"
-        aria-label="Estadísticas de usuarios"
+        aria-label="EstadÃ­sticas de usuarios"
       >
         <div className="text-white text-xs">Cargando...</div>
       </aside>
@@ -38,7 +38,7 @@ export function UserStatsComponent() {
   return (
     <aside
       className="flex gap-6 items-center justify-start px-8 py-3 min-w-60"
-      aria-label="Estadísticas de usuarios"
+      aria-label="EstadÃ­sticas de usuarios"
     >
       <div className="flex items-center gap-1.5">
         <Image src="/assets/online-red.svg" alt="" width={18} height={18} aria-hidden="true" />
@@ -46,7 +46,7 @@ export function UserStatsComponent() {
           <span className="text-[#F32613] text-sm font-bold leading-tight">
             {stats.onlineUsers.toLocaleString()}
           </span>
-          <span className="text-white text-[10px] leading-tight">En línea</span>
+          <span className="text-white text-[10px] leading-tight">En lÃ­nea</span>
         </div>
       </div>
       <div className="flex items-center gap-1.5">

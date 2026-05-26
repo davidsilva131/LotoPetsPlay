@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
@@ -35,9 +35,9 @@ interface RegisterModalProps {
 }
 
 const documentTypeLabels: Record<DocumentType, string> = {
-  [DocumentType.CC]: 'Cédula de Ciudadanía',
+  [DocumentType.CC]: 'CÃ©dula de CiudadanÃ­a',
   [DocumentType.TI]: 'Tarjeta de Identidad',
-  [DocumentType.CE]: 'Cédula de Extranjería',
+  [DocumentType.CE]: 'CÃ©dula de ExtranjerÃ­a',
   [DocumentType.PP]: 'Pasaporte',
 };
 
@@ -68,16 +68,16 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
       setIsLoading(true);
       setRateLimitError(null);
 
-      // Verificar rate limiting (máximo 3 intentos cada 15 minutos)
+      // Verificar rate limiting (mÃ¡ximo 3 intentos cada 15 minutos)
       const clientId = getClientIdentifier();
       const canProceed = rateLimiter.check(clientId, 3, 15 * 60 * 1000);
 
       if (!canProceed) {
         const resetTime = rateLimiter.getResetTime(clientId);
         const minutes = Math.ceil(resetTime / 60);
-        const errorMsg = `Has excedido el límite de intentos de registro. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
+        const errorMsg = `Has excedido el lÃ­mite de intentos de registro. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
         setRateLimitError(errorMsg);
-        showToast.warning('Límite de intentos excedido', errorMsg);
+        showToast.warning('LÃ­mite de intentos excedido', errorMsg);
         setIsLoading(false);
         return;
       }
@@ -102,14 +102,14 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
 
       // Errores tipados desde backend/repositorio
       if (result?.error === 'email') {
-        const msg = 'El correo electrónico ya está registrado.';
+        const msg = 'El correo electrÃ³nico ya estÃ¡ registrado.';
         setError('email', { type: 'manual', message: msg });
         showToast.error(msg);
         return;
       }
 
       if (result?.error === 'document_number') {
-        const msg = 'El número de documento ya está registrado.';
+        const msg = 'El nÃºmero de documento ya estÃ¡ registrado.';
         setError('documentNumber', { type: 'manual', message: msg });
         showToast.error(msg);
         return;
@@ -120,13 +120,12 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
         return;
       }
 
-      // Registro exitoso: NO iniciar sesión. Solo informar y cerrar.
+      // Registro exitoso: NO iniciar sesiÃ³n. Solo informar y cerrar.
       showToast.registerSuccess(data.firstName);
       rateLimiter.reset(clientId);
       reset();
       onClose();
-    } catch (error) {
-      console.error('Error al registrarse:', error);
+    } catch {
       // No relanzar el error, ya fue manejado por handleRegister
     } finally {
       setIsLoading(false);
@@ -192,7 +191,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
                 {...register('lastName')}
                 label="Apellidos"
                 type="text"
-                placeholder="Pérez García"
+                placeholder="PÃ©rez GarcÃ­a"
                 error={errors.lastName?.message}
                 disabled={isLoading}
                 autoComplete="family-name"
@@ -202,7 +201,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
             {/* Email */}
             <Input
               {...register('email')}
-              label="Correo Electrónico"
+              label="Correo ElectrÃ³nico"
               type="email"
               placeholder="usuario@ejemplo.com"
               error={errors.email?.message}
@@ -210,10 +209,10 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
               autoComplete="email"
             />
 
-            {/* Teléfono */}
+            {/* TelÃ©fono */}
             <Input
               {...register('phoneNumber')}
-              label="Número de Teléfono"
+              label="NÃºmero de TelÃ©fono"
               type="tel"
               placeholder="+57 300 123 4567"
               error={errors.phoneNumber?.message}
@@ -221,7 +220,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
               autoComplete="tel"
             />
 
-            {/* Tipo de Documento y Número */}
+            {/* Tipo de Documento y NÃºmero */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground block">
@@ -264,7 +263,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
 
               <Input
                 {...register('documentNumber')}
-                label="Número de Documento"
+                label="NÃºmero de Documento"
                 type="text"
                 placeholder="1234567890"
                 error={errors.documentNumber?.message}
@@ -272,25 +271,25 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
               />
             </div>
 
-            {/* Contraseñas */}
+            {/* ContraseÃ±as */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <PasswordInput
-                label="Contraseña"
-                placeholder="••••••••"
+                label="ContraseÃ±a"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 autoComplete="new-password"
                 disabled={isLoading}
                 error={errors.password?.message}
                 helperText={
                   !errors.password && !password
-                    ? 'Mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número'
+                    ? 'MÃ­nimo 8 caracteres, 1 mayÃºscula, 1 minÃºscula y 1 nÃºmero'
                     : undefined
                 }
                 {...register('password')}
               />
 
               <PasswordInput
-                label="Confirmar Contraseña"
-                placeholder="••••••••"
+                label="Confirmar ContraseÃ±a"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 autoComplete="new-password"
                 disabled={isLoading}
                 error={errors.confirmPassword?.message}
@@ -356,7 +355,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
 
           <div className="text-center pt-6 mt-6 border-t">
             <p className="text-sm text-muted-foreground">
-              ¿Ya tienes una cuenta?{' '}
+              Â¿Ya tienes una cuenta?{' '}
               <button
                 type="button"
                 className="font-bold hover:underline transition-colors duration-200"
@@ -364,7 +363,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
                 disabled={isLoading}
                 onClick={handleOpenLoginModal}
               >
-                Inicia sesión aquí
+                Inicia sesiÃ³n aquÃ­
               </button>
             </p>
           </div>

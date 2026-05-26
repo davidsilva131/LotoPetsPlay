@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,8 +15,8 @@ export function SocialLinksComponent() {
       try {
         const data = await getSocialNetworksUseCase.execute();
         setSocialNetworks(data);
-      } catch (error) {
-        console.error('Error loading social networks:', error);
+      } catch {
+        // Silently fail
       } finally {
         setIsLoading(false);
       }

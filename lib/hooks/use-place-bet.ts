@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
@@ -22,10 +22,8 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [gameSettings, setGameSettings] = useState<GameSettings | null>(null);
 
-  // Calcular total apostado en la ronda
   const totalBetInRound = userBets.reduce((sum, bet) => sum + bet.betAmount, 0);
 
-  // Cargar configuraciones del juego
   useEffect(() => {
     const loadSettings = async () => {
       const settings = await betRepository.getGameSettings();
@@ -34,7 +32,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     loadSettings();
   }, []);
 
-  // Cargar apuestas del usuario para la ronda actual
   const refreshBets = useCallback(async () => {
     if (!user?.id || !roundId) {
       setUserBets([]);
@@ -44,21 +41,18 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     try {
       const bets = await betRepository.getUserBetsForRound(user.id, roundId);
       setUserBets(bets);
-    } catch (error) {
-      console.error('Error loading user bets:', error);
+    } catch {
+      // Silently fail
     }
   }, [user?.id, roundId]);
 
-  // Cargar apuestas cuando cambia la ronda o el usuario
   useEffect(() => {
     refreshBets();
   }, [refreshBets]);
 
-  // Hook para refrescar cuando la ventana vuelve a estar visible
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        console.log('🔄 Página visible, refrescando apuestas...');
         refreshBets();
       }
     };
@@ -67,7 +61,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [refreshBets]);
 
-  // Suscribirse a cambios en las apuestas del usuario
   useEffect(() => {
     if (!user?.id || !roundId) return;
 
@@ -83,8 +76,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
         },
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (payload: any) => {
-          console.log('🎰 Cambio en apuestas:', payload);
-
           if (payload.eventType === 'INSERT') {
             const newBet = payload.new as {
               id: string;
@@ -118,7 +109,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
           }
 
           if (payload.eventType === 'UPDATE') {
-            // payload.new and payload.old contain the row after/before the update
             const updated = payload.new as {
               id: string;
               round_id?: string;
@@ -129,7 +119,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
               is_winner?: boolean;
             } | null;
 
-            // If the update is for a different round (defensive), ignore
             if (updated.round_id && updated.round_id !== roundId) return;
 
             setUserBets((prev) =>
@@ -144,7 +133,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
               ),
             );
 
-            // Mostrar notificación sólo si is_winner cambió de false (o inexistente) a true
             const becameWinner = !!updated.is_winner && !previous?.is_winner;
             const payout = Number(updated.payout_amount ?? 0);
             if (becameWinner && payout > 0) {
@@ -160,11 +148,10 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     };
   }, [user?.id, roundId]);
 
-  // Función para realizar una apuesta
   const placeBet = useCallback(
     async (animalNumber: string, animalName: string, amount: number): Promise<PlaceBetResponse> => {
       if (!user?.id) {
-        return { success: false, error: 'Debes iniciar sesión para apostar' };
+        return { success: false, error: 'Debes iniciar sesiÃ³n para apostar' };
       }
 
       if (!roundId) {
@@ -183,7 +170,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
         });
 
         if (response.success && response.newBalance !== undefined) {
-          // Actualizar el balance en el store
           setUser({
             ...user,
             balance: response.newBalance,
@@ -196,7 +182,6 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
 
         return response;
       } catch (error) {
-        console.error('Error placing bet:', error);
         const errorMessage = error instanceof Error ? error.message : 'Error inesperado';
         showToast.error(errorMessage);
         return { success: false, error: errorMessage };
