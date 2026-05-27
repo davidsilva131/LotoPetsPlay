@@ -284,7 +284,7 @@ function ProfileContent() {
               {/* Columna 1: InformaciÃ³n Personal */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-bold text-purple-900">InformaciÃ³n Personal</h3>
+                  <h3 className="text-lg font-bold text-purple-900">Información Personal</h3>
                   {!isEditing && (
                     <Button
                       onClick={() => setIsEditing(true)}
@@ -455,7 +455,7 @@ function ProfileContent() {
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">NÃºmero de Documento</Label>
+                        <Label className="text-xs text-gray-600">Número de Documento</Label>
                         <p className="text-sm font-medium text-gray-900">{user?.documentNumber}</p>
                       </div>
                     </div>
@@ -497,7 +497,7 @@ function ProfileContent() {
                         d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
                       />
                     </svg>
-                    Cambiar ContraseÃ±a
+                    Cambiar Contraseña
                   </Button>
                 </div>
               </div>
