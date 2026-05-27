@@ -120,7 +120,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
         return;
       }
 
-      // Registro exitoso: NO iniciar sesiÃ³n. Solo informar y cerrar.
+      // Registro exitoso: NO iniciar sesión. Solo informar y cerrar.
       showToast.registerSuccess(data.firstName);
       rateLimiter.reset(clientId);
       reset();
@@ -191,7 +191,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
                 {...register('lastName')}
                 label="Apellidos"
                 type="text"
-                placeholder="PÃ©rez GarcÃ­a"
+                placeholder="Pérez García"
                 error={errors.lastName?.message}
                 disabled={isLoading}
                 autoComplete="family-name"
@@ -201,7 +201,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
             {/* Email */}
             <Input
               {...register('email')}
-              label="Correo ElectrÃ³nico"
+              label="Correo Electrónico"
               type="email"
               placeholder="usuario@ejemplo.com"
               error={errors.email?.message}
@@ -209,10 +209,10 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
               autoComplete="email"
             />
 
-            {/* TelÃ©fono */}
+            {/* Teléfono */}
             <Input
               {...register('phoneNumber')}
-              label="NÃºmero de TelÃ©fono"
+              label="Número de Teléfono"
               type="tel"
               placeholder="+57 300 123 4567"
               error={errors.phoneNumber?.message}
@@ -220,7 +220,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
               autoComplete="tel"
             />
 
-            {/* Tipo de Documento y NÃºmero */}
+            {/* Tipo de Documento y Número */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground block">
@@ -263,7 +263,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
 
               <Input
                 {...register('documentNumber')}
-                label="NÃºmero de Documento"
+                label="Número de Documento"
                 type="text"
                 placeholder="1234567890"
                 error={errors.documentNumber?.message}
@@ -271,25 +271,25 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
               />
             </div>
 
-            {/* ContraseÃ±as */}
+            {/* Contraseñas */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <PasswordInput
-                label="ContraseÃ±a"
-                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                label="Contraseña"
+                placeholder="••••••••"
                 autoComplete="new-password"
                 disabled={isLoading}
                 error={errors.password?.message}
                 helperText={
                   !errors.password && !password
-                    ? 'MÃ­nimo 8 caracteres, 1 mayÃºscula, 1 minÃºscula y 1 nÃºmero'
+                    ? 'Mínimo 8 caracteres, 1 mayúscula, 1 minúscula y 1 número'
                     : undefined
                 }
                 {...register('password')}
               />
 
               <PasswordInput
-                label="Confirmar ContraseÃ±a"
-                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                label="Confirmar Contraseña"
+                placeholder="••••••••"
                 autoComplete="new-password"
                 disabled={isLoading}
                 error={errors.confirmPassword?.message}
@@ -363,7 +363,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
                 disabled={isLoading}
                 onClick={handleOpenLoginModal}
               >
-                Inicia sesiÃ³n aquÃ­
+                Inicia sesión aquí
               </button>
             </p>
           </div>

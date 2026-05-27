@@ -36,7 +36,7 @@ export class AuthRepository implements IAuthRepository {
           success: true,
         });
 
-        // No iniciar sesiÃ³n: solo confirmar que el signup se disparÃ³.
+        // No iniciar sesión: solo confirmar que el signup se disparó.
         return { user: null, error: null };
       }
 
@@ -89,9 +89,9 @@ export class AuthRepository implements IAuthRepository {
         let errorMessage = error.message;
         if (error.message.includes('Email not confirmed')) {
           errorMessage =
-            'Debes confirmar tu email antes de iniciar sesiÃ³n. Revisa tu bandeja de entrada.';
+            'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.';
         } else if (error.message.includes('Invalid login credentials')) {
-          errorMessage = 'Credenciales invÃ¡lidas. Verifica tu email y contraseÃ±a.';
+          errorMessage = 'Credenciales inválidas. Verifica tu email y contraseña.';
         }
 
         // Log del fallo de login
@@ -137,11 +137,11 @@ export class AuthRepository implements IAuthRepository {
 
         return {
           user: null,
-          error: 'Debes confirmar tu email antes de iniciar sesiÃ³n. Revisa tu bandeja de entrada.',
+          error: 'Debes confirmar tu email antes de iniciar sesión. Revisa tu bandeja de entrada.',
         };
       }
 
-      // Log del Ã©xito de login
+      // Log del éxito de login
       await authLogger.log({
         eventType: AuthEventType.LOGIN_SUCCESS,
         userId: data.user.id,

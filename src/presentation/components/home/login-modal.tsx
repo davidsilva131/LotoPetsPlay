@@ -59,9 +59,9 @@ export function LoginModal({
       if (!canProceed) {
         const resetTime = rateLimiter.getResetTime(clientId + '_login');
         const minutes = Math.ceil(resetTime / 60);
-        const errorMsg = `Has excedido el lÃ­mite de intentos de inicio de sesiÃ³n. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
+        const errorMsg = `Has excedido el lí­mite de intentos de inicio de sesión. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
         setRateLimitError(errorMsg);
-        showToast.warning('LÃ­mite de intentos excedido', errorMsg);
+        showToast.warning('Límite de intentos excedido', errorMsg);
         setIsLoading(false);
         return;
       }
@@ -100,7 +100,7 @@ export function LoginModal({
         <form onSubmit={handleSubmit(onSubmit)}>
           <DialogHeader className="space-y-3 pb-4">
             <DialogTitle className="text-2xl font-bold text-center" style={{ color: '#483E8C' }}>
-              Iniciar SesiÃ³n
+              Iniciar Sesión
             </DialogTitle>
             <DialogDescription className="text-center text-base">
               Ingresa tus credenciales para acceder a tu cuenta
@@ -134,8 +134,8 @@ export function LoginModal({
 
             <PasswordInput
               {...register('password')}
-              label="ContraseÃ±a"
-              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+              label="Contraseña"
+              placeholder="••••••••"
               error={errors.password?.message}
               disabled={isLoading}
               autoComplete="current-password"
@@ -192,7 +192,7 @@ export function LoginModal({
                   Iniciando...
                 </span>
               ) : (
-                'Iniciar SesiÃ³n'
+                'Iniciar Sesión'
               )}
             </Button>
           </DialogFooter>
@@ -208,13 +208,13 @@ export function LoginModal({
                 onOpenForgotPassword?.();
               }}
             >
-              Â¿Olvidaste tu contraseÃ±a?
+              ¿Olvidaste tu contraseña?
             </button>
           </div>
 
           <div className="text-center pt-6 mt-6 border-t">
             <p className="text-sm text-muted-foreground">
-              Â¿No tienes una cuenta?{' '}
+              ¿No tienes una cuenta?{' '}
               <button
                 type="button"
                 className="font-bold hover:underline transition-colors duration-200"
@@ -225,7 +225,7 @@ export function LoginModal({
                   onOpenRegister?.();
                 }}
               >
-                RegÃ­strate aquÃ­
+                Regístrate aquí
               </button>
             </p>
           </div>

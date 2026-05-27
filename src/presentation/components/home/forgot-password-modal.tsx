@@ -117,7 +117,7 @@ export function ForgotPasswordModal({
                 onClick={onOpenLogin}
                 className="text-[#0052FF] hover:underline font-medium text-sm"
               >
-                â† Volver al inicio de sesiÃ³n
+                Volver al inicio de sesión
               </button>
             </div>
           </>
