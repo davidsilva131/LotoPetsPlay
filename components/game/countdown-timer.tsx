@@ -52,7 +52,7 @@ export function CountdownTimer({ timeRemaining, status }: CountdownTimerProps) {
   return (
     <div className="flex flex-col items-center gap-2">
       {/* Timer principal */}
-      <div className="relative">
+      <div className="relative overflow-hidden rounded-lg">
         <div
           className={`
             text-5xl md:text-6xl font-bold font-mono tracking-wider
@@ -75,7 +75,7 @@ export function CountdownTimer({ timeRemaining, status }: CountdownTimerProps) {
 
         {/* Efecto de brillo para urgencia */}
         {isUrgent && status === 'betting' && (
-          <div className="absolute inset-0 bg-red-500/20 rounded-lg blur-xl animate-pulse -z-10" />
+          <div className="absolute inset-0 bg-red-500/20 rounded-lg blur-lg animate-pulse -z-10" />
         )}
       </div>
 
