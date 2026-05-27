@@ -125,9 +125,8 @@ export function AnimalRoulette({
         ref={containerRef}
         className="flex gap-3"
         style={{
-          transform: `translate3d(-${offset}px, 0, 0)`,
-          backfaceVisibility: 'hidden',
-          perspective: '1000px',
+          transform: `translateX(-${offset}px) translateZ(0)`,
+          willChange: 'transform',
           WebkitFontSmoothing: 'antialiased',
         }}
       >
