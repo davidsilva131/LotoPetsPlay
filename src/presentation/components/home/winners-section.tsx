@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useWinnersHistory } from '@/lib/hooks/use-winners-history';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 export function WinnersSectionComponent() {
   // Este endpoint no requiere autenticacion: consultamos `game_rounds` con la anon key.
@@ -15,9 +15,9 @@ export function WinnersSectionComponent() {
     >
       <Card className="bg-black/25 border-2 border-yellow-sun/80 backdrop-blur-sm">
         <CardHeader className="pb-4">
-          <CardTitle id="winners-title" className="text-yellow-sun text-2xl font-bold text-center">
+          <h2 id="winners-title" className="text-yellow-sun text-2xl font-bold text-center">
             Últimos ganadores
-          </CardTitle>
+          </h2>
         </CardHeader>
 
         <CardContent>

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: '%s | Loto Pets Play',
   },
   description:
-    'Juega a la lotería de animales más emocionante. Apuesta por tu animal favorito, gira la ruleta y gana premios increíbles. Registro rápido, depósitos seguros y retiros instantáneos.',
+    'La lotería de animales más emocionante. Apuesta, gira la ruleta y gana. Registro rápido, depósitos seguros y retiros instantáneos en Loto Pets Play.',
   keywords: [
     'lotería de animales',
     'lotería online',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     url: 'https://lotopetsplay.com',
     title: 'Loto Pets Play - Lotería de Animales Online | Juega y Gana',
     description:
-      'Juega a la lotería de animales más emocionante. Apuesta por tu animal favorito, gira la ruleta y gana premios increíbles. Depósitos seguros y retiros instantáneos.',
+      'La lotería de animales más emocionante. Apuesta, gira la ruleta y gana. Registro rápido, depósitos seguros y retiros instantáneos en Loto Pets Play.',
     siteName: 'Loto Pets Play',
     images: [
       {
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Loto Pets Play - Lotería de Animales Online | Juega y Gana',
     description:
-      'Juega a la lotería de animales más emocionante. Apuesta, gira la ruleta y gana premios increíbles.',
+      'La lotería de animales más emocionante. Apuesta, gira la ruleta y gana. Registro rápido, depósitos seguros y retiros instantáneos en Loto Pets Play.',
     creator: '@lotopetsplay',
     images: ['/twitter-image'],
   },
