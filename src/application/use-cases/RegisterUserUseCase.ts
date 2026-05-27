@@ -9,7 +9,7 @@ export class RegisterUserUseCase {
     if (data.password !== data.confirmPassword) {
       return {
         user: null,
-        error: 'Las contraseÃ±as no coinciden',
+        error: 'Las contraseñas no coinciden',
       };
     }
 

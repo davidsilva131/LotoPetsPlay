@@ -51,7 +51,7 @@ export default function HomePage() {
     refreshBets,
   } = usePlaceBet(currentRound?.id || null);
 
-  // Efecto para refrescar todos los datos cuando el usuario regresa a la pÃ¡gina
+  // Efecto para refrescar todos los datos cuando el usuario regresa a la página
   useEffect(() => {
     const handleFocus = () => {
       refreshGameRound();
@@ -76,7 +76,7 @@ export default function HomePage() {
     setIsSpinning(false);
     resetSpin();
 
-    // Agregar el ganador al historial ahora que terminÃ³ el spin
+    // Agregar el ganador al historial ahora que terminó el spin
     winnersHistoryRef.current?.addPendingWinner();
 
     // Mostrar modal con el resultado
@@ -103,13 +103,13 @@ export default function HomePage() {
   );
 
   useEffect(() => {
-    // Si NO estÃ¡ autenticado, redirigir a landing
+    // Si NO está autenticado, redirigir a landing
     if (!isLoading && !isAuthenticated) {
       router.replace('/');
     }
   }, [isLoading, isAuthenticated, router]);
 
-  // Mostrar loading mientras verifica sesiÃ³n
+  // Mostrar loading mientras verifica sesión
   if (isLoading) {
     return (
       <div className="min-h-screen relative overflow-hidden flex items-center justify-center">
@@ -125,13 +125,13 @@ export default function HomePage() {
         </div>
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-white text-lg">Verificando sesiÃ³n...</p>
+          <p className="text-white text-lg">Verificando sesión...</p>
         </div>
       </div>
     );
   }
 
-  // Si no estÃ¡ autenticado, no mostrar nada (se redirige)
+  // Si no está autenticado, no mostrar nada (se redirige)
   if (!isAuthenticated) {
     return null;
   }
@@ -180,7 +180,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* SecciÃ³n de la Ruleta */}
+        {/* Sección de la Ruleta */}
         <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
           <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-pink-500/30 p-4 md:p-8 shadow-2xl">
             {/* Countdown Timer */}

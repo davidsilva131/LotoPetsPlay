@@ -135,7 +135,7 @@ export async function POST(req: NextRequest) {
     new_balance: newBalance,
     amount,
     transaction_type: 'recharge',
-    description: `Recarga vÃ­a PayU - ${referenceSale}`,
+    description: `Recarga vía PayU - ${referenceSale}`,
   });
 
   // Mark payment as approved

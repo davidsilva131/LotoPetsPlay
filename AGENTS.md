@@ -14,6 +14,8 @@ Reglas de desarrollo para el agente AI. Este archivo define cómo debe comportar
 - **Commits**: No hacer commits a menos que el usuario lo pida explícitamente
 - **Named exports**: Usar siempre `export function` en lugar de `export default`
 - **PropTypes**: Definir interfaz `Props` arriba del componente
+- **Codificación**: Usar UTF-8 en todos los archivos. El proyecto es en español (colombiano), NO en portugués
+- **Caracteres especiales**: Verificar que `ñ`, `á`, `é`, `í`, `ó`, `ú`, `ü` se muestren correctamente. Si aparecen como `Ã±`, `Ã¡`, `Ã©`, etc., corregir inmediatamente
 
 ---
 

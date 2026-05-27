@@ -52,14 +52,14 @@ export function LoginModal({
     setRateLimitError(null);
 
     try {
-      // Verificar rate limiting (mÃ¡ximo 5 intentos cada 15 minutos)
+      // Verificar rate limiting (máximo 5 intentos cada 15 minutos)
       const clientId = getClientIdentifier();
       const canProceed = rateLimiter.check(clientId + '_login', 5, 15 * 60 * 1000);
 
       if (!canProceed) {
         const resetTime = rateLimiter.getResetTime(clientId + '_login');
         const minutes = Math.ceil(resetTime / 60);
-        const errorMsg = `Has excedido el lí­mite de intentos de inicio de sesión. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
+        const errorMsg = `Has excedido el límite de intentos de inicio de sesión. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
         setRateLimitError(errorMsg);
         showToast.warning('Límite de intentos excedido', errorMsg);
         setIsLoading(false);
@@ -71,7 +71,7 @@ export function LoginModal({
         password: data.password,
       };
 
-      // Solo ejecutar onLogin, toda la lÃ³gica estÃ¡ en auth-buttons
+      // Solo ejecutar onLogin, toda la lógica está en auth-buttons
       await onLogin?.(credentials);
 
       // Si el login es exitoso, resetear el rate limiter

@@ -1,5 +1,5 @@
 ﻿/**
- * Servicio de logging seguro para eventos de autenticaciÃ³n
+ * Servicio de logging seguro para eventos de autenticación
  */
 
 export enum AuthEventType {
@@ -28,15 +28,15 @@ interface AuthLogData {
 
 class AuthLogger {
   /**
-   * Registra un evento de autenticaciÃ³n
-   * En producciÃ³n, esto deberÃ­a enviarse a un servicio de logging como Sentry, LogRocket, etc.
+   * Registra un evento de autenticación
+   * En producción, esto debería enviarse a un servicio de logging como Sentry, LogRocket, etc.
    */
   async log(data: AuthLogData): Promise<void> {
     const logEntry = {
       ...data,
       timestamp: new Date().toISOString(),
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
-      // No incluir informaciÃ³n sensible como contraseÃ±as o tokens
+      // No incluir información sensible como contraseñas o tokens
     };
 
     // En desarrollo, log a consola
@@ -44,13 +44,13 @@ class AuthLogger {
       // Development logging placeholder
     }
 
-    // En producciÃ³n, enviar a servicio de logging
+    // En producción, enviar a servicio de logging
     if (process.env.NODE_ENV === 'production') {
       try {
-        // AquÃ­ integrarÃ­as con un servicio real de logging
+        // Aquí integrarías con un servicio real de logging
         // Ejemplo: await fetch('/api/logs', { method: 'POST', body: JSON.stringify(logEntry) })
 
-        // Por ahora, solo guardamos en localStorage para anÃ¡lisis
+        // Por ahora, solo guardamos en localStorage para análisis
         this.saveToLocalStorage(logEntry);
       } catch {}
     }
@@ -66,7 +66,7 @@ class AuthLogger {
       const logs = JSON.parse(localStorage.getItem('auth_logs') || '[]');
       logs.push(logEntry);
 
-      // Mantener solo los Ãºltimos 100 logs
+      // Mantener solo los últimos 100 logs
       if (logs.length > 100) {
         logs.shift();
       }
@@ -78,7 +78,7 @@ class AuthLogger {
   }
 
   /**
-   * Obtiene emoji segÃºn el tipo de evento
+   * Obtiene emoji según el tipo de evento
    */
   private getEmojiForEvent(eventType: AuthEventType): string {
     const emojiMap: Record<AuthEventType, string> = {

@@ -68,16 +68,16 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
       setIsLoading(true);
       setRateLimitError(null);
 
-      // Verificar rate limiting (mÃ¡ximo 3 intentos cada 15 minutos)
+      // Verificar rate limiting (máximo 3 intentos cada 15 minutos)
       const clientId = getClientIdentifier();
       const canProceed = rateLimiter.check(clientId, 3, 15 * 60 * 1000);
 
       if (!canProceed) {
         const resetTime = rateLimiter.getResetTime(clientId);
         const minutes = Math.ceil(resetTime / 60);
-        const errorMsg = `Has excedido el lÃ­mite de intentos de registro. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
+        const errorMsg = `Has excedido el límite de intentos de registro. Intenta nuevamente en ${minutes} minuto${minutes !== 1 ? 's' : ''}.`;
         setRateLimitError(errorMsg);
-        showToast.warning('LÃ­mite de intentos excedido', errorMsg);
+        showToast.warning('Límite de intentos excedido', errorMsg);
         setIsLoading(false);
         return;
       }
@@ -102,14 +102,14 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
 
       // Errores tipados desde backend/repositorio
       if (result?.error === 'email') {
-        const msg = 'El correo electrÃ³nico ya estÃ¡ registrado.';
+        const msg = 'El correo electrónico ya está registrado.';
         setError('email', { type: 'manual', message: msg });
         showToast.error(msg);
         return;
       }
 
       if (result?.error === 'document_number') {
-        const msg = 'El nÃºmero de documento ya estÃ¡ registrado.';
+        const msg = 'El número de documento ya está registrado.';
         setError('documentNumber', { type: 'manual', message: msg });
         showToast.error(msg);
         return;

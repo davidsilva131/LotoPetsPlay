@@ -57,11 +57,11 @@ function ProfileContent() {
 
     // Validar tipo de archivo
     if (!file.type.startsWith('image/')) {
-      showToast.error('Solo se permiten imÃ¡genes');
+      showToast.error('Solo se permiten imágenes');
       return;
     }
 
-    // Validar tamaÃ±o (2MB)
+    // Validar tamaño (2MB)
     if (file.size > 2 * 1024 * 1024) {
       showToast.error('La imagen no debe superar 2MB');
       return;
@@ -86,7 +86,7 @@ function ProfileContent() {
 
       if (uploadError) throw uploadError;
 
-      // Obtener URL pÃºblica
+      // Obtener URL pública
       const {
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath);
@@ -181,7 +181,7 @@ function ProfileContent() {
       </div>
 
       <div className="container mx-auto px-4 py-4 max-w-6xl">
-        {/* Header con botÃ³n de volver */}
+        {/* Header con botón de volver */}
         <div className="mb-4">
           <Button
             onClick={() => router.push('/home')}
@@ -281,7 +281,7 @@ function ProfileContent() {
           <CardContent className="space-y-4 py-4">
             {/* Grid de 2 columnas */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Columna 1: InformaciÃ³n Personal */}
+              {/* Columna 1: Información Personal */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="text-lg font-bold text-purple-900">Información Personal</h3>
@@ -325,7 +325,7 @@ function ProfileContent() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">TelÃ©fono</Label>
+                        <Label className="text-xs text-gray-600">Teléfono</Label>
                         <p className="text-sm font-medium text-gray-900">
                           {user?.phoneNumber || 'No especificado'}
                         </p>
@@ -374,7 +374,7 @@ function ProfileContent() {
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
                         <Label htmlFor="phoneNumber" className="text-xs">
-                          TelÃ©fono *
+                          Teléfono *
                         </Label>
                         <Input
                           id="phoneNumber"
@@ -432,12 +432,12 @@ function ProfileContent() {
                 )}
               </div>
 
-              {/* Columna 2: InformaciÃ³n de la Cuenta y Seguridad */}
+              {/* Columna 2: Información de la Cuenta y Seguridad */}
               <div className="space-y-4">
-                {/* InformaciÃ³n de la Cuenta */}
+                {/* Información de la Cuenta */}
                 <div>
                   <h3 className="text-lg font-bold text-purple-900 mb-3">
-                    InformaciÃ³n de la Cuenta
+                    Información de la Cuenta
                   </h3>
                   <div className="space-y-3 bg-gray-50 p-3 rounded-lg">
                     <div className="space-y-1">
