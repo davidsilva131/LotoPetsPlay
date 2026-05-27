@@ -162,13 +162,13 @@ export default function HomePage() {
           <div className="flex items-center gap-2 md:gap-3 px-3 md:px-6 py-2 md:py-0">
             <Image
               src="/assets/+18.svg"
-              alt="Mayores de 18 aÃ±os"
+              alt="Mayores de 18 años"
               width={40}
               height={40}
               className="w-8 h-8 md:w-10 md:h-10 shrink-0"
             />
             <p className="text-white text-xs md:text-sm font-semibold leading-tight">
-              Al acceder a este sitio, confirmas tener mÃ¡s de 18 aÃ±os.
+              Al acceder a este sitio, confirmas tener más de 18 años.
             </p>
           </div>
         </div>

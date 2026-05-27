@@ -208,13 +208,13 @@ export function LoginModal({
                 onOpenForgotPassword?.();
               }}
             >
-              Â¿Olvidaste tu contraseÃ±a?
+              ¿Olvidaste tu contraseña?
             </button>
           </div>
 
           <div className="text-center pt-6 mt-6 border-t">
             <p className="text-sm text-muted-foreground">
-              Â¿No tienes una cuenta?{' '}
+              ¿No tienes una cuenta?{' '}
               <button
                 type="button"
                 className="font-bold hover:underline transition-colors duration-200"

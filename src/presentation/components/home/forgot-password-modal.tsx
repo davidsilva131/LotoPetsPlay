@@ -68,9 +68,9 @@ export function ForgotPasswordModal({
             {/* Header */}
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-[#483E8C] to-[#0052FF] rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl">ðŸ”</span>
+                <span className="text-3xl">🔑</span>
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-2">Â¿Olvidaste tu contraseÃ±a?</h2>
+              <h2 className="text-2xl font-bold text-gray-800 mb-2">¿Olvidaste tu contraseÃ±a?</h2>
               <p className="text-gray-600 text-sm">
                 Ingresa tu email y te enviaremos un enlace para restablecer tu contraseÃ±a
               </p>
@@ -80,7 +80,7 @@ export function ForgotPasswordModal({
             <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
               <div>
                 <Label htmlFor="email" className="text-gray-700 font-medium">
-                  Correo ElectrÃ³nico
+                  Correo Electrónico
                 </Label>
                 <Input
                   id="email"
@@ -106,7 +106,7 @@ export function ForgotPasswordModal({
                     Enviando...
                   </span>
                 ) : (
-                  'Enviar enlace de recuperaciÃ³n'
+                  'Enviar enlace de recuperación'
                 )}
               </Button>
             </form>
@@ -135,8 +135,8 @@ export function ForgotPasswordModal({
               </p>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                 <p className="text-sm text-blue-800">
-                  <strong>ðŸ’¡ Consejo:</strong> Si no encuentras el email, revisa tu carpeta de
-                  spam o correo no deseado.
+                  <strong>¡Consejo:</strong> Si no encuentras el email, revisa tu carpeta de spam o
+                  correo no deseado.
                 </p>
               </div>
               <Button

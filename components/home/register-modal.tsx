@@ -35,9 +35,9 @@ interface RegisterModalProps {
 }
 
 const documentTypeLabels: Record<DocumentType, string> = {
-  [DocumentType.CC]: 'CÃ©dula de CiudadanÃ­a',
+  [DocumentType.CC]: 'Cédula de Ciudadanía',
   [DocumentType.TI]: 'Tarjeta de Identidad',
-  [DocumentType.CE]: 'CÃ©dula de ExtranjerÃ­a',
+  [DocumentType.CE]: 'Cédula de Extranjería',
   [DocumentType.PP]: 'Pasaporte',
 };
 
@@ -355,7 +355,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
 
           <div className="text-center pt-6 mt-6 border-t">
             <p className="text-sm text-muted-foreground">
-              Â¿Ya tienes una cuenta?{' '}
+              ¿Ya tienes una cuenta?{' '}
               <button
                 type="button"
                 className="font-bold hover:underline transition-colors duration-200"
