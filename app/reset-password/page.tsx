@@ -263,7 +263,7 @@ export default function ResetPasswordPage() {
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
               >
-                {showConfirmPassword ? 'ðŸ‘ï¸' : 'ðŸ‘ï¸â€ðŸ—¨ï¸'}
+                {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
               </button>
             </div>
             {errors.confirmPassword && (
@@ -283,7 +283,7 @@ export default function ResetPasswordPage() {
                 Actualizando...
               </span>
             ) : (
-              'Restablecer ContraseÃ±a'
+              'Restablecer Contraseña'
             )}
           </Button>
         </form>
@@ -295,7 +295,7 @@ export default function ResetPasswordPage() {
             className="text-sm text-gray-600 hover:text-gray-800 hover:underline"
             disabled={isSubmitting}
           >
-            â† Volver al inicio
+            ← Volver al inicio
           </button>
         </div>
       </div>

@@ -151,7 +151,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
   const placeBet = useCallback(
     async (animalNumber: string, animalName: string, amount: number): Promise<PlaceBetResponse> => {
       if (!user?.id) {
-        return { success: false, error: 'Debes iniciar sesiÃ³n para apostar' };
+        return { success: false, error: 'Debes iniciar sesión para apostar' };
       }
 
       if (!roundId) {
