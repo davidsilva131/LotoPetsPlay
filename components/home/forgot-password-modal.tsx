@@ -125,17 +125,17 @@ export function ForgotPasswordModal({
             {/* Success State */}
             <div className="text-center">
               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-4xl">âœ…</span>
+                <span className="text-4xl">✅</span>
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-3">Â¡Email enviado!</h2>
+              <h2 className="text-2xl font-bold text-gray-800 mb-3">¡Email enviado!</h2>
               <p className="text-gray-600 mb-6">
                 Revisa tu bandeja de entrada. Te hemos enviado un enlace para restablecer tu
                 contraseña.
               </p>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                 <p className="text-sm text-blue-800">
-                  <strong>ðŸ’¡ Consejo:</strong> Si no encuentras el email, revisa tu carpeta de
-                  spam o correo no deseado.
+                  <strong>¡Consejo:</strong> Si no encuentras el email, revisa tu carpeta de spam o
+                  correo no deseado.
                 </p>
               </div>
               <Button
