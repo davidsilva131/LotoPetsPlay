@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     '.agents/**',
+    'supabase/**', // Edge Functions run in Deno, not Node.js
   ]),
   {
     rules: {
