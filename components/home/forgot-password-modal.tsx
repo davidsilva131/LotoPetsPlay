@@ -49,7 +49,7 @@ export function ForgotPasswordModal({
     try {
       await onSubmit(data);
       setEmailSent(true);
-      // Auto-cerrar despuÃ©s de 5 segundos
+      // Auto-cerrar después de 5 segundos
       setTimeout(() => {
         handleClose();
       }, 5000);
@@ -130,7 +130,7 @@ export function ForgotPasswordModal({
               <h2 className="text-2xl font-bold text-gray-800 mb-3">Â¡Email enviado!</h2>
               <p className="text-gray-600 mb-6">
                 Revisa tu bandeja de entrada. Te hemos enviado un enlace para restablecer tu
-                contraseÃ±a.
+                contraseña.
               </p>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
                 <p className="text-sm text-blue-800">

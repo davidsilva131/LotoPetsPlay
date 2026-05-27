@@ -81,7 +81,7 @@ export class AuthRepository implements IAuthRepository {
 
       const { data, error } = await supabase.auth.signInWithPassword({
         email: sanitizedEmail,
-        password, // Supabase maneja la contraseÃ±a de forma segura
+        password, // Supabase maneja la contraseña de forma segura
       });
 
       if (error) {
@@ -122,7 +122,7 @@ export class AuthRepository implements IAuthRepository {
         };
       }
 
-      // SEGURIDAD: Verificar que el email estÃ© confirmado
+      // SEGURIDAD: Verificar que el email esté confirmado
       if (!data.user.email_confirmed_at) {
         await authLogger.log({
           eventType: AuthEventType.LOGIN_FAILED,
@@ -132,7 +132,7 @@ export class AuthRepository implements IAuthRepository {
           errorMessage: 'Email not confirmed',
         });
 
-        // Cerrar la sesiÃ³n automÃ¡ticamente
+        // Cerrar la sesión automáticamente
         await supabase.auth.signOut();
 
         return {
@@ -217,8 +217,8 @@ export class AuthRepository implements IAuthRepository {
   }
 
   /**
-   * Solicitar reset de contraseÃ±a
-   * EnvÃ­a email con link de recuperaciÃ³n
+   * Solicitar reset de contraseña
+   * Envía email con link de recuperación
    */
   async requestPasswordReset(data: PasswordResetRequest): Promise<{ error: string | null }> {
     try {
@@ -238,7 +238,7 @@ export class AuthRepository implements IAuthRepository {
         success: false,
       });
 
-      // Supabase enviarÃ¡ automÃ¡ticamente el email con el link de recuperaciÃ³n
+      // Supabase enviará automáticamente el email con el link de recuperación
       const { error } = await supabase.auth.resetPasswordForEmail(sanitizedEmail, {
         redirectTo: redirectUrl,
       });
@@ -269,12 +269,12 @@ export class AuthRepository implements IAuthRepository {
   }
 
   /**
-   * Actualizar contraseÃ±a del usuario autenticado
-   * Se usa despuÃ©s de que el usuario hace clic en el link del email
+   * Actualizar contraseña del usuario autenticado
+   * Se usa después de que el usuario hace clic en el link del email
    */
   async resetPassword(password: string): Promise<{ error: string | null }> {
     try {
-      // Actualizar contraseÃ±a
+      // Actualizar contraseña
       const { error } = await supabase.auth.updateUser({
         password: password,
       });
@@ -286,14 +286,14 @@ export class AuthRepository implements IAuthRepository {
           errorMessage: error.message,
         });
 
-        // Traducir mensajes de error de Supabase al espaÃ±ol
+        // Traducir mensajes de error de Supabase al español
         let errorMessage = error.message;
         if (error.message.includes('New password should be different from the old password')) {
-          errorMessage = 'La nueva contraseÃ±a debe ser diferente a la contraseÃ±a anterior';
+          errorMessage = 'La nueva contraseña debe ser diferente a la contraseña anterior';
         } else if (error.message.includes('Password should be at least')) {
-          errorMessage = 'La contraseÃ±a debe tener al menos 6 caracteres';
+          errorMessage = 'La contraseña debe tener al menos 6 caracteres';
         } else if (error.message.includes('Auth session missing')) {
-          errorMessage = 'SesiÃ³n expirada. Solicita un nuevo enlace de recuperaciÃ³n';
+          errorMessage = 'Sesión expirada. Solicita un nuevo enlace de recuperación';
         }
 
         return { error: errorMessage };

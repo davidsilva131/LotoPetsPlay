@@ -4,10 +4,10 @@ import { useSessionTimeoutContext } from '@/lib/context/session-timeout-context'
 import { Clock, LogOut, RefreshCw, Timer } from 'lucide-react';
 
 /**
- * Modal de advertencia de expiraciÃ³n de sesiÃ³n
+ * Modal de advertencia de expiración de sesión
  *
- * Se muestra 5 minutos antes de que expire la sesiÃ³n
- * Permite al usuario extender la sesiÃ³n o cerrarla
+ * Se muestra 5 minutos antes de que expire la sesión
+ * Permite al usuario extender la sesión o cerrarla
  */
 export function SessionTimeoutModal() {
   const { showWarning, extendSession, dismissWarning, formattedTime, isExtending, logout } =
@@ -52,10 +52,10 @@ export function SessionTimeoutModal() {
             </div>
           </div>
 
-          {/* TÃ­tulo */}
-          <h2 className="text-xl font-bold text-white text-center mb-2">SesiÃ³n por expirar</h2>
+          {/* Título */}
+          <h2 className="text-xl font-bold text-white text-center mb-2">Sesión por expirar</h2>
           <p className="text-gray-400 text-sm text-center mb-6">
-            Por seguridad, tu sesiÃ³n se cerrarÃ¡ automÃ¡ticamente.
+            Por seguridad, tu sesión se cerrará automáticamente.
           </p>
 
           {/* Contador */}
@@ -73,7 +73,7 @@ export function SessionTimeoutModal() {
 
           {/* Pregunta */}
           <p className="text-gray-400 text-sm text-center mb-6">
-            Â¿Deseas continuar con tu sesiÃ³n activa?
+            ¿Deseas continuar con tu sesión activa?
           </p>
 
           {/* Botones */}
@@ -89,7 +89,7 @@ export function SessionTimeoutModal() {
               className="flex-1 px-4 py-3 rounded-xl bg-[#252545] border border-gray-600/50 text-gray-300 font-medium text-sm hover:bg-[#2a2a4a] hover:border-gray-500 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 whitespace-nowrap"
             >
               <LogOut className="w-4 h-4 shrink-0" />
-              <span>Cerrar sesiÃ³n</span>
+              <span>Cerrar sesión</span>
             </button>
             <button
               onClick={handleExtendSession}
@@ -104,7 +104,7 @@ export function SessionTimeoutModal() {
               ) : (
                 <>
                   <RefreshCw className="w-4 h-4 shrink-0" />
-                  <span>Extender sesiÃ³n</span>
+                  <span>Extender sesión</span>
                 </>
               )}
             </button>

@@ -32,10 +32,10 @@ export function AuthButtons() {
       ) {
         showToast.emailNotConfirmed();
       } else if (
-        result.error.includes('Invalid login credentials') ||
-        result.error.includes('Credenciales invÃ¡lidas')
+        result.error.includes('Credenciales inválidas') ||
+        result.error.includes('Credenciales inválidas')
       ) {
-        showToast.authError('Credenciales invÃ¡lidas. Verifica tu email y contraseÃ±a.');
+        showToast.authError('Credenciales inválidas. Verifica tu email y contraseña.');
       } else {
         showToast.authError(result.error);
       }
@@ -68,7 +68,7 @@ export function AuthButtons() {
 
   const handleLogout = () => {
     logout();
-    showToast.success('SesiÃ³n cerrada', 'Has cerrado sesiÃ³n correctamente');
+    showToast.success('Sesión cerrada', 'Has cerrado sesión correctamente');
     window.location.href = '/';
   };
 
@@ -82,7 +82,7 @@ export function AuthButtons() {
 
     showToast.success(
       'Email enviado',
-      'Revisa tu bandeja de entrada para restablecer tu contraseÃ±a',
+      'Revisa tu bandeja de entrada para restablecer tu contraseña',
     );
   };
 
@@ -113,7 +113,7 @@ export function AuthButtons() {
             className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide cursor-pointer"
             onClick={handleLogout}
           >
-            CERRAR SESIÃ“N
+            CERRAR SESIÓN
           </Button>
         </nav>
       ) : (

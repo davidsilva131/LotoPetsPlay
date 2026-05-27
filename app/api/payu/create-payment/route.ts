@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     const { amount, userId, userEmail, userName } = await req.json();
 
     if (!amount || isNaN(Number(amount)) || Number(amount) < 1) {
-      return NextResponse.json({ error: 'Monto invÃ¡lido' }, { status: 400 });
+      return NextResponse.json({ error: 'Monto inválido' }, { status: 400 });
     }
     if (!userId) {
       return NextResponse.json({ error: 'Usuario no autenticado' }, { status: 401 });

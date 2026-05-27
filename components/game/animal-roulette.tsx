@@ -44,7 +44,7 @@ export function AnimalRoulette({
       if (targetAnimal) {
         const targetIndex = findTargetIndex(targetAnimal);
 
-        // Usar una copia que estÃ© adelante de la posiciÃ³n actual
+        // Usar una copia que esté adelante de la posición actual
         const currentCopy = Math.floor(startOffset / totalAnimalsWidth);
         const targetCopyIndex = currentCopy + fullRotations;
         const targetPositionInArray = targetCopyIndex * ANIMALS.length + targetIndex;
@@ -110,12 +110,12 @@ export function AnimalRoulette({
 
   return (
     <div className="relative w-full overflow-hidden py-6">
-      {/* Indicador superior - triÃ¡ngulo */}
+      {/* Indicador superior - triángulo */}
       <div className="absolute top-0 left-1/2 transform -translate-x-1/2 z-20">
         <div className="w-0 h-0 border-l-15 border-l-transparent border-r-15 border-r-transparent border-t-20 border-t-red-500 drop-shadow-lg"></div>
       </div>
 
-      {/* Indicador inferior - triÃ¡ngulo */}
+      {/* Indicador inferior - triángulo */}
       <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 z-20">
         <div className="w-0 h-0 border-l-15 border-l-transparent border-r-15 border-r-transparent border-b-20 border-b-red-500 drop-shadow-lg"></div>
       </div>
@@ -134,7 +134,7 @@ export function AnimalRoulette({
         {items.map((animal, index) => (
           <div key={`${animal.number}-${index}`} className="shrink-0 w-38">
             <div className="relative group">
-              {/* HexÃ¡gono de fondo */}
+              {/* Hexágono de fondo */}
               <div className="relative h-38 flex items-center justify-center">
                 <svg
                   viewBox="0 0 100 100"

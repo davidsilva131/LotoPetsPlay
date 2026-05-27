@@ -11,7 +11,7 @@ export class ResetPasswordUseCase {
       // Validar entrada con Zod
       const validatedData = resetPasswordSchema.parse(data);
 
-      // Ejecutar actualizaciÃ³n de contraseÃ±a
+      // Ejecutar actualización de contraseña
       const result = await this.authRepository.resetPassword(validatedData.password);
 
       if (result.error) {
