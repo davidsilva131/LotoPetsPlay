@@ -7,8 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { Session } from '@supabase/supabase-js';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import {
   resetPasswordSchema,
   type ResetPasswordInput,
@@ -20,8 +19,6 @@ import { supabase } from '@/src/infrastructure/config/supabase';
 export default function ResetPasswordPage() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isValidToken, setIsValidToken] = useState(false);
 
   const {
@@ -198,31 +195,14 @@ export default function ResetPasswordPage() {
         {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
           {/* Nueva contraseña */}
-          <div>
-            <Label htmlFor="password" className="text-gray-700 font-medium">
-              Nueva Contraseña
-            </Label>
-            <div className="relative mt-1">
-              <Input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Ingresa tu nueva contraseña"
-                className={`pr-10 ${errors.password ? 'border-red-500' : ''}`}
-                {...register('password')}
-                disabled={isSubmitting}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-              >
-                {showPassword ? 'ðŸ‘ï¸' : 'ðŸ‘ï¸â€ðŸ—¨ï¸'}
-              </button>
-            </div>
-            {errors.password && (
-              <p className="text-red-500 text-sm mt-1">{errors.password.message}</p>
-            )}
-          </div>
+          <PasswordInput
+            label="Nueva Contraseña"
+            placeholder="Ingresa tu nueva contraseña"
+            error={errors.password?.message}
+            {...register('password')}
+            disabled={isSubmitting}
+            autoComplete="new-password"
+          />
 
           {/* Requisitos de contraseña */}
           {password && (
@@ -245,31 +225,14 @@ export default function ResetPasswordPage() {
           )}
 
           {/* Confirmar contraseña */}
-          <div>
-            <Label htmlFor="confirmPassword" className="text-gray-700 font-medium">
-              Confirmar Contraseña
-            </Label>
-            <div className="relative mt-1">
-              <Input
-                id="confirmPassword"
-                type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="Confirma tu nueva contraseña"
-                className={`pr-10 ${errors.confirmPassword ? 'border-red-500' : ''}`}
-                {...register('confirmPassword')}
-                disabled={isSubmitting}
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-              >
-                {showConfirmPassword ? '👁️' : '👁️‍🗨️'}
-              </button>
-            </div>
-            {errors.confirmPassword && (
-              <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
-            )}
-          </div>
+          <PasswordInput
+            label="Confirmar Contraseña"
+            placeholder="Confirma tu nueva contraseña"
+            error={errors.confirmPassword?.message}
+            {...register('confirmPassword')}
+            disabled={isSubmitting}
+            autoComplete="new-password"
+          />
 
           {/* Submit button */}
           <Button
