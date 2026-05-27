@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { passwordSchema } from './password';
 
 /**
  * Schema de validación para solicitar reset de contraseña
@@ -17,13 +18,7 @@ export const requestPasswordResetSchema = z.object({
  */
 export const resetPasswordSchema = z
   .object({
-    password: z
-      .string()
-      .min(8, 'La contraseña debe tener mínimo 8 caracteres')
-      .regex(/[A-Z]/, 'Debe contener al menos una mayúscula')
-      .regex(/[a-z]/, 'Debe contener al menos una minúscula')
-      .regex(/[0-9]/, 'Debe contener al menos un número')
-      .regex(/[^A-Za-z0-9]/, 'Debe contener al menos un carácter especial'),
+    password: passwordSchema,
     confirmPassword: z.string().min(1, 'Debes confirmar la contraseña'),
   })
   .refine((data) => data.password === data.confirmPassword, {

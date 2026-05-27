@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DocumentType } from '@/src/domain/entities';
+import { passwordSchema } from './password';
 
 /**
  * Función para sanitizar strings y prevenir XSS
@@ -81,31 +82,7 @@ export const registerSchema = z
       .transform((val) => val.trim().toUpperCase())
       .refine((val) => val.length >= 5, 'El número de documento es demasiado corto'),
 
-    password: z
-      .string()
-      .min(8, 'La contraseña debe tener al menos 8 caracteres')
-      .max(100, 'La contraseña debe tener máximo 100 caracteres')
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])/,
-        'La contraseña debe contener al menos: 1 mayúscula, 1 minúscula, 1 número y 1 carácter especial (@$!%*?&#)',
-      )
-      .refine(
-        (password) => {
-          // Prevenir contraseñas comunes
-          const commonPasswords = ['Password123!', 'Admin123!', 'Qwerty123!', '12345678@'];
-          return !commonPasswords.includes(password);
-        },
-        { message: 'Esta contraseña es demasiado común. Elige una más segura' },
-      )
-      .refine(
-        (password) => {
-          // No permitir secuencias obvias
-          const sequences = ['12345', 'abcde', 'qwerty'];
-          const lowerPassword = password.toLowerCase();
-          return !sequences.some((seq) => lowerPassword.includes(seq));
-        },
-        { message: 'La contraseña no puede contener secuencias obvias' },
-      ),
+    password: passwordSchema,
 
     confirmPassword: z.string().min(1, 'Debes confirmar tu contraseña'),
   })
