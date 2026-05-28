@@ -14,7 +14,13 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "test": "playwright test",
+    "test:safari": "playwright test --project=webkit-desktop-1080p --project=webkit-laptop-macbook --project=webkit-iphone-14",
+    "test:safari:all": "playwright test --grep-invert='' --project=webkit-*",
+    "test:safari:headed": "playwright test --project=webkit-desktop-1080p --headed",
+    "test:safari:debug": "playwright test --project=webkit-desktop-1080p --headed --debug",
+    "test:install": "playwright install webkit"
   },
   "lint-staged": {
     "*.{js,ts,tsx,jsx,mjs}": [
@@ -59,6 +65,7 @@
     "pnpm": ">=10"
   },
   "devDependencies": {
+    "@playwright/test": "^1.52.0",
     "@opennextjs/cloudflare": "^1.19.11",
     "@tailwindcss/postcss": "4",
     "@types/node": "20",

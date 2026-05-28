@@ -55,9 +55,14 @@ export function CountdownTimer({ timeRemaining, status }: CountdownTimerProps) {
       <div className="relative overflow-hidden rounded-lg">
         <div
           className={`
-            text-5xl md:text-6xl font-bold font-mono tracking-wider
-            ${isUrgent && (status === 'betting' || status === 'active') ? 'animate-pulse text-red-500' : 'text-white'}
-            ${status === 'spinning' ? 'animate-bounce text-yellow-400' : ''}
+            text-5xl md:text-6xl font-bold font-mono tracking-wider transition-colors duration-300
+            ${
+              isUrgent && (status === 'betting' || status === 'active')
+                ? 'text-red-500'
+                : status === 'spinning'
+                  ? 'animate-bounce text-yellow-400'
+                  : 'text-white'
+            }
           `}
         >
           {status === 'spinning' ? (
@@ -72,11 +77,6 @@ export function CountdownTimer({ timeRemaining, status }: CountdownTimerProps) {
             formatTime(timeRemaining)
           )}
         </div>
-
-        {/* Efecto de brillo para urgencia */}
-        {isUrgent && status === 'betting' && (
-          <div className="absolute inset-0 bg-red-500/20 rounded-lg blur-lg animate-pulse -z-10" />
-        )}
       </div>
 
       {/* Estado del juego */}
