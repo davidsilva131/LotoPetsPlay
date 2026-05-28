@@ -38,7 +38,7 @@ export function BettingBoard({
   const remainingBudget = maxTotalPerRound - totalBetInRound;
 
   // Calcular multiplicador y ganancia potencial
-  const isDogblette = selectedAnimal?.number === '28';
+  const isDogblette = selectedAnimal?.number === '27';
   const multiplier = isDogblette
     ? (gameSettings?.dogbletteMultiplier ?? 100)
     : (gameSettings?.winMultiplier ?? 50);
