@@ -51,4 +51,9 @@ export interface RegisterData {
    * Confirmación de la contraseña
    */
   confirmPassword: string;
+
+  /**
+   * Confirmación de ser mayor de edad (18+)
+   */
+  isAdult: boolean;
 }

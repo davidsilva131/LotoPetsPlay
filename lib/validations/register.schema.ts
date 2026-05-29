@@ -85,6 +85,10 @@ export const registerSchema = z
     password: passwordSchema,
 
     confirmPassword: z.string().min(1, 'Debes confirmar tu contraseña'),
+
+    isAdult: z
+      .boolean()
+      .refine((val) => val === true, 'Debes confirmar que eres mayor de 18 años para registrarte'),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Las contraseñas no coinciden',

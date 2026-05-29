@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { registerSchema, type RegisterFormData } from '@/lib/validations/register.schema';
 import { DocumentType, type RegisterData } from '@/src/domain/entities';
 import type { AuthResponse } from '@/src/domain/repositories/IAuthRepository';
@@ -58,6 +59,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
     mode: 'onBlur',
     defaultValues: {
       documentType: DocumentType.CC,
+      isAdult: false,
     },
   });
 
@@ -91,6 +93,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
         documentNumber: data.documentNumber,
         password: data.password,
         confirmPassword: data.confirmPassword,
+        isAdult: data.isAdult,
       };
 
       if (!onRegister) {
@@ -295,6 +298,45 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
                 error={errors.confirmPassword?.message}
                 {...register('confirmPassword')}
               />
+            </div>
+
+            <div className="flex items-start gap-3 pt-2">
+              <Controller
+                name="isAdult"
+                control={control}
+                render={({ field }) => (
+                  <Checkbox
+                    id="isAdult"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    disabled={isLoading}
+                    className="mt-1"
+                  />
+                )}
+              />
+              <div className="grid gap-1.5 leading-none">
+                <label
+                  htmlFor="isAdult"
+                  className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                >
+                  Soy mayor de 18 años
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Al registrarte, confirmas que eres mayor de edad.
+                </p>
+                {errors.isAdult && (
+                  <p className="text-xs font-medium text-[#F32613] flex items-center gap-1">
+                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    {errors.isAdult.message}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
 
