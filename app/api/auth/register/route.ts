@@ -96,6 +96,7 @@ export async function POST(req: Request) {
         phone_number: sanitizePhoneNumber(payload.phoneNumber),
         document_type: payload.documentType,
         document_number: documentNumber,
+        is_adult: payload.isAdult,
       },
     },
   });
