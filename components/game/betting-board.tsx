@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { ANIMALS } from '@/lib/data/animals';
 import type { GameSettings, Bet } from '@/src/domain/entities/Bet';
+import { AnimalSearchCombobox } from './animal-search-combobox';
+import { useMediaQuery } from '@/lib/hooks/use-media-query';
 
 interface BettingBoardProps {
   userBalance: number;
@@ -30,6 +32,8 @@ export function BettingBoard({
   );
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   const amount = parseFloat(betAmount) || 0;
   const minBet = gameSettings?.minBetAmount ?? 1;
@@ -151,6 +155,48 @@ export function BettingBoard({
   }, [roundStatus]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  // Scroll to selected animal on mobile
+  useEffect(() => {
+    if (!selectedAnimal || !isMobile) return;
+
+    const element = document.getElementById(`animal-${selectedAnimal.number}`);
+    if (!element) return;
+
+    const scrollParent = (node: HTMLElement): HTMLElement | null => {
+      let parent = node.parentElement;
+      while (parent) {
+        const style = window.getComputedStyle(parent);
+        if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+          return parent;
+        }
+        parent = parent.parentElement;
+      }
+      return null;
+    };
+
+    const isInViewport = (el: HTMLElement): boolean => {
+      const rect = el.getBoundingClientRect();
+      return (
+        rect.top >= 0 &&
+        rect.bottom <= (window.innerHeight || document.documentElement.clientHeight)
+      );
+    };
+
+    const doScroll = () => {
+      const container = scrollParent(element) || document.documentElement;
+      const elementTop = element.offsetTop;
+      const elementHeight = element.offsetHeight;
+      const containerHeight = container.clientHeight;
+
+      const targetScroll = elementTop - containerHeight / 2 + elementHeight / 2;
+      container.scrollTo({ top: targetScroll, behavior: 'smooth' });
+    };
+
+    if (!isInViewport(element)) {
+      setTimeout(doScroll, 100);
+    }
+  }, [selectedAnimal, isMobile]);
+
   return (
     <div className="bg-[#0a0a1a] rounded-xl md:rounded-2xl p-3 md:p-6 border border-gray-700">
       {/* Estado de apuestas */}
@@ -194,9 +240,25 @@ export function BettingBoard({
         </div>
       )}
 
+      {/* Buscador de animales */}
+      <div className="mb-4">
+        <AnimalSearchCombobox
+          disabled={!bettingEnabled}
+          selectedAnimal={selectedAnimal}
+          existingBets={userBets}
+          onSelect={({ number, name }) => {
+            setSelectedAnimal({ number, name });
+            setError(null);
+          }}
+        />
+      </div>
+
       {/* Tablero de números */}
       <div className="w-full mb-4 md:mb-6">
-        <div className="grid grid-cols-5 xs:grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-16 gap-1 w-full">
+        <div
+          ref={gridRef}
+          className="grid grid-cols-5 xs:grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-16 gap-1 w-full"
+        >
           {ANIMALS.map((animal) => {
             const isSelected = selectedAnimal?.number === animal.number;
             const existingBet = getExistingBet(animal.number);
@@ -204,6 +266,7 @@ export function BettingBoard({
 
             return (
               <button
+                id={`animal-${animal.number}`}
                 key={animal.number}
                 onClick={() => handleAnimalClick(animal.number, animal.name)}
                 disabled={!bettingEnabled}
