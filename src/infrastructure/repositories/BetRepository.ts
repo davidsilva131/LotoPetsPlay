@@ -4,6 +4,8 @@ import type {
   Bet,
   PlaceBetRequest,
   PlaceBetResponse,
+  PlaceMultipleBetsRequest,
+  PlaceMultipleBetsResponse,
   GameSettings,
 } from '@/src/domain/entities/Bet';
 
@@ -116,6 +118,63 @@ export class BetRepository implements IBetRepository {
       };
     } catch {
       return this.getDefaultSettings();
+    }
+  }
+
+  async placeMultipleBets(request: PlaceMultipleBetsRequest): Promise<PlaceMultipleBetsResponse> {
+    try {
+      const { data, error } = await supabase.rpc('place_multiple_bets', {
+        p_user_id: request.userId,
+        p_round_id: request.roundId,
+        p_bets: request.bets,
+      });
+
+      if (error) {
+        return {
+          success: false,
+          error: error.message || 'Error al procesar las apuestas múltiples',
+        };
+      }
+
+      if (!data) {
+        return {
+          success: false,
+          error: 'No se recibió respuesta del servidor',
+        };
+      }
+
+      const result =
+        typeof data === 'string'
+          ? JSON.parse(data)
+          : (data as {
+              success: boolean;
+              bet_ids?: string[];
+              new_balance?: number;
+              total_bet_amount?: number;
+              message?: string;
+              error?: string;
+            });
+
+      if (!result.success) {
+        return {
+          success: false,
+          error: result.error || 'Error desconocido al procesar las apuestas múltiples',
+        };
+      }
+
+      return {
+        success: true,
+        betIds: result.bet_ids,
+        newBalance: result.new_balance,
+        totalBetAmount: result.total_bet_amount,
+        message: result.message,
+      };
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : 'Error inesperado';
+      return {
+        success: false,
+        error: errorMessage,
+      };
     }
   }
 

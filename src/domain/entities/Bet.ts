@@ -29,6 +29,27 @@ export interface PlaceBetResponse {
   error?: string;
 }
 
+export interface MultipleBetItem {
+  animalNumber: string;
+  animalName: string;
+  betAmount: number;
+}
+
+export interface PlaceMultipleBetsRequest {
+  userId: string;
+  roundId: string;
+  bets: MultipleBetItem[];
+}
+
+export interface PlaceMultipleBetsResponse {
+  success: boolean;
+  betIds?: string[];
+  newBalance?: number;
+  totalBetAmount?: number;
+  message?: string;
+  error?: string;
+}
+
 export interface GameSettings {
   minBetAmount: number;
   maxBetAmount: number;

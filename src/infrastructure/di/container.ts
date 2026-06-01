@@ -5,6 +5,7 @@
 } from '@/infrastructure/repositories';
 
 import { AuthRepository } from '@/infrastructure/repositories/AuthRepository';
+import { BetRepository } from '@/infrastructure/repositories/BetRepository';
 
 import {
   GetUserStatsUseCase,
@@ -16,12 +17,14 @@ import {
 
 import { RegisterUserUseCase } from '@/application/use-cases/RegisterUserUseCase';
 import { LoginUserUseCase } from '@/application/use-cases/LoginUserUseCase';
+import { PlaceMultipleBetsUseCase } from '@/application/use-cases/PlaceMultipleBetsUseCase';
 
 // Repositories
 const userStatsRepository = new UserStatsRepository();
 const winnerRepository = new WinnerRepository();
 const socialNetworkRepository = new SocialNetworkRepository();
 const authRepository = new AuthRepository();
+const betRepository = new BetRepository();
 
 // Use Cases
 export const getUserStatsUseCase = new GetUserStatsUseCase(userStatsRepository);
@@ -31,3 +34,4 @@ export const registerUserUseCase = new RegisterUserUseCase(authRepository);
 export const loginUserUseCase = new LoginUserUseCase(authRepository);
 export const requestPasswordResetUseCase = new RequestPasswordResetUseCase(authRepository);
 export const resetPasswordUseCase = new ResetPasswordUseCase(authRepository);
+export const placeMultipleBetsUseCase = new PlaceMultipleBetsUseCase(betRepository);
