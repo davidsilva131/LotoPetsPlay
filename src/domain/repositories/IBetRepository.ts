@@ -5,6 +5,9 @@ import type {
   PlaceMultipleBetsRequest,
   PlaceMultipleBetsResponse,
   GameSettings,
+  BetHistoryFilters,
+  PaginatedResponse,
+  BetHistoryItem,
 } from '../entities/Bet';
 
 export interface IBetRepository {
@@ -12,4 +15,8 @@ export interface IBetRepository {
   placeMultipleBets(request: PlaceMultipleBetsRequest): Promise<PlaceMultipleBetsResponse>;
   getUserBetsForRound(userId: string, roundId: string): Promise<Bet[]>;
   getGameSettings(): Promise<GameSettings>;
+  getUserBetHistory(
+    userId: string,
+    filters: BetHistoryFilters,
+  ): Promise<PaginatedResponse<BetHistoryItem>>;
 }

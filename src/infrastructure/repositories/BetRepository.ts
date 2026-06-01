@@ -1,4 +1,4 @@
-﻿import { supabase } from '../config/supabase';
+import { supabaseAdmin } from '../config/supabase';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 import type {
   Bet,
@@ -7,12 +7,15 @@ import type {
   PlaceMultipleBetsRequest,
   PlaceMultipleBetsResponse,
   GameSettings,
+  BetHistoryFilters,
+  PaginatedResponse,
+  BetHistoryItem,
 } from '@/src/domain/entities/Bet';
 
 export class BetRepository implements IBetRepository {
   async placeBet(request: PlaceBetRequest): Promise<PlaceBetResponse> {
     try {
-      const { data, error } = await supabase.rpc('place_bet', {
+      const { data, error } = await supabaseAdmin.rpc('place_bet', {
         p_user_id: request.userId,
         p_round_id: request.roundId,
         p_animal_number: request.animalNumber,
@@ -60,7 +63,7 @@ export class BetRepository implements IBetRepository {
 
   async getUserBetsForRound(userId: string, roundId: string): Promise<Bet[]> {
     try {
-      const { data, error } = await supabase.rpc('get_user_bets_for_round', {
+      const { data, error } = await supabaseAdmin.rpc('get_user_bets_for_round', {
         p_user_id: userId,
         p_round_id: roundId,
       });
@@ -92,7 +95,7 @@ export class BetRepository implements IBetRepository {
 
   async getGameSettings(): Promise<GameSettings> {
     try {
-      const { data, error } = await supabase.from('game_settings').select('key, value');
+      const { data, error } = await supabaseAdmin.from('game_settings').select('key, value');
 
       if (error) {
         return this.getDefaultSettings();
@@ -123,7 +126,7 @@ export class BetRepository implements IBetRepository {
 
   async placeMultipleBets(request: PlaceMultipleBetsRequest): Promise<PlaceMultipleBetsResponse> {
     try {
-      const { data, error } = await supabase.rpc('place_multiple_bets', {
+      const { data, error } = await supabaseAdmin.rpc('place_multiple_bets', {
         p_user_id: request.userId,
         p_round_id: request.roundId,
         p_bets: request.bets,
@@ -176,6 +179,97 @@ export class BetRepository implements IBetRepository {
         error: errorMessage,
       };
     }
+  }
+
+  async getUserBetHistory(
+    userId: string,
+    filters: BetHistoryFilters,
+  ): Promise<PaginatedResponse<BetHistoryItem>> {
+    const { page, limit, animal, isWinner, dateFrom, dateTo, minAmount, maxAmount } = filters;
+    const offset = (page - 1) * limit;
+
+    let query = supabaseAdmin
+      .from('bets')
+      .select('*', { count: 'exact' })
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .range(offset, offset + limit - 1);
+
+    if (animal) {
+      const parts = animal.split(' ');
+      if (parts.length >= 2 && /^\d+$/.test(parts[0])) {
+        const animalNumber = parts[0];
+        query = query.eq('animal_number', animalNumber);
+      } else {
+        query = query.ilike('animal_name', `%${animal}%`);
+      }
+    }
+    if (isWinner !== undefined) {
+      query = query.eq('is_winner', isWinner);
+    }
+    if (dateFrom) {
+      query = query.gte('created_at', dateFrom);
+    }
+    if (dateTo) {
+      query = query.lte('created_at', dateTo);
+    }
+    if (minAmount !== undefined) {
+      query = query.gte('bet_amount', minAmount);
+    }
+    if (maxAmount !== undefined) {
+      query = query.lte('bet_amount', maxAmount);
+    }
+
+    const { data, error, count } = await query;
+
+    if (error) {
+      return {
+        data: [],
+        total: 0,
+        page,
+        limit,
+        totalPages: 0,
+      };
+    }
+
+    if (!data || data.length === 0) {
+      return {
+        data: [],
+        total: count || 0,
+        page,
+        limit,
+        totalPages: 0,
+      };
+    }
+
+    const bets: BetHistoryItem[] = data.map((bet) => {
+      const betRecord = bet as unknown as Record<string, unknown>;
+      return {
+        id: betRecord.id as string,
+        roundId: betRecord.round_id as string,
+        roundNumber: 0,
+        animalNumber: betRecord.animal_number as string,
+        animalName: betRecord.animal_name as string,
+        betAmount: betRecord.bet_amount as number,
+        potentialWin: betRecord.potential_win as number,
+        isWinner: betRecord.is_winner as boolean,
+        payoutAmount: betRecord.payout_amount as number,
+        winningAnimal: null,
+        roundStatus: '',
+        createdAt: betRecord.created_at as string,
+      };
+    });
+
+    const total = count || 0;
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      data: bets,
+      total,
+      page,
+      limit,
+      totalPages,
+    };
   }
 
   private getDefaultSettings(): GameSettings {

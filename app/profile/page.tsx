@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { showToast } from '@/lib/utils/toast';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { Navbar } from '@/components/home/navbar';
+import { BetHistory } from '@/components/profile/bet-history';
 
 export default function ProfilePage() {
   return (
@@ -187,7 +188,7 @@ function ProfileContent() {
 
         <h1 className="sr-only">Mi Perfil - LotoPetsPlay</h1>
 
-        <Card className="bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl rounded-2xl">
+        <Card className="bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl rounded-2xl mb-6">
           <CardHeader className="pb-4 pt-6 px-4 md:px-6">
             <div className="flex flex-col items-center text-center gap-4">
               <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
@@ -464,12 +465,7 @@ function ProfileContent() {
                     size="sm"
                     className="border border-white/30 bg-transparent text-white hover:bg-white/10 w-full"
                   >
-                    <svg
-                      className="w-4 h-4 mr-2"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="w-4 h-4 fill-none stroke-currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -521,6 +517,8 @@ function ProfileContent() {
             </div>
           </CardContent>
         </Card>
+
+        <BetHistory />
       </div>
     </div>
   );
