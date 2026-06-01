@@ -26,7 +26,14 @@ export const useAuthStore = create<AuthState>()((set) => ({
   logout: () => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('supabase-auth-token');
-      localStorage.removeItem('sb-<project-ref>-auth-token');
+      localStorage.removeItem('session_start_time');
+      localStorage.removeItem('session_expires_at');
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key?.startsWith('sb-') && key.endsWith('-auth-token')) {
+          localStorage.removeItem(key);
+        }
+      }
     }
     set({
       user: null,
