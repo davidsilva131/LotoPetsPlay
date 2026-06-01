@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import { useState, useRef } from 'react';
-import Image from 'next/image';
 import { ProtectedRoute } from '@/components/providers/protected-route';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useRouter } from 'next/navigation';
@@ -14,6 +13,8 @@ import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { showToast } from '@/lib/utils/toast';
 import { supabase } from '@/src/infrastructure/config/supabase';
+import { Navbar } from '@/components/home/navbar';
+import { BetHistory } from '@/components/profile/bet-history';
 
 export default function ProfilePage() {
   return (
@@ -31,7 +32,6 @@ function ProfileContent() {
   const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Estados para el formulario
   const [formData, setFormData] = useState({
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
@@ -55,13 +55,11 @@ function ProfileContent() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validar tipo de archivo
     if (!file.type.startsWith('image/')) {
       showToast.error('Solo se permiten imágenes');
       return;
     }
 
-    // Validar tamaño (2MB)
     if (file.size > 2 * 1024 * 1024) {
       showToast.error('La imagen no debe superar 2MB');
       return;
@@ -73,25 +71,21 @@ function ProfileContent() {
       const fileName = `avatar.${fileExt}`;
       const filePath = `${user?.id}/${fileName}`;
 
-      // Eliminar avatar anterior si existe
       if (user?.profileImage) {
         const oldPath = user.profileImage.split('/').slice(-2).join('/');
         await supabase.storage.from('avatars').remove([oldPath]);
       }
 
-      // Subir nuevo avatar
       const { error: uploadError } = await supabase.storage
         .from('avatars')
         .upload(filePath, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
-      // Obtener URL pública
       const {
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath);
 
-      // Actualizar en la base de datos
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ avatar_url: publicUrl })
@@ -99,7 +93,6 @@ function ProfileContent() {
 
       if (updateError) throw updateError;
 
-      // Actualizar el store local
       if (user) {
         setUser({ ...user, profileImage: publicUrl });
       }
@@ -117,7 +110,6 @@ function ProfileContent() {
     setIsSaving(true);
 
     try {
-      // Actualizar en Supabase
       const { error } = await supabase
         .from('profiles')
         .update({
@@ -130,7 +122,6 @@ function ProfileContent() {
 
       if (error) throw error;
 
-      // Actualizar el store local
       if (user) {
         setUser({
           ...user,
@@ -166,130 +157,171 @@ function ProfileContent() {
     return `${first}${last}`.toUpperCase();
   };
 
+  const balance = user?.balance || 0;
+  const formattedBalance = new Intl.NumberFormat('es-CO', {
+    style: 'currency',
+    currency: 'COP',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(balance);
+
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Fondo con imagen */}
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src="/backgrounds/Back-1.jpg"
-          alt="Background"
-          fill
-          className="object-cover"
-          priority
-          quality={100}
-        />
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-black">
+      <Navbar />
 
-      <div className="container mx-auto px-4 py-4 max-w-6xl">
-        {/* Header con botón de volver */}
-        <div className="mb-4">
-          <Button
-            onClick={() => router.push('/home')}
-            variant="outline"
-            size="sm"
-            className="bg-white/90 hover:bg-white border-2 border-purple-600 text-purple-700 font-semibold"
-          >
-            <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
-            Volver al Juego
-          </Button>
-        </div>
+      <div className="container mx-auto px-4 py-6 max-w-5xl">
+        <Button
+          onClick={() => router.back()}
+          size="sm"
+          className="border border-white/30 bg-transparent text-white hover:bg-white/10 mb-4"
+        >
+          <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
+          </svg>
+          Volver
+        </Button>
 
-        {/* Card Principal de Perfil */}
-        <Card className="bg-white/95 backdrop-blur-sm shadow-2xl border-2 border-purple-200">
-          <CardHeader className="text-center pb-3 pt-4">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-              {/* Avatar y nombre */}
-              <div className="flex items-center gap-4">
-                {/* Avatar */}
-                <div className="relative group">
-                  <Avatar
-                    className="w-20 h-20 md:w-24 md:h-24 border-4 border-purple-500 shadow-lg cursor-pointer"
-                    onClick={handleAvatarClick}
-                  >
-                    <AvatarImage src={user?.profileImage} alt={getInitials()} />
-                    <AvatarFallback className="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white text-2xl font-bold">
-                      {getInitials()}
-                    </AvatarFallback>
-                  </Avatar>
+        <h1 className="sr-only">Mi Perfil - LotoPetsPlay</h1>
 
-                  {/* Overlay para cambiar foto */}
-                  <button
-                    onClick={handleAvatarClick}
-                    disabled={isUploading}
-                    className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    {isUploading ? (
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white"></div>
-                    ) : (
-                      <svg
-                        className="w-6 h-6 text-white"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                        />
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-                        />
-                      </svg>
-                    )}
-                  </button>
+        <Card className="bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl rounded-2xl mb-6">
+          <CardHeader className="pb-4 pt-6 px-4 md:px-6">
+            <div className="flex flex-col items-center text-center gap-4">
+              <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
+                <Avatar className="w-24 h-24 md:w-28 md:h-28 border-4 border-white/30 shadow-xl">
+                  <AvatarImage src={user?.profileImage} alt={getInitials()} />
+                  <AvatarFallback className="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white text-2xl md:text-3xl font-bold">
+                    {getInitials()}
+                  </AvatarFallback>
+                </Avatar>
 
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
+                <div className="absolute inset-0 hidden md:flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                  {isUploading ? (
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white" />
+                  ) : (
+                    <svg
+                      className="w-8 h-8 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                    </svg>
+                  )}
                 </div>
 
-                <div className="text-left">
-                  <CardTitle className="text-2xl font-bold text-purple-900">
-                    {user?.firstName} {user?.lastName}
-                  </CardTitle>
-                  <CardDescription className="text-sm mt-1">
-                    {user?.username ? `@${user.username}` : user?.email}
-                  </CardDescription>
-                </div>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleAvatarClick();
+                  }}
+                  disabled={isUploading}
+                  className="absolute -bottom-1 -right-1 md:hidden flex items-center justify-center size-8 bg-white/20 hover:bg-white/30 rounded-full border border-white/40 shadow-lg transition-colors backdrop-blur-sm"
+                >
+                  {isUploading ? (
+                    <div className="animate-spin rounded-full size-4 border-2 border-white border-t-transparent" />
+                  ) : (
+                    <svg
+                      className="size-4 text-white"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                      />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                    </svg>
+                  )}
+                </button>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
               </div>
 
-              {/* Badge de saldo */}
-              <Badge className="bg-linear-to-r from-green-500 to-emerald-600 text-white text-lg px-6 py-2 whitespace-nowrap">
-                Saldo: ${user?.balance?.toLocaleString('es-CO') || 0}
+              <div className="flex flex-col items-center gap-1">
+                <CardTitle className="text-xl md:text-2xl font-bold text-white">
+                  {user?.firstName} {user?.lastName}
+                </CardTitle>
+                <CardDescription className="text-sm text-white/70">
+                  {user?.username ? `@${user.username}` : user?.email}
+                </CardDescription>
+              </div>
+
+              <button
+                onClick={() => router.push('/recharge')}
+                className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold px-4 py-2 rounded-xl shadow-lg hover:shadow-xl transition-all cursor-pointer"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                <span>Saldo: {formattedBalance}</span>
+                <svg
+                  className="w-4 h-4 opacity-70"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M9 5l7 7-7 7"
+                  />
+                </svg>
+              </button>
+
+              <Badge className="bg-green-500/20 text-green-400 border border-green-500/30 text-xs font-semibold px-3 py-1">
+                Mayor de edad
               </Badge>
             </div>
           </CardHeader>
 
-          <Separator className="my-2" />
+          <Separator className="bg-white/10" />
 
-          <CardContent className="space-y-4 py-4">
-            {/* Grid de 2 columnas */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              {/* Columna 1: Información Personal */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-lg font-bold text-purple-900">Información Personal</h3>
+          <CardContent className="p-4 md:p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-white">Información Personal</h2>
                   {!isEditing && (
                     <Button
                       onClick={() => setIsEditing(true)}
                       size="sm"
-                      className="bg-purple-600 hover:bg-purple-700"
+                      className="bg-purple-600 hover:bg-purple-700 text-white"
                     >
                       <svg
                         className="w-3 h-3 mr-1"
@@ -313,27 +345,24 @@ function ProfileContent() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Nombre</Label>
-                        <p className="text-sm font-medium text-gray-900">{user?.firstName}</p>
+                        <Label className="text-xs text-white/60">Nombre</Label>
+                        <p className="text-sm font-medium text-white">{user?.firstName}</p>
                       </div>
-
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Apellido</Label>
-                        <p className="text-sm font-medium text-gray-900">{user?.lastName}</p>
+                        <Label className="text-xs text-white/60">Apellido</Label>
+                        <p className="text-sm font-medium text-white">{user?.lastName}</p>
                       </div>
                     </div>
-
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Teléfono</Label>
-                        <p className="text-sm font-medium text-gray-900">
+                        <Label className="text-xs text-white/60">Teléfono</Label>
+                        <p className="text-sm font-medium text-white">
                           {user?.phoneNumber || 'No especificado'}
                         </p>
                       </div>
-
                       <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Usuario</Label>
-                        <p className="text-sm font-medium text-gray-900">
+                        <Label className="text-xs text-white/60">Usuario</Label>
+                        <p className="text-sm font-medium text-white">
                           {user?.username || 'No especificado'}
                         </p>
                       </div>
@@ -343,7 +372,7 @@ function ProfileContent() {
                   <form onSubmit={handleSubmit} className="space-y-3">
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label htmlFor="firstName" className="text-xs">
+                        <Label htmlFor="firstName" className="text-xs text-white/80">
                           Nombre *
                         </Label>
                         <Input
@@ -352,12 +381,11 @@ function ProfileContent() {
                           value={formData.firstName}
                           onChange={handleInputChange}
                           required
-                          className="border-2 border-purple-200 focus:border-purple-500 h-9 text-sm"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 h-9 text-sm focus:border-purple-500 focus:ring-purple-500/20"
                         />
                       </div>
-
                       <div className="space-y-1">
-                        <Label htmlFor="lastName" className="text-xs">
+                        <Label htmlFor="lastName" className="text-xs text-white/80">
                           Apellido *
                         </Label>
                         <Input
@@ -366,14 +394,13 @@ function ProfileContent() {
                           value={formData.lastName}
                           onChange={handleInputChange}
                           required
-                          className="border-2 border-purple-200 focus:border-purple-500 h-9 text-sm"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 h-9 text-sm focus:border-purple-500 focus:ring-purple-500/20"
                         />
                       </div>
                     </div>
-
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <Label htmlFor="phoneNumber" className="text-xs">
+                        <Label htmlFor="phoneNumber" className="text-xs text-white/80">
                           Teléfono *
                         </Label>
                         <Input
@@ -383,12 +410,11 @@ function ProfileContent() {
                           value={formData.phoneNumber}
                           onChange={handleInputChange}
                           required
-                          className="border-2 border-purple-200 focus:border-purple-500 h-9 text-sm"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 h-9 text-sm focus:border-purple-500 focus:ring-purple-500/20"
                         />
                       </div>
-
                       <div className="space-y-1">
-                        <Label htmlFor="username" className="text-xs">
+                        <Label htmlFor="username" className="text-xs text-white/80">
                           Usuario
                         </Label>
                         <Input
@@ -397,18 +423,17 @@ function ProfileContent() {
                           value={formData.username}
                           onChange={handleInputChange}
                           placeholder="@usuario"
-                          className="border-2 border-purple-200 focus:border-purple-500 h-9 text-sm"
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40 h-9 text-sm focus:border-purple-500 focus:ring-purple-500/20"
                         />
                       </div>
                     </div>
-
                     <div className="flex gap-2 justify-end pt-2">
                       <Button
                         type="button"
-                        variant="outline"
                         size="sm"
                         onClick={handleCancel}
                         disabled={isSaving}
+                        className="border border-white/30 bg-transparent text-white hover:bg-white/10"
                       >
                         Cancelar
                       </Button>
@@ -416,11 +441,11 @@ function ProfileContent() {
                         type="submit"
                         size="sm"
                         disabled={isSaving}
-                        className="bg-purple-600 hover:bg-purple-700"
+                        className="bg-purple-600 hover:bg-purple-700 text-white"
                       >
                         {isSaving ? (
                           <>
-                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></div>
+                            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2" />
                             Guardando...
                           </>
                         ) : (
@@ -430,66 +455,17 @@ function ProfileContent() {
                     </div>
                   </form>
                 )}
-              </div>
 
-              {/* Columna 2: Información de la Cuenta y Seguridad */}
-              <div className="space-y-4">
-                {/* Información de la Cuenta */}
+                <Separator className="bg-white/10" />
+
                 <div>
-                  <h3 className="text-lg font-bold text-purple-900 mb-3">
-                    Información de la Cuenta
-                  </h3>
-                  <div className="space-y-3 bg-gray-50 p-3 rounded-lg">
-                    <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Email (No editable)</Label>
-                      <p className="text-sm font-medium text-gray-900">{user?.email}</p>
-                      <p className="text-xs text-gray-500 italic">
-                        Contacta a soporte para cambiar tu email
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Tipo de Documento</Label>
-                        <p className="text-sm font-medium text-gray-900">{user?.documentType}</p>
-                      </div>
-
-                      <div className="space-y-1">
-                        <Label className="text-xs text-gray-600">Número de Documento</Label>
-                        <p className="text-sm font-medium text-gray-900">{user?.documentNumber}</p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <Label className="text-xs text-gray-600">Miembro desde</Label>
-                      <p className="text-sm font-medium text-gray-900">
-                        {user?.createdAt
-                          ? new Date(user.createdAt).toLocaleDateString('es-CO', {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })
-                          : 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Seguridad */}
-                <div>
-                  <h3 className="text-lg font-bold text-purple-900 mb-3">Seguridad</h3>
+                  <h2 className="text-lg font-bold text-white mb-3">Seguridad</h2>
                   <Button
                     onClick={() => showToast.info('Funcionalidad en desarrollo')}
-                    variant="outline"
                     size="sm"
-                    className="border-2 border-purple-200 hover:bg-purple-50 w-full"
+                    className="border border-white/30 bg-transparent text-white hover:bg-white/10 w-full"
                   >
-                    <svg
-                      className="w-4 h-4 mr-2"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
+                    <svg className="w-4 h-4 fill-none stroke-currentColor" viewBox="0 0 24 24">
                       <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -501,9 +477,48 @@ function ProfileContent() {
                   </Button>
                 </div>
               </div>
+
+              <div className="space-y-4">
+                <h2 className="text-lg font-bold text-white">Información de la Cuenta</h2>
+                <div className="space-y-3 bg-white/5 p-4 rounded-xl border border-white/10">
+                  <div className="space-y-1">
+                    <Label className="text-xs text-white/60">Email</Label>
+                    <p className="text-sm font-medium text-white">{user?.email}</p>
+                    <p className="text-xs text-white/40 italic">
+                      Contacto a soporte para cambiar tu email
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label className="text-xs text-white/60">Tipo de Documento</Label>
+                      <p className="text-sm font-medium text-white">{user?.documentType}</p>
+                    </div>
+                    <div className="space-y-1">
+                      <Label className="text-xs text-white/60">N° de Documento</Label>
+                      <p className="text-sm font-medium text-white">{user?.documentNumber}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <Label className="text-xs text-white/60">Miembro desde</Label>
+                    <p className="text-sm font-medium text-white">
+                      {user?.createdAt
+                        ? new Date(user.createdAt).toLocaleDateString('es-CO', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric',
+                          })
+                        : 'N/A'}
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>
+
+        <BetHistory />
       </div>
     </div>
   );

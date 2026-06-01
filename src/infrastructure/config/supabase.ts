@@ -33,11 +33,9 @@ export const SUPABASE_CONFIGURED = Boolean(
 export const supabase = SUPABASE_CONFIGURED
   ? createSupabaseClient(supabaseUrl!, supabaseAnonKey!, {
       auth: {
-        // Habilitar autoRefreshToken para que Supabase renueve tokens automáticamente
-        // Esto previene que sesiones válidas caduquen al recargar la página en producción.
         autoRefreshToken: true,
-        persistSession: true, // Mantener sesión en localStorage
-        detectSessionInUrl: true, // Detectar tokens en URL (para magic links/recovery)
+        persistSession: true,
+        detectSessionInUrl: true,
       },
     })
   : createSupabaseStub(

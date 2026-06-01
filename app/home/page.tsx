@@ -205,11 +205,13 @@ export default function HomePage() {
             <BettingBoard
               userBalance={user?.balance ?? 0}
               roundStatus={currentRound?.status || 'pending'}
+              roundId={currentRound?.id || null}
               gameSettings={gameSettings}
               userBets={userBets}
               totalBetInRound={totalBetInRound}
               isLoading={isPlacingBet}
               onPlaceBet={handlePlaceBet}
+              onRefreshBets={refreshBets}
             />
           </div>
         </div>

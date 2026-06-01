@@ -43,38 +43,19 @@ interface SessionTimeoutContextValue {
 
 const SessionTimeoutContext = createContext<SessionTimeoutContextValue | null>(null);
 
-/**
- * Obtiene el tiempo de expiración del token desde la sesión de Supabase
- * @returns Timestamp de expiración en milisegundos, o null si no hay sesión
- */
-async function getTokenExpirationTime(): Promise<number | null> {
-  try {
-    const {
-      data: { session },
-    } = await supabase.auth.getSession();
+function getSessionStartTime(): number | null {
+  if (typeof window === 'undefined') return null;
+  const stored = localStorage.getItem('session_start_time');
+  if (!stored) return null;
+  const parsed = parseInt(stored, 10);
+  return isNaN(parsed) ? null : parsed;
+}
 
-    if (!session) {
-      return null;
-    }
-
-    // expires_at está en segundos (Unix timestamp)
-    if (session.expires_at) {
-      const expiresAtMs = session.expires_at * 1000;
-
-      return expiresAtMs;
-    }
-
-    // Fallback: si no hay expires_at, calcular desde expires_in
-    if (session.expires_in) {
-      const expiresAtMs = Date.now() + session.expires_in * 1000;
-
-      return expiresAtMs;
-    }
-
-    return null;
-  } catch {
-    return null;
-  }
+function getTimeRemaining(): number {
+  const startTime = getSessionStartTime();
+  if (!startTime) return SESSION_CONFIG.SESSION_DURATION;
+  const elapsed = Date.now() - startTime;
+  return Math.max(0, SESSION_CONFIG.SESSION_DURATION - elapsed);
 }
 
 /**
@@ -97,8 +78,6 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
 
   // Referencia al intervalo del contador
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  // Referencia al timestamp de expiración del token
-  const expiresAtRef = useRef<number | null>(null);
   // Referencia a la última verificación remota para evitar llamadas frecuentes
   const lastCheckRef = useRef<number | null>(null);
   // Reintentos en caso de error o session === null. No forzar logout hasta agotar reintentos
@@ -111,22 +90,12 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
   /**
    * Inicializa o actualiza el tiempo de expiración desde el token
    */
-  const syncWithToken = useCallback(async () => {
-    const expiresAt = await getTokenExpirationTime();
+  const syncWithToken = useCallback(() => {
+    const remaining = getTimeRemaining();
+    setTimeRemaining(remaining);
 
-    if (expiresAt) {
-      expiresAtRef.current = expiresAt;
-      const remaining = Math.max(0, expiresAt - Date.now());
-      setTimeRemaining(remaining);
-
-      // Si ya estamos en zona de advertencia, mostrar el modal
-      if (
-        remaining <= SESSION_CONFIG.WARNING_TIME &&
-        remaining > 0 &&
-        !warningDismissedRef.current
-      ) {
-        setShowWarning(true);
-      }
+    if (remaining <= SESSION_CONFIG.WARNING_TIME && remaining > 0 && !warningDismissedRef.current) {
+      setShowWarning(true);
     }
   }, []);
 
@@ -155,13 +124,6 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
       }
 
       if (data.session) {
-        // Actualizar con el nuevo tiempo de expiración
-        if (data.session.expires_at) {
-          expiresAtRef.current = data.session.expires_at * 1000;
-          const remaining = Math.max(0, expiresAtRef.current - Date.now());
-          setTimeRemaining(remaining);
-        }
-
         setShowWarning(false);
         warningDismissedRef.current = false;
         setIsExtending(false);
@@ -243,15 +205,12 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
       setTimeRemaining(SESSION_CONFIG.SESSION_DURATION);
       setShowWarning(false);
       warningDismissedRef.current = false;
-      expiresAtRef.current = null;
       return;
     }
 
     // Crear intervalo para actualizar el contador
     timerRef.current = setInterval(async () => {
-      if (!expiresAtRef.current) return;
-
-      const remaining = Math.max(0, expiresAtRef.current - Date.now());
+      const remaining = getTimeRemaining();
       setTimeRemaining(remaining);
 
       // Mostrar advertencia cuando quedan 5 minutos (si no fue descartada)
@@ -344,9 +303,8 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     };
   }, [isAuthenticated, handleLogout]);
 
-  // Nota: Supabase maneja ahora auto-refresh de tokens (autoRefreshToken = true),
-  // por lo que la renovación automática puede ocurrir. extendSession() sigue
-  // disponible para renovar manualmente si es necesario.
+  // El timer usa session_start_time (tiempo de login real), no expires_at del token.
+  // Esto previene que autoRefreshToken renueve la sesión indefinidamente.
 
   const value: SessionTimeoutContextValue = {
     timeRemaining,

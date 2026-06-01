@@ -1,0 +1,102 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { supabase } from '@/src/infrastructure/config/supabase';
+import type { PlaceMultipleBetsResponse, MultipleBetItem } from '@/src/domain/entities/Bet';
+import { useAuthStore } from '@/lib/store/auth-store';
+import { showToast } from '@/lib/utils/toast';
+
+interface UsePlaceMultipleBetsReturn {
+  placeMultipleBets: (
+    bets: MultipleBetItem[],
+    roundId: string,
+  ) => Promise<PlaceMultipleBetsResponse>;
+  isLoading: boolean;
+}
+
+export function usePlaceMultipleBets(): UsePlaceMultipleBetsReturn {
+  const { user, setUser } = useAuthStore();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const placeMultipleBets = useCallback(
+    async (bets: MultipleBetItem[], roundId: string): Promise<PlaceMultipleBetsResponse> => {
+      if (!user?.id) {
+        showToast.error('Debes iniciar sesión para apostar');
+        return { success: false, error: 'Debes iniciar sesión para apostar' };
+      }
+
+      if (!roundId) {
+        showToast.error('No hay una ronda activa');
+        return { success: false, error: 'No hay una ronda activa' };
+      }
+
+      if (bets.length === 0) {
+        showToast.error('Debes seleccionar al menos un animal');
+        return { success: false, error: 'Debes seleccionar al menos un animal' };
+      }
+
+      setIsLoading(true);
+
+      try {
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) {
+          showToast.error('Sesión no encontrada');
+          return { success: false, error: 'Sesión no encontrada' };
+        }
+
+        const payload = { roundId, bets };
+        const response = await fetch('/api/bets/multiple', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sessionData.session.access_token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const text = await response.text();
+
+        if (!text || text.trim() === '') {
+          showToast.error(`Error del servidor: ${response.status} - Sin respuesta`);
+          return { success: false, error: `Error del servidor: ${response.status}` };
+        }
+
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch {
+          showToast.error(`Respuesta inválida del servidor: ${response.status}`);
+          return { success: false, error: `Respuesta inválida: ${response.status}` };
+        }
+
+        if (!response.ok || !result.success) {
+          showToast.error(result.error || 'Error al procesar las apuestas múltiples');
+          return {
+            success: false,
+            error: result.error || 'Error al procesar las apuestas múltiples',
+          };
+        }
+
+        if (result.newBalance !== undefined) {
+          setUser({ ...user, balance: result.newBalance });
+        }
+
+        const totalAmount = bets.length * bets[0].betAmount;
+        showToast.success(
+          `Apuestas múltiples de $${totalAmount.toFixed(2)} realizadas exitosamente`,
+        );
+
+        return result;
+      } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : 'Error inesperado';
+        showToast.error(errorMessage);
+        return { success: false, error: errorMessage };
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [user, setUser],
+  );
+
+  return { placeMultipleBets, isLoading };
+}

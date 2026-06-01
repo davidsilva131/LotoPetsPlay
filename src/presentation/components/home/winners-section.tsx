@@ -2,15 +2,16 @@
 
 import Image from 'next/image';
 import { useWinnersHistory } from '@/lib/hooks/use-winners-history';
+import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 export function WinnersSectionComponent() {
-  // Este endpoint no requiere autenticacion: consultamos `game_rounds` con la anon key.
-  const { winners, isLoading, error } = useWinnersHistory(10);
+  const isDesktop = useMediaQuery('(min-width: 768px)');
+  const { winners, isLoading, error } = useWinnersHistory(10, { enabled: isDesktop });
 
   return (
     <aside
-      className="w-full max-w-lg md:max-w-xl lg:w-152 lg:max-w-152"
+      className="hidden md:block w-full max-w-lg md:max-w-xl lg:w-152 lg:max-w-152"
       aria-labelledby="winners-title"
     >
       <Card className="bg-black/25 border-2 border-yellow-sun/80 backdrop-blur-sm">
