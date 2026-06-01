@@ -13,6 +13,10 @@ export interface WinnerRecord {
   created_at: string;
 }
 
+interface UseWinnersHistoryOptions {
+  enabled?: boolean;
+}
+
 interface UseWinnersHistoryReturn {
   winners: WinnerRecord[];
   isLoading: boolean;
@@ -22,7 +26,11 @@ interface UseWinnersHistoryReturn {
   refresh: () => void;
 }
 
-export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
+export function useWinnersHistory(
+  limit: number = 20,
+  options: UseWinnersHistoryOptions = {},
+): UseWinnersHistoryReturn {
+  const { enabled = true } = options;
   const [winners, setWinners] = useState<WinnerRecord[]>([]);
   const [pendingWinner, setPendingWinner] = useState<WinnerRecord | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -99,6 +107,12 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
   }, [fetchWinnersHistory]);
 
   useEffect(() => {
+    if (!enabled) {
+      setIsLoading(false);
+      setWinners([]);
+      return;
+    }
+
     loadingTimeoutRef.current = setTimeout(() => {
       setIsLoading(false);
       if (winnersRef.current.length === 0) {
@@ -162,7 +176,7 @@ export function useWinnersHistory(limit: number = 20): UseWinnersHistoryReturn {
         clearTimeout(loadingTimeoutRef.current);
       }
     };
-  }, [fetchWinnersHistory, transformToWinnerRecord, limit]);
+  }, [fetchWinnersHistory, transformToWinnerRecord, limit, enabled]);
 
   const addPendingWinner = useCallback(() => {
     if (pendingWinner) {
