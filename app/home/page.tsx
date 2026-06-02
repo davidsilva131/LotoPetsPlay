@@ -112,17 +112,7 @@ export default function HomePage() {
   // Mostrar loading mientras verifica sesión
   if (isLoading) {
     return (
-      <div className="min-h-screen relative overflow-hidden flex items-center justify-center">
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src="/backgrounds/Back-1.jpg"
-            alt="Background"
-            fill
-            className="object-cover"
-            priority
-            quality={100}
-          />
-        </div>
+      <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-gradient-subtle">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
           <p className="text-white text-lg">Verificando sesión...</p>
@@ -138,19 +128,7 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="min-h-screen relative overflow-hidden">
-        {/* Fondo con imagen */}
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src="/backgrounds/Back-1.jpg"
-            alt="Background"
-            fill
-            className="object-cover"
-            priority
-            quality={100}
-          />
-        </div>
-
+      <div className="min-h-screen relative overflow-hidden bg-gradient-subtle">
         {/* Navbar */}
         <Navbar />
 
