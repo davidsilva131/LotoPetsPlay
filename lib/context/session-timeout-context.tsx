@@ -145,7 +145,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
       setIsExtending(false);
       return false;
     }
-  }, []);
+  }, []); //eslint-disable-line react-hooks/exhaustive-deps
 
   /**
    * Descarta el modal de advertencia sin extender la sesión
