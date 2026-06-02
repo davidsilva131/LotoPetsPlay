@@ -143,7 +143,9 @@ export function useAuthSession() {
 
         if (event === 'SIGNED_IN') {
           const expiresAtMs = (session.expires_at ?? 0) * 1000;
-          localStorage.setItem('session_start_time', now.toString());
+          if (!localStorage.getItem('session_start_time')) {
+            localStorage.setItem('session_start_time', now.toString());
+          }
           localStorage.setItem('session_expires_at', expiresAtMs.toString());
         }
 

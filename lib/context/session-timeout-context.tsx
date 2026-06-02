@@ -66,7 +66,8 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
   const { isAuthenticated, logout } = useAuthStore();
 
   // Estado del tiempo restante (en ms)
-  const [timeRemaining, setTimeRemaining] = useState(SESSION_CONFIG.SESSION_DURATION);
+  // Inicializar desde localStorage para evitar flash de 30min en el primer render
+  const [timeRemaining, setTimeRemaining] = useState(() => getTimeRemaining());
   // Estado para mostrar el modal de advertencia
   const [showWarning, setShowWarning] = useState(false);
   // Estado para indicar si está extendiendo la sesión
@@ -126,6 +127,14 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
       if (data.session) {
         setShowWarning(false);
         warningDismissedRef.current = false;
+        // Actualizar session_start_time para reiniciar el timer de 30 min
+        // El token de Supabase se renueva automáticamente en la cookie
+        const now = Date.now();
+        localStorage.setItem('session_start_time', now.toString());
+        const newExpiresAt = (data.session.expires_at ?? 0) * 1000;
+        localStorage.setItem('session_expires_at', newExpiresAt.toString());
+        // Re-sincronizar el timer UI inmediatamente
+        syncWithToken();
         setIsExtending(false);
         return true;
       }
@@ -178,6 +187,22 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     const seconds = totalSeconds % 60;
     return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   }, []);
+
+  // Efecto para re-sincronizar cuando la pestaña vuelve a estar visible
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncWithToken();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isAuthenticated, syncWithToken]);
 
   // Efecto para sincronizar con el token al iniciar
   useEffect(() => {

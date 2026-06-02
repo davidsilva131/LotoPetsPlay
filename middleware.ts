@@ -33,9 +33,11 @@ export async function middleware(request: NextRequest) {
   );
 
   // Verificar autenticación para rutas protegidas
+  // Usar getUser() en vez de getSession() para validar el JWT contra Supabase
+  // getSession() solo lee la cookie localmente, getUser() valida la firma
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+  } = await supabase.auth.getUser();
 
   // Rutas protegidas que requieren autenticación en el middleware
   // Nota: /profile usa ProtectedRoute en el cliente, no necesita protección aquí
@@ -44,8 +46,8 @@ export async function middleware(request: NextRequest) {
     request.nextUrl.pathname.startsWith(route),
   );
 
-  // Si es una ruta protegida y no hay sesión, redirigir al inicio
-  if (isProtectedRoute && !session) {
+  // Si es una ruta protegida y no hay usuario válido, redirigir al inicio
+  if (isProtectedRoute && !user) {
     return NextResponse.redirect(new URL('/', request.url));
   }
 
