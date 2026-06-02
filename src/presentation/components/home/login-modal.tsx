@@ -124,7 +124,7 @@ export function LoginModal({
           <div className="space-y-5 py-4">
             <Input
               {...register('emailOrUsername')}
-              label="Email o Usuario"
+              label="Email"
               type="text"
               placeholder="usuario@ejemplo.com o tu_usuario"
               error={errors.emailOrUsername?.message}
