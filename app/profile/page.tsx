@@ -166,7 +166,7 @@ function ProfileContent() {
   }).format(balance);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-black via-gray-950 to-black">
+    <div className="relative min-h-screen bg-gradient-subtle">
       <Navbar />
 
       <div className="container mx-auto px-4 py-6 max-w-5xl">

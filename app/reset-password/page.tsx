@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { Session } from '@supabase/supabase-js';
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { PasswordInput } from '@/components/ui/password-input';
 import {
@@ -145,17 +144,7 @@ export default function ResetPasswordPage() {
   // Mostrar loading mientras verifica el token
   if (!isValidToken) {
     return (
-      <main className="min-h-screen relative overflow-hidden flex items-center justify-center p-4">
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src="/backgrounds/Back-1.jpg"
-            alt="Background"
-            fill
-            className="object-cover"
-            priority
-            quality={100}
-          />
-        </div>
+      <main className="min-h-screen relative overflow-hidden flex items-center justify-center p-4 bg-gradient-subtle">
         <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md text-center">
           <div className="w-16 h-16 bg-gradient-to-br from-[#483E8C] to-[#0052FF] rounded-full flex items-center justify-center mx-auto mb-4">
             <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
@@ -168,20 +157,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen relative overflow-hidden flex items-center justify-center p-4">
-      {/* Fondo */}
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src="/backgrounds/Back-1.jpg"
-          alt="Background"
-          fill
-          className="object-cover"
-          priority
-          quality={100}
-        />
-      </div>
-
-      {/* Card */}
+    <main className="min-h-screen relative overflow-hidden flex items-center justify-center p-4 bg-gradient-subtle">
       <div className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-6">

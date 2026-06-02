@@ -6,7 +6,6 @@ import { useAuthStore } from '@/lib/store/auth-store';
 import { StructuredData } from '@/presentation/components/seo/structured-data';
 import { generateOrganizationSchema } from '@/lib/seo';
 import { HeroSection, WinnersSection } from '@/presentation/components/home';
-import Image from 'next/image';
 
 export default function Home() {
   const router = useRouter();
@@ -36,7 +35,7 @@ export default function Home() {
       <StructuredData id="structured-data-org" data={organizationSchema} />
       <StructuredData id="structured-data-game" data={gameSchema} />
 
-      <main className="min-h-screen relative overflow-hidden">
+      <main className="min-h-screen relative overflow-hidden bg-gradient-subtle">
         <h1
           style={{
             position: 'absolute',
@@ -52,19 +51,6 @@ export default function Home() {
         >
           Loto Pets Play - Loteria de Animales Online
         </h1>
-        {/* Fondo con imagen */}
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src="/backgrounds/Back-1.jpg"
-            alt=""
-            aria-hidden="true"
-            fill
-            className="object-cover"
-            priority
-            quality={100}
-          />
-        </div>
-
         {/* Contenedor principal */}
         <div className="flex items-center justify-center min-h-screen px-4 py-10 sm:py-12">
           <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 w-full max-w-6xl">

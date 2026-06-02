@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ProtectedRoute } from '@/components/providers/protected-route';
 import { useAuthStore } from '@/lib/store/auth-store';
@@ -189,17 +188,7 @@ function RechargeContent() {
 
   if (successMessage) {
     return (
-      <div className="min-h-screen relative overflow-hidden">
-        <div className="absolute inset-0 -z-10">
-          <Image
-            src="/backgrounds/Back-1.jpg"
-            alt="Background"
-            fill
-            className="object-cover"
-            priority
-            quality={100}
-          />
-        </div>
+      <div className="min-h-screen relative overflow-hidden bg-gradient-subtle">
         <Navbar />
         <div className="flex items-center justify-center min-h-[calc(100vh-80px)] px-4">
           <div className="bg-white/95 backdrop-blur-sm rounded-2xl shadow-2xl border-2 border-green-300 p-8 max-w-md w-full text-center">
@@ -242,20 +231,7 @@ function RechargeContent() {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Fondo */}
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src="/backgrounds/Back-1.jpg"
-          alt="Background"
-          fill
-          className="object-cover"
-          priority
-          quality={100}
-        />
-        <div className="absolute inset-0 bg-black/40" />
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden bg-gradient-subtle">
       {/* Navbar */}
       <Navbar />
 

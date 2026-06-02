@@ -151,6 +151,13 @@
   body {
     @apply bg-background text-foreground;
   }
+  @supports (-webkit-touch-callout: none) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }
 
 /* Animaciones personalizadas para Jackpot */
@@ -250,4 +257,13 @@
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none; /* Chrome, Safari and Opera */
+}
+
+/* Gradiente sutil para páginas de usuario autenticado */
+.bg-gradient-subtle {
+  background-color: #000000;
+  background-image:
+    radial-gradient(ellipse at top right, rgba(3, 70, 177, 0.12), transparent 50%),
+    radial-gradient(ellipse at bottom left, rgba(72, 62, 140, 0.15), transparent 50%),
+    radial-gradient(ellipse at top left, rgba(253, 9, 8, 0.08), transparent 40%);
 }

@@ -13,13 +13,6 @@ import {
   TableHead,
   TableCell,
 } from '@/components/ui/table';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -75,7 +68,6 @@ export function BetHistory({ className }: Props) {
 
   const [filters, setFilters] = useState({
     animal: '',
-    isWinner: 'all',
     minAmount: '',
     maxAmount: '',
   });
@@ -100,7 +92,6 @@ export function BetHistory({ className }: Props) {
       });
 
       if (filters.animal) params.set('animal', filters.animal);
-      if (filters.isWinner !== 'all') params.set('isWinner', filters.isWinner);
       if (dateRange.from) params.set('dateFrom', format(dateRange.from, 'yyyy-MM-dd'));
       if (dateRange.to) params.set('dateTo', format(dateRange.to, 'yyyy-MM-dd'));
       if (filters.minAmount) params.set('minAmount', filters.minAmount);
@@ -150,7 +141,6 @@ export function BetHistory({ className }: Props) {
   const handleClearFilters = () => {
     setFilters({
       animal: '',
-      isWinner: 'all',
       minAmount: '',
       maxAmount: '',
     });
@@ -160,13 +150,6 @@ export function BetHistory({ className }: Props) {
 
   const formatNumber = (num: number) => {
     return new Intl.NumberFormat('es-CO').format(num);
-  };
-
-  const getGainLoss = (bet: BetHistoryItem) => {
-    if (bet.isWinner) {
-      return { value: bet.payoutAmount, isWinner: true };
-    }
-    return { value: bet.betAmount, isWinner: false };
   };
 
   const getPageNumbers = () => {
@@ -271,33 +254,9 @@ export function BetHistory({ className }: Props) {
               handleFilterChange('maxAmount', '');
             }}
           />
-
-          <div className="space-y-1">
-            <Label className="text-xs text-white/60">Resultado</Label>
-            <Select
-              value={filters.isWinner}
-              onValueChange={(value) => handleFilterChange('isWinner', value)}
-            >
-              <SelectTrigger className="bg-black/30 border-white/20 text-white text-xs h-9 [&>span]:text-white">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent className="bg-gray-900 border-white/20 text-white">
-                <SelectItem value="all" className="text-white focus:bg-white/10 focus:text-white">
-                  Todos
-                </SelectItem>
-                <SelectItem value="true" className="text-white focus:bg-white/10 focus:text-white">
-                  Ganó
-                </SelectItem>
-                <SelectItem value="false" className="text-white focus:bg-white/10 focus:text-white">
-                  Perdió
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </div>
 
         {(filters.animal !== '' ||
-          filters.isWinner !== 'all' ||
           filters.minAmount !== '' ||
           filters.maxAmount !== '' ||
           dateRange.from !== undefined ||
@@ -336,10 +295,10 @@ export function BetHistory({ className }: Props) {
                       Animal
                     </TableHead>
                     <TableHead className="text-white/90 text-xs md:text-sm font-semibold py-3 md:py-4 px-3 md:px-6 text-center">
-                      Monto Apostado
+                      Monto
                     </TableHead>
                     <TableHead className="text-white/90 text-xs md:text-sm font-semibold py-3 md:py-4 px-3 md:px-6 text-center">
-                      Ganancia/Perdida
+                      Ganancia Potencial
                     </TableHead>
                     <TableHead className="text-white/90 text-xs md:text-sm font-semibold py-3 md:py-4 px-3 md:px-6">
                       Fecha
@@ -347,30 +306,22 @@ export function BetHistory({ className }: Props) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {bets.map((bet) => {
-                    const gainLoss = getGainLoss(bet);
-                    return (
-                      <TableRow key={bet.id} className="border-white/10 hover:bg-white/5">
-                        <TableCell className="text-white text-sm md:text-base font-medium py-3 md:py-4 px-3 md:px-6">
-                          {bet.animalName}
-                        </TableCell>
-                        <TableCell className="text-white text-sm md:text-base text-center py-3 md:py-4 px-3 md:px-6">
-                          {formatNumber(bet.betAmount)}
-                        </TableCell>
-                        <TableCell
-                          className={`text-sm md:text-base text-center font-semibold py-3 md:py-4 px-3 md:px-6 ${
-                            gainLoss.isWinner ? 'text-green-400' : 'text-red-400'
-                          }`}
-                        >
-                          {gainLoss.isWinner ? '+' : '-'}
-                          {formatNumber(gainLoss.value)}
-                        </TableCell>
-                        <TableCell className="text-white text-sm md:text-base py-3 md:py-4 px-3 md:px-6">
-                          {format(new Date(bet.createdAt), 'dd/MM/yyyy HH:mm', { locale: es })}
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
+                  {bets.map((bet) => (
+                    <TableRow key={bet.id} className="border-white/10 hover:bg-white/5">
+                      <TableCell className="text-white text-sm md:text-base font-medium py-3 md:py-4 px-3 md:px-6">
+                        {bet.animalNumber} - {bet.animalName}
+                      </TableCell>
+                      <TableCell className="text-white text-sm md:text-base text-center py-3 md:py-4 px-3 md:px-6">
+                        ${formatNumber(bet.betAmount)}
+                      </TableCell>
+                      <TableCell className="text-green-400 text-sm md:text-base text-center py-3 md:py-4 px-3 md:px-6">
+                        ${formatNumber(bet.potentialWin)}
+                      </TableCell>
+                      <TableCell className="text-white text-sm md:text-base py-3 md:py-4 px-3 md:px-6">
+                        {format(new Date(bet.createdAt), 'dd/MM/yyyy HH:mm', { locale: es })}
+                      </TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
             </div>

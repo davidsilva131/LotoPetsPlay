@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Image from 'next/image';
 import { Navbar } from '@/components/home/navbar';
 import { Button } from '@/components/ui/button';
 
@@ -22,20 +21,7 @@ export function RechargeSuccessClient() {
   }, [countdown, router]);
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      <div className="absolute inset-0 -z-10">
-        <Image
-          src="/backgrounds/Back-1.jpg"
-          alt=""
-          aria-hidden="true"
-          fill
-          className="object-cover"
-          priority
-          quality={100}
-        />
-        <div className="absolute inset-0 bg-black/40" />
-      </div>
-
+    <div className="min-h-screen relative overflow-hidden bg-gradient-subtle">
       <Navbar />
 
       <div className="flex items-center justify-center min-h-[calc(100vh-80px)] px-4">

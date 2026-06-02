@@ -24,16 +24,12 @@ export const useAuthStore = create<AuthState>()((set) => ({
     }),
 
   logout: () => {
+    // Tokens de Supabase ahora están en cookies httpOnly (manejadas por @supabase/ssr)
+    // No necesitamos limpiarlos manualmente - Supabase lo hace automáticamente con signOut()
     if (typeof window !== 'undefined') {
-      localStorage.removeItem('supabase-auth-token');
+      // Solo limpiar session_start_time/expires_at (timer UI, no son sensibles)
       localStorage.removeItem('session_start_time');
       localStorage.removeItem('session_expires_at');
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const key = localStorage.key(i);
-        if (key?.startsWith('sb-') && key.endsWith('-auth-token')) {
-          localStorage.removeItem(key);
-        }
-      }
     }
     set({
       user: null,
