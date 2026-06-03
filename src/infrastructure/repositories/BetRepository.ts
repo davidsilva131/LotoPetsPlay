@@ -188,7 +188,7 @@ export class BetRepository implements IBetRepository {
     const { page, limit, animal, isWinner, dateFrom, dateTo, minAmount, maxAmount } = filters;
     const offset = (page - 1) * limit;
 
-    let query = supabaseAdmin
+    let query = getSupabaseAdmin()
       .from('bets')
       .select('*', { count: 'exact' })
       .eq('user_id', userId)
