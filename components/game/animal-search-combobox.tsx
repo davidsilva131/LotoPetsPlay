@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { ANIMALS } from '@/lib/data/animals';
 import type { Bet } from '@/src/domain/entities/Bet';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -39,10 +39,12 @@ export function AnimalSearchCombobox({
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
 
-  const filteredAnimals = ANIMALS.filter((animal) => {
+  const filteredAnimals = useMemo(() => {
     const searchLower = search.toLowerCase();
-    return animal.name.toLowerCase().includes(searchLower) || animal.number.includes(search);
-  });
+    return ANIMALS.filter(
+      (animal) => animal.name.toLowerCase().includes(searchLower) || animal.number.includes(search),
+    );
+  }, [search]);
 
   const getExistingBet = (animalNumber: string) => {
     return existingBets.find((bet) => bet.animalNumber === animalNumber);
@@ -62,7 +64,10 @@ export function AnimalSearchCombobox({
     return selectedAnimals?.has(animalNumber) ?? false;
   };
 
-  const selectedAnimalsArray = selectedAnimals ? Array.from(selectedAnimals.values()) : [];
+  const selectedAnimalsArray = useMemo(
+    () => (selectedAnimals ? Array.from(selectedAnimals.values()) : []),
+    [selectedAnimals],
+  );
 
   return (
     <div className="w-full">

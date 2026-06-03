@@ -1,7 +1,7 @@
 ﻿'use client';
 
-import { useEffect, useRef, useState, useCallback } from 'react';
-import Image from 'next/image';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+
 import { ANIMALS, type Animal } from '@/lib/data/animals';
 
 interface AnimalRouletteProps {
@@ -29,6 +29,9 @@ export function AnimalRoulette({
   const findTargetIndex = useCallback((animal: Animal): number => {
     return ANIMALS.findIndex((a) => a.number === animal.number);
   }, []);
+
+  const items = useMemo(() => Array(10).fill(ANIMALS).flat(), []);
+  const initialOffset = ANIMALS.length * TOTAL_ITEM_WIDTH * 3;
 
   useEffect(() => {
     const updateWidth = () => {
@@ -127,9 +130,6 @@ export function AnimalRoulette({
     );
   }
 
-  const items = Array(10).fill(ANIMALS).flat();
-  const initialOffset = ANIMALS.length * TOTAL_ITEM_WIDTH * 3;
-
   return (
     <div className="relative w-full overflow-hidden py-6">
       <div className="absolute top-0 left-1/2 transform -translate-x-1/2 z-20">
@@ -168,12 +168,11 @@ export function AnimalRoulette({
 
             <div className="relative z-10 flex items-center justify-center w-full h-full">
               <div className="transform group-hover:scale-110 transition-transform w-24 h-24 relative">
-                <Image
+                <img
                   src={animal.image}
                   alt={animal.name}
-                  fill
-                  className="object-contain"
-                  sizes="96px"
+                  className="absolute inset-0 w-full h-full object-contain"
+                  loading="lazy"
                 />
               </div>
             </div>

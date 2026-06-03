@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { betRepository } from '@/src/infrastructure/repositories/BetRepository';
 import type { Bet, PlaceBetResponse, GameSettings } from '@/src/domain/entities/Bet';
@@ -22,7 +22,10 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
   const [isLoading, setIsLoading] = useState(false);
   const [gameSettings, setGameSettings] = useState<GameSettings | null>(null);
 
-  const totalBetInRound = userBets.reduce((sum, bet) => sum + bet.betAmount, 0);
+  const totalBetInRound = useMemo(
+    () => userBets.reduce((sum, bet) => sum + bet.betAmount, 0),
+    [userBets],
+  );
 
   useEffect(() => {
     const loadSettings = async () => {

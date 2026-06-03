@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useRouter } from 'next/navigation';
@@ -52,18 +52,22 @@ export function Navbar() {
 
   // Formatear saldo
   const balance = user?.balance || 0;
-  const formattedBalance = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(balance);
+  const formattedBalance = useMemo(
+    () =>
+      new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(balance),
+    [balance],
+  );
 
-  const getInitials = () => {
+  const getInitials = useCallback(() => {
     const first = user?.firstName?.charAt(0) || '';
     const last = user?.lastName?.charAt(0) || '';
     return `${first}${last}`.toUpperCase() || 'U';
-  };
+  }, [user?.firstName, user?.lastName]);
 
   return (
     <nav className="w-full shadow-lg relative z-50 bg-white/5 backdrop-blur-md border-b border-white/10">

@@ -190,7 +190,6 @@ export function useGameRound(): UseGameRoundReturn {
         const endTime = new Date(currentRound.end_time).getTime();
         const now = Date.now();
         const remaining = Math.max(0, Math.floor((endTime - now) / 1000));
-
         return remaining;
       }
 
@@ -200,7 +199,6 @@ export function useGameRound(): UseGameRoundReturn {
         const expectedEndTime = startTime + roundDuration;
         const now = Date.now();
         const remaining = Math.max(0, Math.floor((expectedEndTime - now) / 1000));
-
         return remaining;
       }
 
@@ -215,24 +213,35 @@ export function useGameRound(): UseGameRoundReturn {
       }
 
       const remaining = Math.max(0, Math.floor((nextRound.getTime() - now.getTime()) / 1000));
-
       return remaining;
     };
 
     const initialRemaining = calculateTimeRemaining();
     setTimeRemaining(initialRemaining);
 
-    const interval = setInterval(async () => {
+    const tick = () => {
+      if (document.visibilityState === 'hidden') return;
       const remaining = calculateTimeRemaining();
       setTimeRemaining(remaining);
+    };
+
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [currentRound?.end_time, currentRound?.start_time]);
+
+  useEffect(() => {
+    const checkFinish = async () => {
+      if (!currentRound?.end_time) return;
+
+      const endTime = new Date(currentRound.end_time).getTime();
+      const now = Date.now();
 
       if (
-        remaining === 0 &&
+        endTime <= now &&
         !hasCalledFinish &&
         (currentRound?.status === 'betting' || currentRound?.status === 'active')
       ) {
         setHasCalledFinish(true);
-
         try {
           const { error } = await supabase.rpc('check_and_finish_round');
           if (error) {
@@ -243,13 +252,15 @@ export function useGameRound(): UseGameRoundReturn {
         }
       }
 
-      if (remaining > 0 && hasCalledFinish) {
+      if (endTime > now && hasCalledFinish) {
         setHasCalledFinish(false);
       }
-    }, 1000);
+    };
 
+    checkFinish();
+    const interval = setInterval(checkFinish, 1000);
     return () => clearInterval(interval);
-  }, [currentRound?.end_time, currentRound?.start_time, currentRound?.status, hasCalledFinish]);
+  }, [currentRound?.end_time, currentRound?.status, hasCalledFinish]);
 
   const resetSpin = useCallback(() => {
     setShouldSpin(false);

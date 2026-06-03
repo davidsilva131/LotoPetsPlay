@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import Image from 'next/image';
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { Animal } from '@/lib/data/animals';
 
@@ -83,12 +83,10 @@ export function WinnerModal({ isOpen, onClose, winningAnimal }: WinnerModalProps
 
             {/* Animal icon */}
             <div className="relative w-40 h-40 animate-bounce-slow">
-              <Image
+              <img
                 src={winningAnimal.image}
                 alt={winningAnimal.name}
-                fill
-                className="object-contain"
-                sizes="160px"
+                className="absolute inset-0 w-full h-full object-contain"
               />
             </div>
           </div>
