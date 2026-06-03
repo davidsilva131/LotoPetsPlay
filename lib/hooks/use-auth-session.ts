@@ -40,6 +40,7 @@ export function useAuthSession() {
 
   const isRecoveryModeRef = useRef(false);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const initialSessionProcessedRef = useRef(false);
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURED) {
@@ -48,7 +49,9 @@ export function useAuthSession() {
     }
 
     loadingTimeoutRef.current = setTimeout(() => {
-      setLoading(false);
+      if (!initialSessionProcessedRef.current) {
+        setLoading(false);
+      }
     }, 10000);
 
     const isRecoveryFlow = isPasswordRecoveryFlow();
@@ -56,16 +59,40 @@ export function useAuthSession() {
       isRecoveryModeRef.current = true;
     }
 
-    const checkSession = async () => {
+    const clearLoadingTimeout = () => {
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+        loadingTimeoutRef.current = null;
+      }
+    };
+
+    const fetchProfileAndSetUser = async (session: Session) => {
+      const basicUser = buildUserFromSession(session);
       try {
-        setLoading(true);
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
 
-        if (isRecoveryFlow || isRecoveryModeRef.current) {
-          setLoading(false);
-          return;
-        }
+        const fullUser = profile
+          ? {
+              ...basicUser,
+              username: profile.username,
+              profileImage: profile.avatar_url,
+              balance: profile.balance || 0,
+            }
+          : basicUser;
 
-        let session = null;
+        setUser(fullUser);
+      } catch {
+        setUser(basicUser);
+      }
+    };
+
+    const checkSessionFallback = async () => {
+      try {
+        let session: Session | null = null;
 
         try {
           const controller = new AbortController();
@@ -93,22 +120,17 @@ export function useAuthSession() {
             }
           }
         } catch {
-          // API call failed - ignore and try browser client below
+          // API call failed
         }
 
         if (!session) {
           try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 5000);
-
             const result = await supabase.auth.getSession();
-            clearTimeout(timeoutId);
-
             if (result.data.session) {
               session = result.data.session;
             }
           } catch {
-            // getSession failed - ignore
+            // getSession failed
           }
         }
 
@@ -116,52 +138,28 @@ export function useAuthSession() {
           try {
             const userResult = await supabase.auth.getUser();
             if (userResult.data.user) {
-              session = { user: userResult.data.user, expires_at: Date.now() + 3600000 } as Session;
+              session = {
+                user: userResult.data.user,
+                expires_at: Date.now() + 3600000,
+              } as Session;
             }
           } catch {
-            // getUser also failed
+            // getUser failed
           }
         }
 
         if (session?.user) {
-          const basicUser = buildUserFromSession(session);
-
-          // Fetch profile data BEFORE setting user, so avatar is available immediately
-          try {
-            const { data: profile } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', session.user.id)
-              .single();
-
-            const fullUser = profile
-              ? {
-                  ...basicUser,
-                  username: profile.username,
-                  profileImage: profile.avatar_url,
-                  balance: profile.balance || 0,
-                }
-              : basicUser;
-
-            setUser(fullUser);
-          } catch {
-            setUser(basicUser);
-          }
+          await fetchProfileAndSetUser(session);
         } else {
           logout();
         }
       } catch {
-        // Silently fail
+        logout();
       } finally {
-        if (loadingTimeoutRef.current) {
-          clearTimeout(loadingTimeoutRef.current);
-          loadingTimeoutRef.current = null;
-        }
+        clearLoadingTimeout();
         setLoading(false);
       }
     };
-
-    checkSession();
 
     const {
       data: { subscription },
@@ -179,22 +177,11 @@ export function useAuthSession() {
         }
       }
 
-      if (event === 'INITIAL_SESSION' && !session?.user) {
-        return;
-      }
+      if (event === 'INITIAL_SESSION') {
+        initialSessionProcessedRef.current = true;
 
-      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
-        const now = Date.now();
-
-        if (event === 'SIGNED_IN') {
-          const expiresAtMs = (session.expires_at ?? 0) * 1000;
-          if (!localStorage.getItem('session_start_time')) {
-            localStorage.setItem('session_start_time', now.toString());
-          }
-          localStorage.setItem('session_expires_at', expiresAtMs.toString());
-        }
-
-        if (event === 'INITIAL_SESSION') {
+        if (session?.user) {
+          const now = Date.now();
           if (!localStorage.getItem('session_start_time')) {
             localStorage.setItem('session_start_time', now.toString());
           }
@@ -202,30 +189,23 @@ export function useAuthSession() {
             const expiresAtMs = (session.expires_at ?? 0) * 1000;
             localStorage.setItem('session_expires_at', expiresAtMs.toString());
           }
+          await fetchProfileAndSetUser(session);
+          clearLoadingTimeout();
+          setLoading(false);
+        } else {
+          await checkSessionFallback();
         }
+        return;
+      }
 
-        const basicUser = buildUserFromSession(session);
-
-        try {
-          const { data: profile } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', session.user.id)
-            .single();
-
-          const fullUser = profile
-            ? {
-                ...basicUser,
-                username: profile.username,
-                profileImage: profile.avatar_url,
-                balance: profile.balance || 0,
-              }
-            : basicUser;
-
-          setUser(fullUser);
-        } catch {
-          setUser(basicUser);
+      if (event === 'SIGNED_IN' && session?.user) {
+        const now = Date.now();
+        const expiresAtMs = (session.expires_at ?? 0) * 1000;
+        if (!localStorage.getItem('session_start_time')) {
+          localStorage.setItem('session_start_time', now.toString());
         }
+        localStorage.setItem('session_expires_at', expiresAtMs.toString());
+        await fetchProfileAndSetUser(session);
       } else if (event === 'SIGNED_OUT') {
         isRecoveryModeRef.current = false;
         logout();
@@ -235,10 +215,7 @@ export function useAuthSession() {
     });
 
     return () => {
-      if (loadingTimeoutRef.current) {
-        clearTimeout(loadingTimeoutRef.current);
-        loadingTimeoutRef.current = null;
-      }
+      clearLoadingTimeout();
       subscription.unsubscribe();
     };
   }, [setUser, logout, setLoading]);
