@@ -49,7 +49,7 @@ export function useAuthSession() {
 
     loadingTimeoutRef.current = setTimeout(() => {
       setLoading(false);
-    }, 20000);
+    }, 10000);
 
     const isRecoveryFlow = isPasswordRecoveryFlow();
     if (isRecoveryFlow) {
@@ -123,6 +123,10 @@ export function useAuthSession() {
         if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
           return;
         }
+      }
+
+      if (event === 'INITIAL_SESSION' && !session?.user) {
+        return;
       }
 
       if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
