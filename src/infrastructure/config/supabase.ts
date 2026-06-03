@@ -30,25 +30,71 @@ export const SUPABASE_CONFIGURED = Boolean(
   supabaseUrl && supabaseAnonKey && isValidHttpUrl(supabaseUrl),
 );
 
-export const supabase = SUPABASE_CONFIGURED
-  ? createBrowserClient(supabaseUrl!, supabaseAnonKey!)
-  : createSupabaseStub(
+// Lazy browser client - solo se crea cuando se necesita en el browser
+// Evita que se evalúe durante SSR en Cloudflare Workers donde no existe document
+let _supabaseClient: SupabaseClient | null = null;
+
+function getBrowserClient(): SupabaseClient {
+  if (_supabaseClient) return _supabaseClient;
+
+  if (!SUPABASE_CONFIGURED) {
+    return createSupabaseStub(
       !supabaseUrl
         ? 'NEXT_PUBLIC_SUPABASE_URL is missing'
         : !supabaseAnonKey
           ? 'NEXT_PUBLIC_SUPABASE_ANON_KEY is missing'
           : 'NEXT_PUBLIC_SUPABASE_URL must be a valid http(s) URL',
     );
+  }
 
-// Cliente admin para operaciones server-side (bypasea RLS)
-// Usa createServerClient porque necesita cookie adapter para server-side
-export const supabaseAdmin = SUPABASE_CONFIGURED
-  ? (() => {
-      // Solo para server-side - necesita cookie adapter
-      // En la práctica esto se usa en API routes con cookie adapter
-      return createBrowserClient(supabaseUrl!, supabaseServiceRoleKey!);
-    })()
-  : createSupabaseStub('SUPABASE_SERVICE_ROLE_KEY is missing');
+  _supabaseClient = createBrowserClient(supabaseUrl!, supabaseAnonKey!);
+  return _supabaseClient;
+}
+
+// Proxy que redirige todas las propiedades al cliente lazy
+// Mantiene compatibilidad con código que importa `supabase` directamente
+export const supabase = new Proxy({} as SupabaseClient, {
+  get(_target, prop: string | symbol) {
+    const client = getBrowserClient();
+    const value = (client as unknown as Record<string | symbol, unknown>)[prop];
+    if (typeof value === 'function') {
+      return value.bind(client);
+    }
+    return value;
+  },
+});
+
+// Lazy admin client - solo para server-side (API routes)
+// Nunca debe llegar al browser porque expone la service-role key
+let _supabaseAdmin: SupabaseClient | null = null;
+
+export function getSupabaseAdmin(): SupabaseClient {
+  if (_supabaseAdmin) return _supabaseAdmin;
+
+  if (!SUPABASE_CONFIGURED) {
+    return createSupabaseStub('Supabase not configured');
+  }
+
+  if (!supabaseServiceRoleKey) {
+    return createSupabaseStub('SUPABASE_SERVICE_ROLE_KEY is missing');
+  }
+
+  _supabaseAdmin = createBrowserClient(supabaseUrl!, supabaseServiceRoleKey!);
+  return _supabaseAdmin;
+}
+
+// Deprecated: usar getSupabaseAdmin() directamente en su lugar
+// Mantenemos este export para compatibilidad con código existente que ya importa supabaseAdmin
+export const supabaseAdmin = new Proxy({} as SupabaseClient, {
+  get(_target, prop: string | symbol) {
+    const client = getSupabaseAdmin();
+    const value = (client as unknown as Record<string | symbol, unknown>)[prop];
+    if (typeof value === 'function') {
+      return value.bind(client);
+    }
+    return value;
+  },
+});
 
 // Helper para crear cliente server-side con cookie adapter
 export function createServerClientWithCookies(cookies: {
@@ -89,4 +135,4 @@ export function createAdminClientWithCookies(cookies: {
 }
 
 // Función helper para crear cliente en componentes (legacy, mantener compatibilidad)
-export const createClient = () => supabase;
+export const createClient = () => getBrowserClient();
