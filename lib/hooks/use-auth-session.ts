@@ -107,7 +107,7 @@ export function useAuthSession() {
             if (result.data.session) {
               session = result.data.session;
             }
-          } catch (_err) {
+          } catch {
             // getSession failed - ignore
           }
         }
@@ -118,7 +118,7 @@ export function useAuthSession() {
             if (userResult.data.user) {
               session = { user: userResult.data.user, expires_at: Date.now() + 3600000 } as Session;
             }
-          } catch (_err) {
+          } catch {
             // getUser also failed
           }
         }
@@ -186,26 +186,22 @@ export function useAuthSession() {
       if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION') && session?.user) {
         const now = Date.now();
 
-        if (event === 'INITIAL_SESSION') {
-          const existingStartTime = localStorage.getItem('session_start_time');
-          if (existingStartTime) {
-            const startTime = parseInt(existingStartTime, 10);
-            const SESSION_DURATION = 30 * 60 * 1000;
-            const elapsed = now - startTime;
-
-            if (elapsed >= SESSION_DURATION) {
-              logout();
-              return;
-            }
-          }
-        }
-
         if (event === 'SIGNED_IN') {
           const expiresAtMs = (session.expires_at ?? 0) * 1000;
           if (!localStorage.getItem('session_start_time')) {
             localStorage.setItem('session_start_time', now.toString());
           }
           localStorage.setItem('session_expires_at', expiresAtMs.toString());
+        }
+
+        if (event === 'INITIAL_SESSION') {
+          if (!localStorage.getItem('session_start_time')) {
+            localStorage.setItem('session_start_time', now.toString());
+          }
+          if (!localStorage.getItem('session_expires_at')) {
+            const expiresAtMs = (session.expires_at ?? 0) * 1000;
+            localStorage.setItem('session_expires_at', expiresAtMs.toString());
+          }
         }
 
         const basicUser = buildUserFromSession(session);
