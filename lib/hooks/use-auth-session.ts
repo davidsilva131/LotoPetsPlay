@@ -66,27 +66,60 @@ export function useAuthSession() {
         }
 
         let session = null;
-        let sessionError = null;
 
         try {
-          const result = await supabase.auth.getSession();
-          session = result.data.session;
-          sessionError = result.error;
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+
+          const response = await fetch('/api/auth/session', {
+            credentials: 'include',
+            signal: controller.signal,
+          });
+
+          clearTimeout(timeoutId);
+
+          if (response.ok) {
+            const data = await response.json();
+            if (data.authenticated && data.user) {
+              session = {
+                user: {
+                  id: data.user.id,
+                  email: data.user.email,
+                  created_at: data.user.created_at,
+                  user_metadata: {},
+                },
+                expires_at: Date.now() + 3600000,
+              } as unknown as Session;
+            }
+          }
         } catch {
-          sessionError = 'Network error';
+          // API call failed - ignore and try browser client below
         }
 
-        if (sessionError) {
+        if (!session) {
+          try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+            const result = await supabase.auth.getSession();
+            clearTimeout(timeoutId);
+
+            if (result.data.session) {
+              session = result.data.session;
+            }
+          } catch (_err) {
+            // getSession failed - ignore
+          }
+        }
+
+        if (!session) {
           try {
             const userResult = await supabase.auth.getUser();
             if (userResult.data.user) {
-              session = {
-                user: userResult.data.user,
-                expires_at: userResult.data.user.id ? Date.now() + 3600000 : 0,
-              } as Session;
+              session = { user: userResult.data.user, expires_at: Date.now() + 3600000 } as Session;
             }
-          } catch {
-            // Fallback failed too
+          } catch (_err) {
+            // getUser also failed
           }
         }
 
