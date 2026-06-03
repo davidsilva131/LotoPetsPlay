@@ -1,4 +1,4 @@
-import { supabaseAdmin } from '../config/supabase';
+import { getSupabaseAdmin } from '../config/supabase';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 import type {
   Bet,
@@ -15,7 +15,7 @@ import type {
 export class BetRepository implements IBetRepository {
   async placeBet(request: PlaceBetRequest): Promise<PlaceBetResponse> {
     try {
-      const { data, error } = await supabaseAdmin.rpc('place_bet', {
+      const { data, error } = await getSupabaseAdmin().rpc('place_bet', {
         p_user_id: request.userId,
         p_round_id: request.roundId,
         p_animal_number: request.animalNumber,
@@ -63,7 +63,7 @@ export class BetRepository implements IBetRepository {
 
   async getUserBetsForRound(userId: string, roundId: string): Promise<Bet[]> {
     try {
-      const { data, error } = await supabaseAdmin.rpc('get_user_bets_for_round', {
+      const { data, error } = await getSupabaseAdmin().rpc('get_user_bets_for_round', {
         p_user_id: userId,
         p_round_id: roundId,
       });
@@ -95,7 +95,7 @@ export class BetRepository implements IBetRepository {
 
   async getGameSettings(): Promise<GameSettings> {
     try {
-      const { data, error } = await supabaseAdmin.from('game_settings').select('key, value');
+      const { data, error } = await getSupabaseAdmin().from('game_settings').select('key, value');
 
       if (error) {
         return this.getDefaultSettings();
@@ -126,7 +126,7 @@ export class BetRepository implements IBetRepository {
 
   async placeMultipleBets(request: PlaceMultipleBetsRequest): Promise<PlaceMultipleBetsResponse> {
     try {
-      const { data, error } = await supabaseAdmin.rpc('place_multiple_bets', {
+      const { data, error } = await getSupabaseAdmin().rpc('place_multiple_bets', {
         p_user_id: request.userId,
         p_round_id: request.roundId,
         p_bets: request.bets,

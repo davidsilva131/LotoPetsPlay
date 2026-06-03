@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/src/infrastructure/config/supabase';
+import { getSupabaseAdmin } from '@/src/infrastructure/config/supabase';
 import { betHistoryFiltersSchema } from '@/lib/validations/bet.schema';
 import { betRepository } from '@/src/infrastructure/repositories/BetRepository';
 
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
 
     let userId: string;
     try {
-      const { data: userData, error: userError } = await supabaseAdmin.auth.getUser(token);
+      const { data: userData, error: userError } = await getSupabaseAdmin().auth.getUser(token);
       if (userError || !userData?.user) {
         return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
       }

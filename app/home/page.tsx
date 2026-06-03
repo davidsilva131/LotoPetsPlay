@@ -99,6 +99,15 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    if (isLoading) {
+      const timeout = setTimeout(() => {
+        useAuthStore.getState().setLoading(false);
+      }, 5000);
+      return () => clearTimeout(timeout);
+    }
+  }, [isLoading]);
+
+  useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.replace('/');
     }

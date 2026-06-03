@@ -79,11 +79,6 @@ class RateLimiter {
 // Singleton para uso global
 export const rateLimiter = new RateLimiter();
 
-// Limpiar registros expirados cada 10 minutos
-if (typeof window !== 'undefined') {
-  setInterval(() => rateLimiter.cleanup(), 10 * 60 * 1000);
-}
-
 /**
  * Helper para obtener un identificador único del cliente
  * En producción, considera usar la IP real del servidor
