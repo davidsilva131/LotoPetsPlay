@@ -31,50 +31,8 @@ class AuthLogger {
    * Registra un evento de autenticación
    * En producción, esto debería enviarse a un servicio de logging como Sentry, LogRocket, etc.
    */
-  async log(data: AuthLogData): Promise<void> {
-    const logEntry = {
-      ...data,
-      timestamp: new Date().toISOString(),
-      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'unknown',
-      // No incluir información sensible como contraseñas o tokens
-    };
-
-    // En desarrollo, log a consola
-    if (process.env.NODE_ENV === 'development') {
-      // Development logging placeholder
-    }
-
-    // En producción, enviar a servicio de logging
-    if (process.env.NODE_ENV === 'production') {
-      try {
-        // Aquí integrarías con un servicio real de logging
-        // Ejemplo: await fetch('/api/logs', { method: 'POST', body: JSON.stringify(logEntry) })
-
-        // Por ahora, solo guardamos en localStorage para análisis
-        this.saveToLocalStorage(logEntry);
-      } catch {}
-    }
-  }
-
-  /**
-   * Guarda logs en localStorage (solo para desarrollo/debug)
-   */
-  private saveToLocalStorage(logEntry: AuthLogData): void {
-    if (typeof window === 'undefined') return;
-
-    try {
-      const logs = JSON.parse(localStorage.getItem('auth_logs') || '[]');
-      logs.push(logEntry);
-
-      // Mantener solo los últimos 100 logs
-      if (logs.length > 100) {
-        logs.shift();
-      }
-
-      localStorage.setItem('auth_logs', JSON.stringify(logs));
-    } catch {
-      // Ignorar errores de localStorage
-    }
+  async log(_data: AuthLogData): Promise<void> {
+    void _data;
   }
 
   /**

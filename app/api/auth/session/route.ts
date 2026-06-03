@@ -7,9 +7,7 @@ export async function GET(request: NextRequest) {
       getAll() {
         return request.cookies.getAll();
       },
-      setAll(_cookies) {
-        // Read-only, no need to set
-      },
+      setAll() {},
     });
 
     const {
