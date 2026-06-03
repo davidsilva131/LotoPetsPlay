@@ -86,15 +86,17 @@ function ProfileContent() {
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath);
 
+      const avatarUrl = `${publicUrl}?t=${Date.now()}`;
+
       const { error: updateError } = await supabase
         .from('profiles')
-        .update({ avatar_url: publicUrl })
+        .update({ avatar_url: avatarUrl })
         .eq('id', user?.id);
 
       if (updateError) throw updateError;
 
       if (user) {
-        setUser({ ...user, profileImage: publicUrl });
+        setUser({ ...user, profileImage: avatarUrl });
       }
 
       showToast.success('Foto de perfil actualizada');
