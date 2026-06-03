@@ -149,10 +149,10 @@ export class AuthRepository implements IAuthRepository {
         success: true,
       });
 
-      // Obtener el balance del perfil
+      // Obtener datos completos del perfil
       const { data: profile } = await supabase
         .from('profiles')
-        .select('balance')
+        .select('balance, avatar_url, username')
         .eq('id', data.user.id)
         .single();
 
@@ -166,6 +166,8 @@ export class AuthRepository implements IAuthRepository {
         documentNumber: data.user.user_metadata.document_number,
         createdAt: new Date(data.user.created_at),
         balance: profile?.balance || 0,
+        profileImage: profile?.avatar_url || undefined,
+        username: profile?.username || undefined,
       };
 
       return {

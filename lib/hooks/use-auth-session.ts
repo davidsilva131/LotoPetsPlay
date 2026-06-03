@@ -71,27 +71,28 @@ export function useAuthSession() {
 
         if (session?.user) {
           const basicUser = buildUserFromSession(session);
-          setUser(basicUser);
 
-          (async () => {
-            try {
-              const { data: profile } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', session.user.id)
-                .single();
-              if (profile) {
-                useAuthStore.getState().setUser({
+          // Fetch profile data BEFORE setting user, so avatar is available immediately
+          try {
+            const { data: profile } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('id', session.user.id)
+              .single();
+
+            const fullUser = profile
+              ? {
                   ...basicUser,
                   username: profile.username,
                   profileImage: profile.avatar_url,
                   balance: profile.balance || 0,
-                });
-              }
-            } catch {
-              // Silently fail
-            }
-          })();
+                }
+              : basicUser;
+
+            setUser(fullUser);
+          } catch {
+            setUser(basicUser);
+          }
         } else {
           logout();
         }
@@ -150,27 +151,27 @@ export function useAuthSession() {
         }
 
         const basicUser = buildUserFromSession(session);
-        setUser(basicUser);
 
-        (async () => {
-          try {
-            const { data: profile } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', session.user.id)
-              .single();
-            if (profile) {
-              useAuthStore.getState().setUser({
+        try {
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+
+          const fullUser = profile
+            ? {
                 ...basicUser,
                 username: profile.username,
                 profileImage: profile.avatar_url,
                 balance: profile.balance || 0,
-              });
-            }
-          } catch {
-            // Silently fail
-          }
-        })();
+              }
+            : basicUser;
+
+          setUser(fullUser);
+        } catch {
+          setUser(basicUser);
+        }
       } else if (event === 'SIGNED_OUT') {
         isRecoveryModeRef.current = false;
         logout();
