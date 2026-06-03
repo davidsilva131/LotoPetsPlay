@@ -65,9 +65,30 @@ export function useAuthSession() {
           return;
         }
 
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
+        let session = null;
+        let sessionError = null;
+
+        try {
+          const result = await supabase.auth.getSession();
+          session = result.data.session;
+          sessionError = result.error;
+        } catch {
+          sessionError = 'Network error';
+        }
+
+        if (sessionError) {
+          try {
+            const userResult = await supabase.auth.getUser();
+            if (userResult.data.user) {
+              session = {
+                user: userResult.data.user,
+                expires_at: userResult.data.user.id ? Date.now() + 3600000 : 0,
+              } as Session;
+            }
+          } catch {
+            // Fallback failed too
+          }
+        }
 
         if (session?.user) {
           const basicUser = buildUserFromSession(session);
