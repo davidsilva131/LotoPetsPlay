@@ -22,7 +22,7 @@ export function ProtectedRoute({ children, redirectTo = '/' }: ProtectedRoutePro
     if (isLoading) {
       timeoutRef.current = setTimeout(() => {
         setLoading(false);
-      }, 3000);
+      }, 5000);
     }
 
     return () => {
