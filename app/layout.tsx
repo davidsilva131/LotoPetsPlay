@@ -114,7 +114,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="manifest" href="/manifest.webmanifest" />
       </head>
-      <body className="antialiased">
+      <body className="antialiased" cz-shortcut-listen="true">
         <AuthStoreProvider>
           <SessionTimeoutProvider>{children}</SessionTimeoutProvider>
           <Toaster />

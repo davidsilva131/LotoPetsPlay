@@ -171,7 +171,10 @@ export function Navbar() {
               >
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-2">
-                    <div className="flex items-center gap-3">
+                    <div
+                      className="flex items-center gap-3 cursor-pointer"
+                      onClick={() => router.push('/profile')}
+                    >
                       <Avatar className="h-12 w-12 border-2 border-white/20">
                         <AvatarImage src={user?.profileImage} alt={user?.firstName || 'Usuario'} />
                         <AvatarFallback className="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white font-bold">
@@ -186,7 +189,10 @@ export function Navbar() {
                       </div>
                     </div>
                     <Separator className="bg-white/10" />
-                    <div className="flex justify-between items-center px-2 py-1 bg-green-500/10 rounded-md border border-green-500/20">
+                    <div
+                      className="flex justify-between items-center px-2 py-1 bg-green-500/10 rounded-md border border-green-500/20 cursor-pointer"
+                      onClick={() => router.push('/recharge')}
+                    >
                       <span className="text-xs font-medium text-white/70">Saldo disponible</span>
                       <span className="text-sm font-bold text-green-400">{formattedBalance}</span>
                     </div>
