@@ -1,4 +1,5 @@
 import { createBrowserClient, createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -79,7 +80,9 @@ export function getSupabaseAdmin(): SupabaseClient {
     return createSupabaseStub('SUPABASE_SERVICE_ROLE_KEY is missing');
   }
 
-  _supabaseAdmin = createBrowserClient(supabaseUrl!, supabaseServiceRoleKey!);
+  _supabaseAdmin = createSupabaseClient(supabaseUrl!, supabaseServiceRoleKey!, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
   return _supabaseAdmin;
 }
 
