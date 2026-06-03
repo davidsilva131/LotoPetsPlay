@@ -3,6 +3,8 @@
 import { useRef, useState, useEffect } from 'react';
 
 import { useWinnersHistory, type WinnerRecord } from '@/lib/hooks/use-winners-history';
+import Image from 'next/image';
+import myLoader from '@/lib/image-loader';
 
 interface WinnersHistoryProps {
   limit?: number;
@@ -142,9 +144,12 @@ function WinnerCard({ winner, isLatest = false }: WinnerCardProps) {
       )}
 
       <div className="relative w-14 h-14 leading-none">
-        <img
+        <Image
+          loader={myLoader}
           src={winner.animal.image}
           alt={winner.animal.name}
+          width={56}
+          height={56}
           className="absolute inset-0 w-full h-full object-contain"
           loading="lazy"
         />
