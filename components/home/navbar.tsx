@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useRouter } from 'next/navigation';
@@ -52,18 +52,22 @@ export function Navbar() {
 
   // Formatear saldo
   const balance = user?.balance || 0;
-  const formattedBalance = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(balance);
+  const formattedBalance = useMemo(
+    () =>
+      new Intl.NumberFormat('es-CO', {
+        style: 'currency',
+        currency: 'COP',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(balance),
+    [balance],
+  );
 
-  const getInitials = () => {
+  const getInitials = useCallback(() => {
     const first = user?.firstName?.charAt(0) || '';
     const last = user?.lastName?.charAt(0) || '';
     return `${first}${last}`.toUpperCase() || 'U';
-  };
+  }, [user?.firstName, user?.lastName]);
 
   return (
     <nav className="w-full shadow-lg relative z-50 bg-white/5 backdrop-blur-md border-b border-white/10">
@@ -171,7 +175,10 @@ export function Navbar() {
               >
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-2">
-                    <div className="flex items-center gap-3">
+                    <div
+                      className="flex items-center gap-3 cursor-pointer"
+                      onClick={() => router.push('/profile')}
+                    >
                       <Avatar className="h-12 w-12 border-2 border-white/20">
                         <AvatarImage src={user?.profileImage} alt={user?.firstName || 'Usuario'} />
                         <AvatarFallback className="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white font-bold">
@@ -186,7 +193,10 @@ export function Navbar() {
                       </div>
                     </div>
                     <Separator className="bg-white/10" />
-                    <div className="flex justify-between items-center px-2 py-1 bg-green-500/10 rounded-md border border-green-500/20">
+                    <div
+                      className="flex justify-between items-center px-2 py-1 bg-green-500/10 rounded-md border border-green-500/20 cursor-pointer"
+                      onClick={() => router.push('/recharge')}
+                    >
                       <span className="text-xs font-medium text-white/70">Saldo disponible</span>
                       <span className="text-sm font-bold text-green-400">{formattedBalance}</span>
                     </div>

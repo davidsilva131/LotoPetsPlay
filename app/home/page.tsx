@@ -1,23 +1,30 @@
 ﻿'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useGameRound } from '@/lib/hooks/use-game-round';
 import { usePlaceBet } from '@/lib/hooks/use-place-bet';
 import { useBalanceRealtime } from '@/lib/hooks/use-balance-realtime';
 import Image from 'next/image';
-import { Navbar } from '@/components/home';
-import { FooterLinks } from '@/components/home/footer-links';
-import {
-  AnimalRoulette,
-  BettingBoard,
-  JackpotDisplay,
-  CountdownTimer,
-  WinnerModal,
-  WinnersHistory,
-} from '@/components/game';
-import type { WinnersHistoryRef } from '@/components/game/winners-history';
+import { Navbar } from '@/components/home/navbar';
+import { AnimalRoulette, JackpotDisplay, CountdownTimer } from '@/components/game';
+
+const BettingBoard = dynamic(() =>
+  import('@/components/game/betting-board').then((m) => ({ default: m.BettingBoard })),
+);
+const WinnersHistory = dynamic(() =>
+  import('@/components/game/winners-history').then((m) => ({ default: m.WinnersHistory })),
+);
+const WinnerModal = dynamic(
+  () => import('@/components/game/winner-modal').then((m) => ({ default: m.WinnerModal })),
+  { ssr: false },
+);
+const FooterLinks = dynamic(
+  () => import('@/components/home/footer-links').then((m) => ({ default: m.FooterLinks })),
+  { ssr: false },
+);
 
 export default function HomePage() {
   const { user, isLoading, isAuthenticated } = useAuthStore();
@@ -25,13 +32,10 @@ export default function HomePage() {
   const [isSpinning, setIsSpinning] = useState(false);
   const [showWinnerModal, setShowWinnerModal] = useState(false);
 
-  // Ref para el componente de historial de ganadores
-  const winnersHistoryRef = useRef<WinnersHistoryRef>(null);
+  const pendingWinnerRef = useRef<(() => void) | null>(null);
 
-  // Hook para suscribirse a cambios de balance en tiempo real
   useBalanceRealtime();
 
-  // Hook para manejar las rondas del juego en tiempo real
   const {
     currentRound,
     timeRemaining,
@@ -41,7 +45,6 @@ export default function HomePage() {
     refresh: refreshGameRound,
   } = useGameRound();
 
-  // Hook para manejar apuestas
   const {
     placeBet,
     userBets,
@@ -51,7 +54,6 @@ export default function HomePage() {
     refreshBets,
   } = usePlaceBet(currentRound?.id || null);
 
-  // Efecto para refrescar todos los datos cuando el usuario regresa a la página
   useEffect(() => {
     const handleFocus = () => {
       refreshGameRound();
@@ -62,7 +64,6 @@ export default function HomePage() {
     return () => window.removeEventListener('focus', handleFocus);
   }, [refreshGameRound, refreshBets]);
 
-  // Efecto para iniciar el spin cuando llega un resultado
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (shouldSpin && winningAnimal && !isSpinning) {
@@ -71,27 +72,18 @@ export default function HomePage() {
   }, [shouldSpin, winningAnimal, isSpinning]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Callback cuando la ruleta termina de girar
   const handleRouletteResult = useCallback(() => {
     setIsSpinning(false);
     resetSpin();
-
-    // Agregar el ganador al historial ahora que terminó el spin
-    winnersHistoryRef.current?.addPendingWinner();
-
-    // Mostrar modal con el resultado
+    pendingWinnerRef.current?.();
     setShowWinnerModal(true);
-
-    // Refrescar apuestas para ver resultados
     refreshBets();
   }, [resetSpin, refreshBets]);
 
-  // Cerrar modal
   const handleCloseWinnerModal = useCallback(() => {
     setShowWinnerModal(false);
   }, []);
 
-  // Handler para realizar apuestas
   const handlePlaceBet = useCallback(
     async (animalNumber: string, animalName: string, amount: number) => {
       const response = await placeBet(animalNumber, animalName, amount);
@@ -102,14 +94,16 @@ export default function HomePage() {
     [placeBet],
   );
 
+  const handleWinnersHistoryReady = useCallback((addPendingWinner: () => void) => {
+    pendingWinnerRef.current = addPendingWinner;
+  }, []);
+
   useEffect(() => {
-    // Si NO está autenticado, redirigir a landing
     if (!isLoading && !isAuthenticated) {
       router.replace('/');
     }
   }, [isLoading, isAuthenticated, router]);
 
-  // Mostrar loading mientras verifica sesión
   if (isLoading) {
     return (
       <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-gradient-subtle">
@@ -121,7 +115,6 @@ export default function HomePage() {
     );
   }
 
-  // Si no está autenticado, no mostrar nada (se redirige)
   if (!isAuthenticated) {
     return null;
   }
@@ -129,13 +122,10 @@ export default function HomePage() {
   return (
     <>
       <div className="min-h-screen relative overflow-hidden bg-gradient-subtle">
-        {/* Navbar */}
         <Navbar />
 
-        {/* Jackpot Display Flotante */}
         <JackpotDisplay />
 
-        {/* Advertencia +18 */}
         <div className="flex items-center justify-center py-2 md:py-3 px-2">
           <div className="flex items-center gap-2 md:gap-3 px-3 md:px-6 py-2 md:py-0">
             <Image
@@ -151,17 +141,14 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Historial de Ganadores */}
         <div className="container mx-auto px-2 md:px-4 py-2">
           <div className="bg-[#1a1a2e] rounded-lg border border-[#2a2a4a] p-3">
-            <WinnersHistory ref={winnersHistoryRef} limit={20} />
+            <WinnersHistory onReady={handleWinnersHistoryReady} limit={20} />
           </div>
         </div>
 
-        {/* Sección de la Ruleta */}
         <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
           <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-pink-500/30 p-4 md:p-8 shadow-2xl">
-            {/* Countdown Timer */}
             <div className="mb-6">
               <CountdownTimer
                 timeRemaining={timeRemaining}
@@ -170,7 +157,6 @@ export default function HomePage() {
               />
             </div>
 
-            {/* Ruleta */}
             <AnimalRoulette
               isSpinning={isSpinning}
               targetAnimal={winningAnimal}
@@ -178,7 +164,6 @@ export default function HomePage() {
             />
           </div>
 
-          {/* Tablero de Apuestas */}
           <div className="mt-8">
             <BettingBoard
               userBalance={user?.balance ?? 0}
@@ -195,13 +180,14 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* Modal del Ganador */}
-      <WinnerModal
-        isOpen={showWinnerModal}
-        onClose={handleCloseWinnerModal}
-        winningAnimal={winningAnimal}
-        roundNumber={currentRound?.round_number}
-      />
+      {showWinnerModal && (
+        <WinnerModal
+          isOpen={showWinnerModal}
+          onClose={handleCloseWinnerModal}
+          winningAnimal={winningAnimal}
+          roundNumber={currentRound?.round_number}
+        />
+      )}
 
       <FooterLinks />
     </>

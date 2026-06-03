@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import Image from 'next/image';
+import { useState, useEffect, useRef, memo } from 'react';
+
 import { ANIMALS } from '@/lib/data/animals';
 import type { GameSettings, Bet, MultipleBetItem } from '@/src/domain/entities/Bet';
 import { AnimalSearchCombobox } from './animal-search-combobox';
@@ -9,6 +9,8 @@ import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { usePlaceMultipleBets } from '@/lib/hooks/use-place-multiple-bets';
 import { showToast } from '@/lib/utils/toast';
 import { Switch } from '@/components/ui/switch';
+import Image from 'next/image';
+import myLoader from '@/lib/image-loader';
 
 interface BettingBoardProps {
   userBalance: number;
@@ -21,6 +23,66 @@ interface BettingBoardProps {
   onPlaceBet: (animalNumber: string, animalName: string, amount: number) => Promise<void>;
   onRefreshBets: () => void;
 }
+
+interface AnimalGridItemProps {
+  animal: { number: string; name: string; image: string };
+  isSelected: boolean;
+  isMultipleSelected: boolean;
+  hasBet: boolean;
+  existingBetAmount?: number;
+  disabled: boolean;
+  onClick: (number: string, name: string) => void;
+}
+
+const AnimalGridItem = memo(function AnimalGridItem({
+  animal,
+  isSelected,
+  isMultipleSelected,
+  hasBet,
+  existingBetAmount,
+  disabled,
+  onClick,
+}: AnimalGridItemProps) {
+  return (
+    <button
+      id={`animal-${animal.number}`}
+      onClick={() => onClick(animal.number, animal.name)}
+      disabled={disabled}
+      className={`
+        w-full aspect-square flex flex-col items-center justify-center
+        border transition-all transform relative rounded-sm
+        ${disabled ? 'opacity-50 cursor-not-allowed' : 'active:scale-95 hover:scale-105 hover:z-10'}
+        ${
+          isMultipleSelected
+            ? 'border-yellow-400 bg-yellow-500/30 scale-105 z-10 ring-2 ring-yellow-400'
+            : isSelected
+              ? 'border-yellow-400 bg-yellow-500/30 scale-105 z-10 ring-2 ring-yellow-400'
+              : hasBet
+                ? 'border-green-400 bg-green-500/20'
+                : 'border-white/40 hover:border-yellow-300 bg-black/40'
+        }
+      `}
+      title={`${animal.name} (${animal.number})${hasBet ? ` - Apostado: $${existingBetAmount}` : ''}`}
+    >
+      <div className="relative w-4/5 aspect-square">
+        <Image
+          loader={myLoader}
+          src={animal.image}
+          alt={animal.name}
+          width={80}
+          height={80}
+          className="absolute inset-0 w-full h-full object-contain"
+          loading="lazy"
+        />
+      </div>
+      {hasBet && (
+        <div className="absolute top-0.5 right-0.5 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
+          <span className="text-[7px] text-white font-bold">✓</span>
+        </div>
+      )}
+    </button>
+  );
+});
 
 export function BettingBoard({
   userBalance,
@@ -258,7 +320,6 @@ export function BettingBoard({
   }, [userBalance, isMultipleMode, multipleBetAmount, selectedAnimals.size, totalMultipleBet]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-   
   useEffect(() => {
     if (!selectedAnimal || !isMobile || isMultipleMode) return;
 
@@ -299,7 +360,6 @@ export function BettingBoard({
       setTimeout(doScroll, 100);
     }
   }, [selectedAnimal, isMobile, isMultipleMode]);
-   
 
   const isGridButtonDisabled = (animalNumber: string) => {
     if (!bettingEnabled) return true;
@@ -336,6 +396,7 @@ export function BettingBoard({
                   const a = ANIMALS.find((a) => a.number === bet.animalNumber);
                   return a ? (
                     <Image
+                      loader={myLoader}
                       src={a.image}
                       alt={a.name}
                       width={16}
@@ -381,42 +442,16 @@ export function BettingBoard({
             const disabled = isGridButtonDisabled(animal.number);
 
             return (
-              <button
-                id={`animal-${animal.number}`}
+              <AnimalGridItem
                 key={animal.number}
-                onClick={() => handleAnimalClick(animal.number, animal.name)}
+                animal={animal}
+                isSelected={isSelected}
+                isMultipleSelected={isMultipleSelected}
+                hasBet={hasBet}
+                existingBetAmount={existingBet?.betAmount}
                 disabled={disabled}
-                className={`
-                  w-full aspect-square flex flex-col items-center justify-center
-                  border transition-all transform relative rounded-sm
-                  ${disabled ? 'opacity-50 cursor-not-allowed' : 'active:scale-95 hover:scale-105 hover:z-10'}
-                  ${
-                    isMultipleSelected
-                      ? 'border-yellow-400 bg-yellow-500/30 scale-105 z-10 ring-2 ring-yellow-400'
-                      : isSelected
-                        ? 'border-yellow-400 bg-yellow-500/30 scale-105 z-10 ring-2 ring-yellow-400'
-                        : hasBet
-                          ? 'border-green-400 bg-green-500/20'
-                          : 'border-white/40 hover:border-yellow-300 bg-black/40'
-                  }
-                `}
-                title={`${animal.name} (${animal.number})${hasBet ? ` - Apostado: $${existingBet.betAmount}` : ''}`}
-              >
-                <div className="relative w-4/5 aspect-square">
-                  <Image
-                    src={animal.image}
-                    alt={animal.name}
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 640px) 20vw, (max-width: 768px) 12vw, (max-width: 1024px) 10vw, 6vw"
-                  />
-                </div>
-                {hasBet && (
-                  <div className="absolute top-0.5 right-0.5 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
-                    <span className="text-[7px] text-white font-bold">✓</span>
-                  </div>
-                )}
-              </button>
+                onClick={handleAnimalClick}
+              />
             );
           })}
         </div>
@@ -437,6 +472,7 @@ export function BettingBoard({
               const a = ANIMALS.find((a) => a.number === selectedAnimal.number);
               return a ? (
                 <Image
+                  loader={myLoader}
                   src={a.image}
                   alt={a.name}
                   width={20}
