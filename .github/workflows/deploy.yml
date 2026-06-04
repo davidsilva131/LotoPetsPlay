@@ -44,3 +44,4 @@ jobs:
           projectName: loto-pets-play
           directory: .next
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          uploadExistingAsset: true
