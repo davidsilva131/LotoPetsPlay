@@ -36,8 +36,12 @@ export async function middleware(request: NextRequest) {
   // Usar getUser() en vez de getSession() para validar el JWT contra Supabase
   // getSession() solo lee la cookie localmente, getUser() valida la firma
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  data: { user },
+  error,
+} = await supabase.auth.getUser();
+
+// ⚠️ Solo redirigir si es fallo de autenticación real, no error de red
+const isAuthError = error?.status === 401 || error?.status === 403;
 
   // Rutas protegidas que requieren autenticación en el middleware
   // Nota: /profile usa ProtectedRoute en el cliente, no necesita protección aquí
