@@ -125,39 +125,23 @@ export function createServerClientWithCookies(cookies: {
   });
 }
 
-export async function GET(request: NextRequest) {
-  try {
-    const response = NextResponse.next();
-
-    const supabase = createServerClientWithCookies({
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          // ✅ Deja que Next.js/Cloudflare manejen los flags correctamente
-          response.cookies.set(name, value, options);
-        });
-      },
-    });
-
-    const { data: { user }, error } = await supabase.auth.getUser();
-
-    if (error || !user) {
-      return NextResponse.json(
-        { authenticated: false, user: null },
-        { status: 401 }
-      );
-    }
-
-    return NextResponse.json({
-      authenticated: true,
-      user: { id: user.id, email: user.email, created_at: user.created_at },
-    });
-
-  } catch {
-    return NextResponse.json({ authenticated: false, user: null }, { status: 500 });
+// Helper para crear cliente admin server-side con cookie adapter
+export function createAdminClientWithCookies(cookies: {
+  getAll: () => { name: string; value: string }[];
+  setAll: (
+    cookiesToSet: { name: string; value: string; options?: Record<string, unknown> }[],
+  ) => void;
+}) {
+  if (!SUPABASE_CONFIGURED || !supabaseServiceRoleKey) {
+    return createSupabaseStub('Supabase admin not configured');
   }
+
+  return createServerClient(supabaseUrl!, supabaseServiceRoleKey!, {
+    cookies: {
+      getAll: cookies.getAll,
+      setAll: cookies.setAll,
+    },
+  });
 }
 
 // Función helper para crear cliente en componentes (legacy, mantener compatibilidad)
