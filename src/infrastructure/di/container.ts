@@ -18,6 +18,7 @@ import {
 import { RegisterUserUseCase } from '@/application/use-cases/RegisterUserUseCase';
 import { LoginUserUseCase } from '@/application/use-cases/LoginUserUseCase';
 import { PlaceMultipleBetsUseCase } from '@/application/use-cases/PlaceMultipleBetsUseCase';
+import { PlaceBetUseCase } from '@/application/use-cases/PlaceBetUseCase';
 
 // Repositories
 const userStatsRepository = new UserStatsRepository();
@@ -35,3 +36,4 @@ export const loginUserUseCase = new LoginUserUseCase(authRepository);
 export const requestPasswordResetUseCase = new RequestPasswordResetUseCase(authRepository);
 export const resetPasswordUseCase = new ResetPasswordUseCase(authRepository);
 export const placeMultipleBetsUseCase = new PlaceMultipleBetsUseCase(betRepository);
+export const placeBetUseCase = new PlaceBetUseCase(betRepository);

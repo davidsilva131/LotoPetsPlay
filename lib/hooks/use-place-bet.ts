@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
-import { betRepository } from '@/src/infrastructure/repositories/BetRepository';
 import type { Bet, PlaceBetResponse, GameSettings } from '@/src/domain/entities/Bet';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { showToast } from '@/lib/utils/toast';
@@ -29,6 +28,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
 
   useEffect(() => {
     const loadSettings = async () => {
+      const { betRepository } = await import('@/src/infrastructure/repositories/BetRepository');
       const settings = await betRepository.getGameSettings();
       setGameSettings(settings);
     };
@@ -42,8 +42,25 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     }
 
     try {
-      const bets = await betRepository.getUserBetsForRound(user.id, roundId);
-      setUserBets(bets);
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        return;
+      }
+
+      const response = await fetch(`/api/bets/round/${roundId}`, {
+        headers: {
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+        },
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const result = await response.json();
+      if (result.success && result.bets) {
+        setUserBets(result.bets);
+      }
     } catch {
       // Silently fail
     }
@@ -164,26 +181,52 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
       setIsLoading(true);
 
       try {
-        const response = await betRepository.placeBet({
-          userId: user.id,
-          roundId,
-          animalNumber,
-          animalName,
-          betAmount: amount,
-        });
-
-        if (response.success && response.newBalance !== undefined) {
-          setUser({
-            ...user,
-            balance: response.newBalance,
-          });
-
-          showToast.success(response.message || `Apuesta de $${amount} al ${animalName} realizada`);
-        } else if (!response.success) {
-          showToast.error(response.error || 'Error al realizar la apuesta');
+        const { data: sessionData } = await supabase.auth.getSession();
+        if (!sessionData.session) {
+          showToast.error('Sesión no encontrada');
+          return { success: false, error: 'Sesión no encontrada' };
         }
 
-        return response;
+        const payload = { roundId, animalNumber, animalName, betAmount: amount };
+        const response = await fetch('/api/bets', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${sessionData.session.access_token}`,
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const text = await response.text();
+
+        if (!text || text.trim() === '') {
+          showToast.error(`Error del servidor: ${response.status} - Sin respuesta`);
+          return { success: false, error: `Error del servidor: ${response.status}` };
+        }
+
+        let result;
+        try {
+          result = JSON.parse(text);
+        } catch {
+          showToast.error(`Respuesta inválida del servidor: ${response.status}`);
+          return { success: false, error: `Respuesta inválida: ${response.status}` };
+        }
+
+        if (!response.ok || !result.success) {
+          showToast.error(result.error || 'Error al realizar la apuesta');
+          return {
+            success: false,
+            error: result.error || 'Error al realizar la apuesta',
+          };
+        }
+
+        if (result.newBalance !== undefined) {
+          setUser({ ...user, balance: result.newBalance });
+        }
+
+        showToast.success(result.message || `Apuesta de $${amount} al ${animalName} realizada`);
+
+        return result;
       } catch (error) {
         const errorMessage = error instanceof Error ? error.message : 'Error inesperado';
         showToast.error(errorMessage);
