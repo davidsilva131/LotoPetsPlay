@@ -42,9 +42,25 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     }
 
     try {
-      const { betRepository } = await import('@/src/infrastructure/repositories/BetRepository');
-      const bets = await betRepository.getUserBetsForRound(user.id, roundId);
-      setUserBets(bets);
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        return;
+      }
+
+      const response = await fetch(`/api/bets/round/${roundId}`, {
+        headers: {
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+        },
+      });
+
+      if (!response.ok) {
+        return;
+      }
+
+      const result = await response.json();
+      if (result.success && result.bets) {
+        setUserBets(result.bets);
+      }
     } catch {
       // Silently fail
     }
