@@ -6,6 +6,13 @@ export const multipleBetItemSchema = z.object({
   betAmount: z.number().positive('El monto debe ser mayor a 0'),
 });
 
+export const placeBetSchema = z.object({
+  roundId: z.string().uuid('ID de ronda inválido'),
+  animalNumber: z.string().min(1, 'Animal requerido'),
+  animalName: z.string().min(1, 'Nombre del animal requerido'),
+  betAmount: z.number().positive('El monto debe ser mayor a 0'),
+});
+
 export const placeMultipleBetsSchema = z.object({
   roundId: z.string().uuid('ID de ronda inválido'),
   bets: z.array(multipleBetItemSchema).min(1, 'Debes seleccionar al menos un animal'),

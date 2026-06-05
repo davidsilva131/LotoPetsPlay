@@ -86,10 +86,7 @@ export default function HomePage() {
 
   const handlePlaceBet = useCallback(
     async (animalNumber: string, animalName: string, amount: number) => {
-      const response = await placeBet(animalNumber, animalName, amount);
-      if (!response.success) {
-        throw new Error(response.error);
-      }
+      await placeBet(animalNumber, animalName, amount);
     },
     [placeBet],
   );
