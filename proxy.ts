@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { debug } from '@/lib/utils/debug';
 
 /**
  * Proxy de autenticación y seguridad para Next.js 16+
@@ -12,6 +13,13 @@ export async function proxy(request: NextRequest) {
   const isProtectedRoute = protectedRoutes.some((route) =>
     request.nextUrl.pathname.startsWith(route),
   );
+
+  const cookies = request.cookies.getAll();
+  debug('proxy: Request path:', request.nextUrl.pathname, {
+    cookieCount: cookies.length,
+    cookieNames: cookies.map((c) => c.name),
+    isProtectedRoute,
+  });
 
   let supabaseResponse = NextResponse.next({
     request: {
@@ -25,10 +33,14 @@ export async function proxy(request: NextRequest) {
     {
       cookies: {
         getAll() {
-          return request.cookies.getAll();
+          const allCookies = request.cookies.getAll();
+          debug('proxy: getAll called, returning:', allCookies.length, 'cookies');
+          return allCookies;
         },
         setAll(cookiesToSet) {
+          debug('proxy: setAll called with', cookiesToSet.length, 'cookies');
           cookiesToSet.forEach(({ name, value }) => {
+            debug('proxy: Setting cookie:', name, { valueLength: value.length });
             request.cookies.set(name, value);
           });
           supabaseResponse = NextResponse.next({
@@ -44,14 +56,27 @@ export async function proxy(request: NextRequest) {
     },
   );
 
+  debug('proxy: Calling getUser()');
   const {
     data: { user },
     error,
   } = await supabase.auth.getUser();
 
+  debug('proxy: getUser() result:', {
+    hasUser: !!user,
+    userId: user?.id,
+    error: error?.message,
+    errorStatus: error?.status,
+  });
+
   if (isProtectedRoute && !user) {
+    debug('proxy: No user, redirecting to /');
     const redirectUrl = new URL('/', request.url);
     return NextResponse.redirect(redirectUrl);
+  }
+
+  if (isProtectedRoute) {
+    debug('proxy: User authenticated, allowing access to', request.nextUrl.pathname);
   }
 
   supabaseResponse.headers.set('X-DNS-Prefetch-Control', 'on');
