@@ -132,6 +132,7 @@ export function useAuthSession() {
 
         if (error) {
           debug('initSession: Error from getSession', error.message);
+          await supabase.auth.signOut();
           logout();
           return;
         }
