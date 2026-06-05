@@ -24,7 +24,6 @@ export async function middleware(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value, options }) => {
-            request.cookies.set(name, value);
             response.cookies.set(name, value, options);
           });
         },
@@ -45,7 +44,7 @@ export async function middleware(request: NextRequest) {
 
   // Rutas protegidas que requieren autenticación en el middleware
   // Nota: /profile usa ProtectedRoute en el cliente, no necesita protección aquí
-  const protectedRoutes = ['/dashboard', '/settings'];
+  const protectedRoutes = ['/dashboard', '/settings', '/home', '/profile', '/recharge'];
   const isProtectedRoute = protectedRoutes.some((route) =>
     request.nextUrl.pathname.startsWith(route),
   );
