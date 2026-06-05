@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { supabase, SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
+import { debug } from '@/lib/utils/debug';
 
 function isPasswordRecoveryFlow(): boolean {
   if (typeof window === 'undefined') return false;
@@ -44,18 +45,23 @@ export function useAuthSession() {
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURED) {
+      debug('useAuthSession: Supabase not configured');
       setLoading(false);
       return;
     }
 
+    debug('useAuthSession: Effect running');
+
     loadingTimeoutRef.current = setTimeout(() => {
       if (!sessionProcessedRef.current) {
+        debug('useAuthSession: Timeout fired, session not processed');
         setLoading(false);
       }
     }, 5000);
 
     const isRecoveryFlow = isPasswordRecoveryFlow();
     if (isRecoveryFlow) {
+      debug('useAuthSession: Recovery flow detected');
       isRecoveryModeRef.current = true;
     }
 
@@ -67,13 +73,18 @@ export function useAuthSession() {
     };
 
     const fetchProfileAndSetUser = async (session: Session) => {
+      debug('fetchProfileAndSetUser: Starting', { userId: session.user.id });
       const basicUser = buildUserFromSession(session);
       try {
-        const { data: profile } = await supabase
+        const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('*')
           .eq('id', session.user.id)
           .single();
+
+        if (profileError) {
+          debug('fetchProfileAndSetUser: Profile fetch error', profileError.message);
+        }
 
         const fullUser = profile
           ? {
@@ -85,28 +96,42 @@ export function useAuthSession() {
           : basicUser;
 
         setUser(fullUser);
-      } catch {
+        debug('fetchProfileAndSetUser: User set successfully', { hasProfile: !!profile });
+      } catch (err) {
+        debug('fetchProfileAndSetUser: Catch error', err);
         setUser(basicUser);
       }
     };
 
     const initSession = async () => {
-      if (sessionProcessedRef.current) return;
+      if (sessionProcessedRef.current) {
+        debug('initSession: Already processed, skipping');
+        return;
+      }
       sessionProcessedRef.current = true;
 
       const isRecoveryFlow = isPasswordRecoveryFlow() || isRecoveryModeRef.current;
       if (isRecoveryFlow) {
+        debug('initSession: Recovery flow, skipping');
         setLoading(false);
         return;
       }
 
+      debug('initSession: Calling getSession()');
       try {
         const {
           data: { session },
           error,
         } = await supabase.auth.getSession();
 
+        debug('initSession: getSession() result', {
+          hasSession: !!session,
+          hasUser: !!session?.user,
+          error: error?.message,
+        });
+
         if (error) {
+          debug('initSession: Error from getSession', error.message);
           logout();
           return;
         }
@@ -122,9 +147,11 @@ export function useAuthSession() {
           }
           await fetchProfileAndSetUser(session);
         } else {
+          debug('initSession: No session or user, calling logout');
           logout();
         }
-      } catch {
+      } catch (err) {
+        debug('initSession: Catch error', err);
         logout();
       } finally {
         clearLoadingTimeout();
@@ -137,20 +164,32 @@ export function useAuthSession() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
+      debug('onAuthStateChange:', event, {
+        hasSession: !!session,
+        hasUser: !!session?.user,
+      });
+
       const isRecoveryFlow = isPasswordRecoveryFlow() || isRecoveryModeRef.current;
 
       if (event === 'PASSWORD_RECOVERY') {
+        debug('onAuthStateChange: PASSWORD_RECOVERY');
         isRecoveryModeRef.current = true;
         return;
       }
 
       if (isRecoveryFlow) {
         if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          debug('onAuthStateChange: Recovery flow - ignoring', event);
           return;
         }
       }
 
+      if (event === 'INITIAL_SESSION') {
+        debug('onAuthStateChange: INITIAL_SESSION (should not happen with new flow)');
+      }
+
       if (event === 'SIGNED_IN' && session?.user) {
+        debug('onAuthStateChange: SIGNED_IN');
         const now = Date.now();
         const expiresAtMs = (session.expires_at ?? 0) * 1000;
         if (!localStorage.getItem('session_start_time')) {
@@ -159,11 +198,14 @@ export function useAuthSession() {
         localStorage.setItem('session_expires_at', expiresAtMs.toString());
         await fetchProfileAndSetUser(session);
       } else if (event === 'SIGNED_OUT') {
+        debug('onAuthStateChange: SIGNED_OUT');
         isRecoveryModeRef.current = false;
         logout();
       } else if (event === 'USER_UPDATED') {
+        debug('onAuthStateChange: USER_UPDATED');
         isRecoveryModeRef.current = false;
       } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+        debug('onAuthStateChange: TOKEN_REFRESHED');
         const now = Date.now();
         const expiresAtMs = (session.expires_at ?? 0) * 1000;
         localStorage.setItem('session_start_time', now.toString());

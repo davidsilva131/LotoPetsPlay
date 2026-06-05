@@ -1,6 +1,7 @@
 import { createBrowserClient, createServerClient } from '@supabase/ssr';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { debug } from '@/lib/utils/debug';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -48,6 +49,7 @@ function getBrowserClient(): SupabaseClient {
     );
   }
 
+  debug('supabase config: Creating browser client', { url: supabaseUrl });
   _supabaseClient = createBrowserClient(supabaseUrl!, supabaseAnonKey!);
   return _supabaseClient;
 }
