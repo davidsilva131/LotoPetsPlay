@@ -6,7 +6,7 @@ import { createServerClient } from '@supabase/ssr';
  * Middleware de seguridad y autenticación para Next.js
  * Agrega headers de seguridad, protección CSRF y verifica autenticación
  */
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const response = NextResponse.next({
     request: {
       headers: request.headers,
