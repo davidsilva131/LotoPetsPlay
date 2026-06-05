@@ -133,31 +133,14 @@ export function useAuthSession() {
         return;
       }
 
-      if (sessionFromAuthCallbackRef.current?.user) {
-        debug('initSession: Using session from onAuthStateChange (instant)');
-        const session = sessionFromAuthCallbackRef.current;
-        const now = Date.now();
-        if (!localStorage.getItem('session_start_time')) {
-          localStorage.setItem('session_start_time', now.toString());
-        }
-        if (!localStorage.getItem('session_expires_at')) {
-          const expiresAtMs = (session.expires_at ?? 0) * 1000;
-          localStorage.setItem('session_expires_at', expiresAtMs.toString());
-        }
-        await fetchProfileAndSetUser(session);
-        clearLoadingTimeout();
-        setLoading(false);
-        return;
-      }
-
-      debug('initSession: No session in ref, calling getSession() with timeout');
+      debug('initSession: Calling getSession()');
       try {
         const sessionPromise = supabase.auth.getSession();
         const timeoutPromise = new Promise<{ data: { session: null }; error: { message: string } }>(
           (resolve) => {
             setTimeout(
               () => resolve({ data: { session: null }, error: { message: 'getSession timeout' } }),
-              3000,
+              5000,
             );
           },
         );
@@ -174,22 +157,44 @@ export function useAuthSession() {
           error: error?.message,
         });
 
-        if (error || !session?.user) {
-          debug('initSession: getSession failed or timed out', error?.message);
-          await supabase.auth.signOut();
-          logout();
+        if (error) {
+          debug('initSession: Error from getSession', error.message);
+
+          if (error.message === 'getSession timeout' && sessionFromAuthCallbackRef.current?.user) {
+            debug(
+              'initSession: getSession timed out but we have session from onAuthStateChange, using it',
+            );
+            const session = sessionFromAuthCallbackRef.current;
+            const now = Date.now();
+            if (!localStorage.getItem('session_start_time')) {
+              localStorage.setItem('session_start_time', now.toString());
+            }
+            if (!localStorage.getItem('session_expires_at')) {
+              const expiresAtMs = (session.expires_at ?? 0) * 1000;
+              localStorage.setItem('session_expires_at', expiresAtMs.toString());
+            }
+            await fetchProfileAndSetUser(session);
+          } else {
+            await supabase.auth.signOut();
+            logout();
+          }
           return;
         }
 
-        const now = Date.now();
-        if (!localStorage.getItem('session_start_time')) {
-          localStorage.setItem('session_start_time', now.toString());
+        if (session?.user) {
+          const now = Date.now();
+          if (!localStorage.getItem('session_start_time')) {
+            localStorage.setItem('session_start_time', now.toString());
+          }
+          if (!localStorage.getItem('session_expires_at')) {
+            const expiresAtMs = (session.expires_at ?? 0) * 1000;
+            localStorage.setItem('session_expires_at', expiresAtMs.toString());
+          }
+          await fetchProfileAndSetUser(session);
+        } else {
+          debug('initSession: No session or user, calling logout');
+          logout();
         }
-        if (!localStorage.getItem('session_expires_at')) {
-          const expiresAtMs = (session.expires_at ?? 0) * 1000;
-          localStorage.setItem('session_expires_at', expiresAtMs.toString());
-        }
-        await fetchProfileAndSetUser(session);
       } catch (err) {
         debug('initSession: Catch error', err);
         logout();
