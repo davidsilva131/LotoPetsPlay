@@ -1,7 +1,7 @@
 ﻿'use client';
 
 import { useEffect, useRef } from 'react';
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { supabase, SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
 
@@ -40,7 +40,7 @@ export function useAuthSession() {
 
   const isRecoveryModeRef = useRef(false);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const initialSessionProcessedRef = useRef(false);
+  const sessionProcessedRef = useRef(false);
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURED) {
@@ -49,7 +49,7 @@ export function useAuthSession() {
     }
 
     loadingTimeoutRef.current = setTimeout(() => {
-      if (!initialSessionProcessedRef.current) {
+      if (!sessionProcessedRef.current) {
         setLoading(false);
       }
     }, 5000);
@@ -90,24 +90,26 @@ export function useAuthSession() {
       }
     };
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
-      const currentlyInRecoveryFlow = isPasswordRecoveryFlow() || isRecoveryModeRef.current;
+    const initSession = async () => {
+      if (sessionProcessedRef.current) return;
+      sessionProcessedRef.current = true;
 
-      if (event === 'PASSWORD_RECOVERY') {
-        isRecoveryModeRef.current = true;
+      const isRecoveryFlow = isPasswordRecoveryFlow() || isRecoveryModeRef.current;
+      if (isRecoveryFlow) {
+        setLoading(false);
         return;
       }
 
-      if (currentlyInRecoveryFlow) {
-        if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+      try {
+        const {
+          data: { session },
+          error,
+        } = await supabase.auth.getSession();
+
+        if (error) {
+          logout();
           return;
         }
-      }
-
-      if (event === 'INITIAL_SESSION') {
-        initialSessionProcessedRef.current = true;
 
         if (session?.user) {
           const now = Date.now();
@@ -119,12 +121,33 @@ export function useAuthSession() {
             localStorage.setItem('session_expires_at', expiresAtMs.toString());
           }
           await fetchProfileAndSetUser(session);
-          clearLoadingTimeout();
-          setLoading(false);
         } else {
           logout();
         }
+      } catch {
+        logout();
+      } finally {
+        clearLoadingTimeout();
+        setLoading(false);
+      }
+    };
+
+    initSession();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (event, session) => {
+      const isRecoveryFlow = isPasswordRecoveryFlow() || isRecoveryModeRef.current;
+
+      if (event === 'PASSWORD_RECOVERY') {
+        isRecoveryModeRef.current = true;
         return;
+      }
+
+      if (isRecoveryFlow) {
+        if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+          return;
+        }
       }
 
       if (event === 'SIGNED_IN' && session?.user) {
@@ -140,6 +163,11 @@ export function useAuthSession() {
         logout();
       } else if (event === 'USER_UPDATED') {
         isRecoveryModeRef.current = false;
+      } else if (event === 'TOKEN_REFRESHED' && session?.user) {
+        const now = Date.now();
+        const expiresAtMs = (session.expires_at ?? 0) * 1000;
+        localStorage.setItem('session_start_time', now.toString());
+        localStorage.setItem('session_expires_at', expiresAtMs.toString());
       }
     });
 
