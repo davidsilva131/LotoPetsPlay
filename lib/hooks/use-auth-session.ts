@@ -75,11 +75,17 @@ export function useAuthSession() {
     };
 
     const fetchProfileAndSetUser = async (session: Session) => {
-      if (profileFetchStartedRef.current) {
-        debug('fetchProfileAndSetUser: Already started, skipping');
+      const currentUser = useAuthStore.getState().user;
+      if (currentUser && currentUser.balance !== undefined) {
+        debug('fetchProfileAndSetUser: Profile already loaded, skipping');
         return;
       }
-      profileFetchStartedRef.current = true;
+
+      if (profileFetchStartedRef.current) {
+        debug('fetchProfileAndSetUser: Already started, retrying');
+      } else {
+        profileFetchStartedRef.current = true;
+      }
 
       debug('fetchProfileAndSetUser: Starting', { userId: session.user.id });
       const basicUser = buildUserFromSession(session);
@@ -259,8 +265,17 @@ export function useAuthSession() {
           localStorage.setItem('session_start_time', now.toString());
         }
         localStorage.setItem('session_expires_at', expiresAtMs.toString());
-        const basicUser = buildUserFromSession(session);
-        setUser(basicUser);
+
+        const currentUser = useAuthStore.getState().user;
+        const hasProfileData = currentUser && currentUser.balance !== undefined;
+
+        if (!hasProfileData) {
+          setUser(buildUserFromSession(session));
+        } else {
+          debug('onAuthStateChange: User already has profile data, skipping setUser');
+        }
+
+        profileFetchStartedRef.current = false;
         fetchProfileAndSetUser(session);
       } else if (event === 'SIGNED_OUT') {
         debug('onAuthStateChange: SIGNED_OUT');
