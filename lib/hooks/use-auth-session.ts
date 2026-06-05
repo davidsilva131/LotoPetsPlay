@@ -98,8 +98,12 @@ export function useAuthSession() {
         const result = await Promise.race([profilePromise, timeoutPromise]);
 
         if (result === 'timeout') {
-          debug('fetchProfileAndSetUser: Profile fetch timeout, using basic user');
-          setUser(basicUser);
+          debug('fetchProfileAndSetUser: Profile fetch timeout, scheduling retry in 2s');
+          profileFetchStartedRef.current = false;
+          setTimeout(() => {
+            debug('fetchProfileAndSetUser: Retrying profile fetch');
+            fetchProfileAndSetUser(session);
+          }, 2000);
           return;
         }
 
@@ -181,7 +185,8 @@ export function useAuthSession() {
                 const expiresAtMs = (session.expires_at ?? 0) * 1000;
                 localStorage.setItem('session_expires_at', expiresAtMs.toString());
               }
-              await fetchProfileAndSetUser(session);
+              setUser(buildUserFromSession(session));
+              fetchProfileAndSetUser(session);
             }
           } else {
             await supabase.auth.signOut();
@@ -199,7 +204,8 @@ export function useAuthSession() {
             const expiresAtMs = (session.expires_at ?? 0) * 1000;
             localStorage.setItem('session_expires_at', expiresAtMs.toString());
           }
-          await fetchProfileAndSetUser(session);
+          setUser(buildUserFromSession(session));
+          fetchProfileAndSetUser(session);
         } else {
           debug('initSession: No session or user, calling logout');
           logout();
@@ -253,7 +259,9 @@ export function useAuthSession() {
           localStorage.setItem('session_start_time', now.toString());
         }
         localStorage.setItem('session_expires_at', expiresAtMs.toString());
-        await fetchProfileAndSetUser(session);
+        const basicUser = buildUserFromSession(session);
+        setUser(basicUser);
+        fetchProfileAndSetUser(session);
       } else if (event === 'SIGNED_OUT') {
         debug('onAuthStateChange: SIGNED_OUT');
         isRecoveryModeRef.current = false;
