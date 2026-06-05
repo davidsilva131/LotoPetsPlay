@@ -43,6 +43,7 @@ export function useAuthSession() {
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sessionProcessedRef = useRef(false);
   const sessionFromAuthCallbackRef = useRef<Session | null>(null);
+  const profileFetchStartedRef = useRef(false);
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURED) {
@@ -74,11 +75,17 @@ export function useAuthSession() {
     };
 
     const fetchProfileAndSetUser = async (session: Session) => {
+      if (profileFetchStartedRef.current) {
+        debug('fetchProfileAndSetUser: Already started, skipping');
+        return;
+      }
+      profileFetchStartedRef.current = true;
+
       debug('fetchProfileAndSetUser: Starting', { userId: session.user.id });
       const basicUser = buildUserFromSession(session);
 
       const timeoutPromise = new Promise<'timeout'>((resolve) => {
-        setTimeout(() => resolve('timeout'), 10000);
+        setTimeout(() => resolve('timeout'), 5000);
       });
 
       const profilePromise = supabase
@@ -140,7 +147,7 @@ export function useAuthSession() {
           (resolve) => {
             setTimeout(
               () => resolve({ data: { session: null }, error: { message: 'getSession timeout' } }),
-              5000,
+              3000,
             );
           },
         );
@@ -161,19 +168,21 @@ export function useAuthSession() {
           debug('initSession: Error from getSession', error.message);
 
           if (error.message === 'getSession timeout' && sessionFromAuthCallbackRef.current?.user) {
-            debug(
-              'initSession: getSession timed out but we have session from onAuthStateChange, using it',
-            );
-            const session = sessionFromAuthCallbackRef.current;
-            const now = Date.now();
-            if (!localStorage.getItem('session_start_time')) {
-              localStorage.setItem('session_start_time', now.toString());
+            debug('initSession: getSession timed out but we have session from onAuthStateChange');
+            if (profileFetchStartedRef.current) {
+              debug('initSession: fetchProfile already started by onAuthStateChange, skipping');
+            } else {
+              const session = sessionFromAuthCallbackRef.current;
+              const now = Date.now();
+              if (!localStorage.getItem('session_start_time')) {
+                localStorage.setItem('session_start_time', now.toString());
+              }
+              if (!localStorage.getItem('session_expires_at')) {
+                const expiresAtMs = (session.expires_at ?? 0) * 1000;
+                localStorage.setItem('session_expires_at', expiresAtMs.toString());
+              }
+              await fetchProfileAndSetUser(session);
             }
-            if (!localStorage.getItem('session_expires_at')) {
-              const expiresAtMs = (session.expires_at ?? 0) * 1000;
-              localStorage.setItem('session_expires_at', expiresAtMs.toString());
-            }
-            await fetchProfileAndSetUser(session);
           } else {
             await supabase.auth.signOut();
             logout();
@@ -204,7 +213,9 @@ export function useAuthSession() {
       }
     };
 
-    initSession();
+    const initTimer = setTimeout(() => {
+      initSession();
+    }, 200);
 
     const {
       data: { subscription },
@@ -260,6 +271,7 @@ export function useAuthSession() {
     });
 
     return () => {
+      clearTimeout(initTimer);
       clearLoadingTimeout();
       subscription.unsubscribe();
     };
