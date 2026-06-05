@@ -42,6 +42,7 @@ export function useAuthSession() {
   const isRecoveryModeRef = useRef(false);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sessionProcessedRef = useRef(false);
+  const sessionFromAuthCallbackRef = useRef<Session | null>(null);
 
   useEffect(() => {
     if (!SUPABASE_CONFIGURED) {
@@ -158,8 +159,25 @@ export function useAuthSession() {
 
         if (error) {
           debug('initSession: Error from getSession', error.message);
-          await supabase.auth.signOut();
-          logout();
+
+          if (error.message === 'getSession timeout' && sessionFromAuthCallbackRef.current?.user) {
+            debug(
+              'initSession: getSession timed out but we have session from onAuthStateChange, using it',
+            );
+            const session = sessionFromAuthCallbackRef.current;
+            const now = Date.now();
+            if (!localStorage.getItem('session_start_time')) {
+              localStorage.setItem('session_start_time', now.toString());
+            }
+            if (!localStorage.getItem('session_expires_at')) {
+              const expiresAtMs = (session.expires_at ?? 0) * 1000;
+              localStorage.setItem('session_expires_at', expiresAtMs.toString());
+            }
+            await fetchProfileAndSetUser(session);
+          } else {
+            await supabase.auth.signOut();
+            logout();
+          }
           return;
         }
 
@@ -217,6 +235,7 @@ export function useAuthSession() {
 
       if (event === 'SIGNED_IN' && session?.user) {
         debug('onAuthStateChange: SIGNED_IN');
+        sessionFromAuthCallbackRef.current = session;
         const now = Date.now();
         const expiresAtMs = (session.expires_at ?? 0) * 1000;
         if (!localStorage.getItem('session_start_time')) {
