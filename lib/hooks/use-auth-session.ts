@@ -52,7 +52,7 @@ export function useAuthSession() {
       if (!initialSessionProcessedRef.current) {
         setLoading(false);
       }
-    }, 10000);
+    }, 5000);
 
     const isRecoveryFlow = isPasswordRecoveryFlow();
     if (isRecoveryFlow) {
@@ -90,77 +90,6 @@ export function useAuthSession() {
       }
     };
 
-    const checkSessionFallback = async () => {
-      try {
-        let session: Session | null = null;
-
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-          const response = await fetch('/api/auth/session', {
-            credentials: 'include',
-            signal: controller.signal,
-          });
-
-          clearTimeout(timeoutId);
-
-          if (response.ok) {
-            const data = await response.json();
-            if (data.authenticated && data.user) {
-              session = {
-                user: {
-                  id: data.user.id,
-                  email: data.user.email,
-                  created_at: data.user.created_at,
-                  user_metadata: {},
-                },
-                expires_at: Date.now() + 3600000,
-              } as unknown as Session;
-            }
-          }
-        } catch {
-          // API call failed
-        }
-
-        if (!session) {
-          try {
-            const result = await supabase.auth.getSession();
-            if (result.data.session) {
-              session = result.data.session;
-            }
-          } catch {
-            // getSession failed
-          }
-        }
-
-        if (!session) {
-          try {
-            const userResult = await supabase.auth.getUser();
-            if (userResult.data.user) {
-              session = {
-                user: userResult.data.user,
-                expires_at: Date.now() + 3600000,
-              } as Session;
-            }
-          } catch {
-            // getUser failed
-          }
-        }
-
-        if (session?.user) {
-          await fetchProfileAndSetUser(session);
-        } else {
-          logout();
-        }
-      } catch {
-        logout();
-      } finally {
-        clearLoadingTimeout();
-        setLoading(false);
-      }
-    };
-
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event: AuthChangeEvent, session: Session | null) => {
@@ -193,7 +122,7 @@ export function useAuthSession() {
           clearLoadingTimeout();
           setLoading(false);
         } else {
-          await checkSessionFallback();
+          logout();
         }
         return;
       }

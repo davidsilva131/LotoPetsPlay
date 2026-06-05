@@ -48,14 +48,7 @@ function getBrowserClient(): SupabaseClient {
     );
   }
 
-  _supabaseClient = createBrowserClient(supabaseUrl!, supabaseAnonKey!, {
-    cookieOptions: {
-      name: 'sb-auth-token',
-      path: '/',
-      sameSite: 'lax',
-      secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
-    },
-  });
+  _supabaseClient = createBrowserClient(supabaseUrl!, supabaseAnonKey!);
   return _supabaseClient;
 }
 

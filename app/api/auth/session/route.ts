@@ -1,48 +1,48 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { createServerClientWithCookies } from '@/src/infrastructure/config/supabase';
+import { NextRequest } from 'next/server';
+import { createServerClient, serializeCookieHeader } from '@supabase/ssr';
+import type { CookieOptions } from '@supabase/ssr';
 
 export async function GET(request: NextRequest) {
-  try {
-    const responseHeaders = new Headers();
+  const responseHeaders = new Headers();
 
-    const supabase = createServerClientWithCookies({
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          responseHeaders.append(
-            'Set-Cookie',
-            `${name}=${value}; Path=${options?.path ?? '/'}; SameSite=${options?.sameSite ?? 'Lax'}${options?.secure ? '; Secure' : ''}${options?.maxAge !== undefined ? `; Max-Age=${options.maxAge}` : ''}`,
-          );
-        });
-      },
-    });
-
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
-
-    if (error || !user) {
-      return NextResponse.json(
-        { authenticated: false, user: null },
-        { status: 401, headers: responseHeaders },
-      );
-    }
-
-    return NextResponse.json(
-      {
-        authenticated: true,
-        user: {
-          id: user.id,
-          email: user.email,
-          created_at: user.created_at,
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            responseHeaders.append('Set-Cookie', serializeCookieHeader(name, value, options));
+          });
         },
       },
-      { headers: responseHeaders },
+    } as Parameters<typeof createServerClient>[2],
+  );
+
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    return Response.json(
+      { authenticated: false, user: null },
+      { status: 401, headers: responseHeaders },
     );
-  } catch {
-    return NextResponse.json({ authenticated: false, user: null }, { status: 500 });
   }
+
+  return Response.json(
+    {
+      authenticated: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        created_at: user.created_at,
+      },
+    },
+    { headers: responseHeaders },
+  );
 }
