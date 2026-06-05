@@ -75,12 +75,27 @@ export function useAuthSession() {
     const fetchProfileAndSetUser = async (session: Session) => {
       debug('fetchProfileAndSetUser: Starting', { userId: session.user.id });
       const basicUser = buildUserFromSession(session);
+
+      const timeoutPromise = new Promise<'timeout'>((resolve) => {
+        setTimeout(() => resolve('timeout'), 10000);
+      });
+
+      const profilePromise = supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', session.user.id)
+        .single();
+
       try {
-        const { data: profile, error: profileError } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', session.user.id)
-          .single();
+        const result = await Promise.race([profilePromise, timeoutPromise]);
+
+        if (result === 'timeout') {
+          debug('fetchProfileAndSetUser: Profile fetch timeout, using basic user');
+          setUser(basicUser);
+          return;
+        }
+
+        const { data: profile, error: profileError } = result;
 
         if (profileError) {
           debug('fetchProfileAndSetUser: Profile fetch error', profileError.message);
@@ -119,10 +134,21 @@ export function useAuthSession() {
 
       debug('initSession: Calling getSession()');
       try {
+        const sessionPromise = supabase.auth.getSession();
+        const timeoutPromise = new Promise<{ data: { session: null }; error: { message: string } }>(
+          (resolve) => {
+            setTimeout(
+              () => resolve({ data: { session: null }, error: { message: 'getSession timeout' } }),
+              5000,
+            );
+          },
+        );
+
+        const result = await Promise.race([sessionPromise, timeoutPromise]);
         const {
           data: { session },
           error,
-        } = await supabase.auth.getSession();
+        } = result;
 
         debug('initSession: getSession() result', {
           hasSession: !!session,
