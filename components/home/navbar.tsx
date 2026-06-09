@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { showToast } from '@/lib/utils/toast';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { OptimizedAvatar } from '@/components/home/optimized-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import {
@@ -131,12 +131,14 @@ export function Navbar() {
                 >
                   <div className="flex items-center gap-3">
                     {/* Avatar */}
-                    <Avatar className="h-10 w-10 border-2 border-white/20 shadow-lg">
-                      <AvatarImage src={user?.profileImage} alt={user?.firstName || 'Usuario'} />
-                      <AvatarFallback className="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white font-bold text-sm">
-                        {getInitials()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <OptimizedAvatar
+                      src={user?.profileImage}
+                      alt={user?.firstName || 'Usuario'}
+                      fallback={getInitials()}
+                      size={40}
+                      className="border-2 border-white/20 shadow-lg"
+                      fallbackClassName="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white font-bold text-sm"
+                    />
 
                     {/* Info del usuario */}
                     <div className="hidden md:flex flex-col items-start">
@@ -179,12 +181,14 @@ export function Navbar() {
                       className="flex items-center gap-3 cursor-pointer"
                       onClick={() => router.push('/profile')}
                     >
-                      <Avatar className="h-12 w-12 border-2 border-white/20">
-                        <AvatarImage src={user?.profileImage} alt={user?.firstName || 'Usuario'} />
-                        <AvatarFallback className="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white font-bold">
-                          {getInitials()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <OptimizedAvatar
+                        src={user?.profileImage}
+                        alt={user?.firstName || 'Usuario'}
+                        fallback={getInitials()}
+                        size={48}
+                        className="border-2 border-white/20"
+                        fallbackClassName="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white font-bold"
+                      />
                       <div className="flex flex-col">
                         <p className="text-sm font-semibold text-white">
                           {user?.username || `${user?.firstName} ${user?.lastName}`}
