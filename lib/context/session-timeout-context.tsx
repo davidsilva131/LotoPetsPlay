@@ -76,6 +76,8 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
   const warningDismissedRef = useRef(false);
   // Flag para evitar múltiples inicializaciones
   const initializedRef = useRef(false);
+  // Flag para indicar que el logout por timeout ya se ejecutó
+  const timedOutRef = useRef(false);
 
   // Referencia al intervalo del contador
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -237,7 +239,8 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
           clearInterval(timerRef.current);
           timerRef.current = null;
         }
-        handleLogout();
+        timedOutRef.current = true;
+        await handleLogout();
         return;
       }
 
@@ -267,7 +270,8 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
                 clearInterval(timerRef.current);
                 timerRef.current = null;
               }
-              handleLogout();
+              timedOutRef.current = true;
+              await handleLogout();
             } else {
               const backoff = BASE_BACKOFF_MS * Math.pow(2, attempt - 1);
               verifyRetryRef.current.nextAttemptAt = now + backoff;
@@ -296,6 +300,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
+      timedOutRef.current = false;
       setTimeRemaining(SESSION_CONFIG.SESSION_DURATION);
       setShowWarning(false);
       warningDismissedRef.current = false;

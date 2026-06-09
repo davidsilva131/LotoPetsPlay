@@ -286,9 +286,7 @@ export function useAuthSession() {
         isRecoveryModeRef.current = false;
       } else if (event === 'TOKEN_REFRESHED' && session?.user) {
         debug('onAuthStateChange: TOKEN_REFRESHED');
-        const now = Date.now();
         const expiresAtMs = (session.expires_at ?? 0) * 1000;
-        localStorage.setItem('session_start_time', now.toString());
         localStorage.setItem('session_expires_at', expiresAtMs.toString());
       }
     });
