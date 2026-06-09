@@ -5,3 +5,4 @@
 
 export { StructuredData, SEOScripts } from './structured-data';
 export { Breadcrumbs } from './breadcrumbs';
+export { SEOImage, SEOLink, SEOHeading, SEOVideo } from './seo-elements';

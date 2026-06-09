@@ -4,6 +4,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthStoreProvider } from '@/components/providers/auth-store-provider';
 import { SessionTimeoutProvider } from '@/components/providers/session-timeout-provider';
+import { SEOScripts } from '@/components/seo';
 
 const poppins = Poppins({
   variable: '--font-poppins',
@@ -115,6 +116,11 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.webmanifest" />
       </head>
       <body className="antialiased" cz-shortcut-listen="true">
+        <SEOScripts
+          googleAnalyticsId={process.env.NEXT_PUBLIC_GA_ID}
+          googleTagManagerId={process.env.NEXT_PUBLIC_GTM_ID}
+          facebookPixelId={process.env.NEXT_PUBLIC_FB_PIXEL_ID}
+        />
         <AuthStoreProvider>
           <SessionTimeoutProvider>{children}</SessionTimeoutProvider>
           <Toaster />
