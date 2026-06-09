@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 
 import { ANIMALS, type Animal } from '@/lib/data/animals';
 import Image from 'next/image';
-import myLoader from '@/lib/image-loader';
 
 interface AnimalRouletteProps {
   onResult?: (animal: Animal) => void;
@@ -171,11 +170,11 @@ export function AnimalRoulette({
             <div className="relative z-10 flex items-center justify-center w-full h-full">
               <div className="transform group-hover:scale-110 transition-transform w-24 h-24 relative">
                 <Image
-                  loader={myLoader}
                   src={animal.image}
                   alt={animal.name}
                   width={96}
                   height={96}
+                  sizes="96px"
                   className="absolute inset-0 w-full h-full object-contain"
                   loading="lazy"
                 />

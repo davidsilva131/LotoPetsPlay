@@ -10,7 +10,6 @@ import { usePlaceMultipleBets } from '@/lib/hooks/use-place-multiple-bets';
 import { showToast } from '@/lib/utils/toast';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
-import myLoader from '@/lib/image-loader';
 
 interface BettingBoardProps {
   userBalance: number;
@@ -66,11 +65,11 @@ const AnimalGridItem = memo(function AnimalGridItem({
     >
       <div className="relative w-4/5 aspect-square">
         <Image
-          loader={myLoader}
           src={animal.image}
           alt={animal.name}
-          width={80}
-          height={80}
+          width={64}
+          height={64}
+          sizes="40px"
           className="absolute inset-0 w-full h-full object-contain"
           loading="lazy"
         />
@@ -412,11 +411,11 @@ export function BettingBoard({
                   const a = ANIMALS.find((a) => a.number === bet.animalNumber);
                   return a ? (
                     <Image
-                      loader={myLoader}
                       src={a.image}
                       alt={a.name}
                       width={16}
                       height={16}
+                      sizes="16px"
                       className="object-contain"
                     />
                   ) : null;
@@ -488,11 +487,11 @@ export function BettingBoard({
               const a = ANIMALS.find((a) => a.number === selectedAnimal.number);
               return a ? (
                 <Image
-                  loader={myLoader}
                   src={a.image}
                   alt={a.name}
                   width={20}
                   height={20}
+                  sizes="20px"
                   className="object-contain inline-block mr-1"
                 />
               ) : null;
