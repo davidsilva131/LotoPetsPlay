@@ -5,7 +5,7 @@ import { ProtectedRoute } from '@/components/providers/protected-route';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { OptimizedAvatar } from '@/components/home/optimized-avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -86,17 +86,15 @@ function ProfileContent() {
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath);
 
-      const avatarUrl = `${publicUrl}?t=${Date.now()}`;
-
       const { error: updateError } = await supabase
         .from('profiles')
-        .update({ avatar_url: avatarUrl })
+        .update({ avatar_url: publicUrl })
         .eq('id', user?.id);
 
       if (updateError) throw updateError;
 
       if (user) {
-        setUser({ ...user, profileImage: avatarUrl });
+        setUser({ ...user, profileImage: `${publicUrl}?v=${Date.now()}` });
       }
 
       showToast.success('Foto de perfil actualizada');
@@ -194,12 +192,14 @@ function ProfileContent() {
           <CardHeader className="pb-4 pt-6 px-4 md:px-6">
             <div className="flex flex-col items-center text-center gap-4">
               <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
-                <Avatar className="w-24 h-24 md:w-28 md:h-28 border-4 border-white/30 shadow-xl">
-                  <AvatarImage src={user?.profileImage} alt={getInitials()} />
-                  <AvatarFallback className="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white text-2xl md:text-3xl font-bold">
-                    {getInitials()}
-                  </AvatarFallback>
-                </Avatar>
+                <OptimizedAvatar
+                  src={user?.profileImage}
+                  alt={getInitials()}
+                  fallback={getInitials()}
+                  size={112}
+                  className="border-4 border-white/30 shadow-xl"
+                  fallbackClassName="bg-linear-to-br from-purple-500 via-pink-500 to-rose-500 text-white text-2xl md:text-3xl font-bold"
+                />
 
                 <div className="absolute inset-0 hidden md:flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                   {isUploading ? (
