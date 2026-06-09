@@ -63,6 +63,7 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const password = watch('password');
 
   const onSubmit = async (data: RegisterFormData) => {

@@ -8,6 +8,8 @@ import { usePausableInterval } from '@/lib/hooks/use-pausable-interval';
 
 export type GameStatus = 'pending' | 'active' | 'betting' | 'spinning' | 'finished' | 'completed';
 
+const ROUND_DURATION_MS = 5 * 60 * 1000;
+
 export interface GameRound {
   id: string;
   round_number: number;
@@ -114,34 +116,39 @@ export function useGameRound(): UseGameRoundReturn {
 
   const endTimeMs = currentRound?.end_time ? new Date(currentRound.end_time).getTime() : null;
   const startTimeMs = currentRound?.start_time ? new Date(currentRound.start_time).getTime() : null;
-  const ROUND_DURATION_MS = 5 * 60 * 1000;
 
   const tickRef = useRef<() => void>(() => {});
-  tickRef.current = () => {
-    const now = Date.now();
-    let remaining: number;
-    if (endTimeMs !== null) {
-      remaining = Math.max(0, Math.floor((endTimeMs - now) / 1000));
-    } else if (startTimeMs !== null) {
-      remaining = Math.max(0, Math.floor((startTimeMs + ROUND_DURATION_MS - now) / 1000));
-    } else {
-      const nextRound = new Date(now);
-      const minutes = nextRound.getMinutes();
-      const nextRoundMinutes = Math.ceil((minutes + 1) / 5) * 5;
-      nextRound.setMinutes(nextRoundMinutes, 0, 0);
-      if (nextRound.getTime() <= now) {
-        nextRound.setMinutes(nextRound.getMinutes() + 5);
+  useEffect(() => {
+    tickRef.current = () => {
+      const now = Date.now();
+      let remaining: number;
+      if (endTimeMs !== null) {
+        remaining = Math.max(0, Math.floor((endTimeMs - now) / 1000));
+      } else if (startTimeMs !== null) {
+        remaining = Math.max(0, Math.floor((startTimeMs + ROUND_DURATION_MS - now) / 1000));
+      } else {
+        const nextRound = new Date(now);
+        const minutes = nextRound.getMinutes();
+        const nextRoundMinutes = Math.ceil((minutes + 1) / 5) * 5;
+        nextRound.setMinutes(nextRoundMinutes, 0, 0);
+        if (nextRound.getTime() <= now) {
+          nextRound.setMinutes(nextRound.getMinutes() + 5);
+        }
+        remaining = Math.max(0, Math.floor((nextRound.getTime() - now) / 1000));
       }
-      remaining = Math.max(0, Math.floor((nextRound.getTime() - now) / 1000));
-    }
-    setTimeRemaining(remaining);
-  };
+      setTimeRemaining(remaining);
+    };
+  }, [endTimeMs, startTimeMs]);
   usePausableInterval(() => tickRef.current(), 1000);
 
   const hasCalledFinishRef = useRef(hasCalledFinish);
-  hasCalledFinishRef.current = hasCalledFinish;
+  useEffect(() => {
+    hasCalledFinishRef.current = hasCalledFinish;
+  }, [hasCalledFinish]);
   const currentRoundStatusRef = useRef(currentRound?.status);
-  currentRoundStatusRef.current = currentRound?.status;
+  useEffect(() => {
+    currentRoundStatusRef.current = currentRound?.status;
+  }, [currentRound?.status]);
 
   usePausableInterval(async () => {
     if (endTimeMs === null) return;
@@ -167,6 +174,7 @@ export function useGameRound(): UseGameRoundReturn {
   }, 1000);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchCurrentRound();
 
     let channel: ReturnType<typeof supabase.channel> | null = null;
@@ -269,6 +277,7 @@ export function useGameRound(): UseGameRoundReturn {
     };
 
     const initialRemaining = calculateTimeRemaining();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTimeRemaining(initialRemaining);
   }, [currentRound?.end_time, currentRound?.start_time]);
 

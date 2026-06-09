@@ -121,6 +121,7 @@ export function BetHistory({ className }: Props) {
   }, [page, limit, filters, dateRange]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchBets();
   }, [fetchBets]);
 

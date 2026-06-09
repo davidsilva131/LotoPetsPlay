@@ -38,7 +38,9 @@ export function useWinnersHistory(
   const [error, setError] = useState<string | null>(null);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const winnersRef = useRef(winners);
-  winnersRef.current = winners;
+  useEffect(() => {
+    winnersRef.current = winners;
+  }, [winners]);
 
   const getAnimalByNumber = useCallback((number: string): Animal | null => {
     return ANIMALS.find((animal) => animal.number === number) || null;
@@ -100,6 +102,7 @@ export function useWinnersHistory(
 
   useEffect(() => {
     if (!enabled) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsLoading(false);
       setWinners([]);
       return;

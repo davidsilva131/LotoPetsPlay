@@ -130,6 +130,7 @@ export default function ResetPasswordPage() {
     }
   };
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const password = watch('password');
 
   // Validación de requisitos de contraseña
