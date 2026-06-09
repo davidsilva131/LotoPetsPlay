@@ -8,6 +8,7 @@ import { useGameRound } from '@/lib/hooks/use-game-round';
 import { usePlaceBet } from '@/lib/hooks/use-place-bet';
 import { useBalanceRealtime } from '@/lib/hooks/use-balance-realtime';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
+import { useBfcache } from '@/lib/hooks/use-bfcache';
 import Image from 'next/image';
 import { Navbar } from '@/components/home/navbar';
 import { AnimalRoulette } from '@/components/game/animal-roulette';
@@ -38,6 +39,8 @@ export default function HomePage() {
   const pendingWinnerRef = useRef<(() => void) | null>(null);
 
   useBalanceRealtime();
+
+  useBfcache();
 
   const {
     currentRound,

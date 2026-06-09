@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
+import { usePausableInterval } from '@/lib/hooks/use-pausable-interval';
 
 interface JackpotDisplayProps {
   amount?: number;
@@ -12,14 +13,9 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
   const [displayAmount, setDisplayAmount] = useState(amount);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  // Animación del contador
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setDisplayAmount((prev) => prev + Math.random() * 100);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, []);
+  usePausableInterval(() => {
+    setDisplayAmount((prev) => prev + Math.random() * 100);
+  }, 3000);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
