@@ -10,7 +10,9 @@ import { useBalanceRealtime } from '@/lib/hooks/use-balance-realtime';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import Image from 'next/image';
 import { Navbar } from '@/components/home/navbar';
-import { AnimalRoulette, JackpotDisplay, CountdownTimer } from '@/components/game';
+import { AnimalRoulette } from '@/components/game/animal-roulette';
+import { JackpotDisplay } from '@/components/game/jackpot-display';
+import { CountdownTimer } from '@/components/game/countdown-timer';
 
 const BettingBoard = dynamic(() =>
   import('@/components/game/betting-board').then((m) => ({ default: m.BettingBoard })),
