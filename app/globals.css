@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -7,19 +6,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-poppins);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -75,19 +61,6 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 
   /* ============================================ */
   /* Custom Brand Colors - Loto Pets Play        */
@@ -114,24 +87,11 @@
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
   --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
 
   /* ============================================ */
   /* Custom Brand Colors - Loto Pets Play        */
@@ -191,7 +151,6 @@
 
 .animate-shimmer {
   animation: shimmer 3s infinite;
-  will-change: transform;
 }
 
 .animate-bounce-slow {
@@ -200,7 +159,6 @@
 
 .animate-spin-slow {
   animation: spin-slow 4s linear infinite;
-  will-change: transform;
 }
 
 /* Animación de pulso sutil para el botón de jackpot */
@@ -218,7 +176,6 @@
 
 .animate-pulse-subtle {
   animation: pulse-subtle 2s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 /* Animación de confetti para el modal de ganador */
@@ -235,22 +192,6 @@
 
 .animate-confetti {
   animation: confetti 3s ease-in-out forwards;
-  will-change: transform, opacity;
-}
-
-/* Animación de pulso dorado para resultados */
-@keyframes golden-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 20px rgba(234, 179, 8, 0.3);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(234, 179, 8, 0.6);
-  }
-}
-
-.animate-golden-pulse {
-  animation: golden-pulse 2s ease-in-out infinite;
 }
 
 /* Ocultar scrollbar pero mantener funcionalidad */
@@ -281,4 +222,69 @@
     radial-gradient(ellipse at top right, rgba(3, 70, 177, 0.12), transparent 50%),
     radial-gradient(ellipse at bottom left, rgba(72, 62, 140, 0.15), transparent 50%),
     radial-gradient(ellipse at top left, rgba(253, 9, 8, 0.08), transparent 40%);
+}
+
+/* Animaciones de shadcn/ui (sustituto optimizado de tw-animate-css) */
+@keyframes shadcn-in {
+  from {
+    opacity: var(--shadcn-in-opacity, 0);
+    transform: translate3d(var(--shadcn-in-translate-x, 0), var(--shadcn-in-translate-y, 0), 0)
+      scale3d(var(--shadcn-in-scale-x, 1), var(--shadcn-in-scale-y, 1), 1);
+  }
+}
+
+@keyframes shadcn-out {
+  to {
+    opacity: var(--shadcn-out-opacity, 0);
+    transform: translate3d(var(--shadcn-out-translate-x, 0), var(--shadcn-out-translate-y, 0), 0)
+      scale3d(var(--shadcn-out-scale-x, 1), var(--shadcn-out-scale-y, 1), 1);
+  }
+}
+
+.animate-in {
+  animation: shadcn-in 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.animate-out {
+  animation: shadcn-out 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fade-in-0 {
+  --shadcn-in-opacity: 0;
+}
+.fade-out-0 {
+  --shadcn-out-opacity: 0;
+}
+
+.zoom-in-95 {
+  --shadcn-in-scale-x: 0.95;
+  --shadcn-in-scale-y: 0.95;
+}
+.zoom-out-95 {
+  --shadcn-out-scale-x: 0.95;
+  --shadcn-out-scale-y: 0.95;
+}
+
+.slide-in-from-top-2 {
+  --shadcn-in-translate-y: -8px;
+}
+.slide-in-from-right-2 {
+  --shadcn-in-translate-x: 8px;
+}
+.slide-in-from-bottom-2 {
+  --shadcn-in-translate-y: 8px;
+}
+.slide-in-from-left-2 {
+  --shadcn-in-translate-x: -8px;
+}
+.slide-out-to-top-2 {
+  --shadcn-out-translate-y: -8px;
+}
+.slide-out-to-right-2 {
+  --shadcn-out-translate-x: 8px;
+}
+.slide-out-to-bottom-2 {
+  --shadcn-out-translate-y: 8px;
+}
+.slide-out-to-left-2 {
+  --shadcn-out-translate-x: -8px;
 }

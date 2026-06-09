@@ -5,7 +5,6 @@ import { useEffect, useState, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import type { Animal } from '@/lib/data/animals';
 import Image from 'next/image';
-import myLoader from '@/lib/image-loader';
 
 interface WinnerModalProps {
   isOpen: boolean;
@@ -86,11 +85,11 @@ export function WinnerModal({ isOpen, onClose, winningAnimal }: WinnerModalProps
             {/* Animal icon */}
             <div className="relative w-40 h-40 animate-bounce-slow">
               <Image
-                loader={myLoader}
                 src={winningAnimal.image}
                 alt={winningAnimal.name}
                 width={160}
                 height={160}
+                sizes="160px"
                 className="absolute inset-0 w-full h-full object-contain"
               />
             </div>

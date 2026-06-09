@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
+import { usePausableInterval } from '@/lib/hooks/use-pausable-interval';
 
 interface JackpotDisplayProps {
   amount?: number;
@@ -12,14 +13,9 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
   const [displayAmount, setDisplayAmount] = useState(amount);
   const [isExpanded, setIsExpanded] = useState(false);
 
-  // Animación del contador
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setDisplayAmount((prev) => prev + Math.random() * 100);
-    }, 3000);
-
-    return () => clearInterval(interval);
-  }, []);
+  usePausableInterval(() => {
+    setDisplayAmount((prev) => prev + Math.random() * 100);
+  }, 3000);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -42,8 +38,7 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
         <div className="relative mr-1">
           {/* Fondo con gradiente y brillo */}
           <div className="bg-linear-to-br from-yellow-400 via-yellow-500 to-yellow-600 rounded-xl md:rounded-2xl shadow-2xl border-2 md:border-4 border-yellow-300 p-3 md:p-6 min-w-[200px] md:min-w-[280px] relative overflow-hidden">
-            {/* Efecto de brillo animado */}
-            <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/30 to-transparent animate-shimmer" />
+            {/* Fondo estatico (sin animacion para mejorar performance) */}
 
             {/* Botón cerrar */}
             <button
@@ -85,13 +80,13 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
               </div>
 
               <div className="bg-linear-to-b from-red-600 to-red-700 rounded-lg md:rounded-xl p-2 md:p-4 shadow-inner">
-                <p className="text-xl md:text-3xl font-black text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-tight animate-pulse">
+                <p className="text-xl md:text-3xl font-black text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-tight">
                   {formatCurrency(displayAmount)}
                 </p>
               </div>
 
               <div className="mt-1.5 md:mt-3 flex items-center justify-center gap-1 md:gap-2">
-                <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-green-400 animate-pulse shadow-lg shadow-green-400/50" />
+                <div className="w-2 h-2 md:w-3 md:h-3 rounded-full bg-green-400 shadow-lg shadow-green-400/50" />
                 <p className="text-[10px] md:text-sm font-bold text-red-700 drop-shadow">
                   ¡En vivo ahora!
                 </p>
@@ -100,12 +95,6 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
 
             {/* Decoración de estrellas */}
             <div className="absolute top-2 left-2 text-yellow-200 animate-spin-slow text-xs md:text-base">
-              ⭐
-            </div>
-            <div
-              className="absolute bottom-2 left-2 text-yellow-200 animate-spin-slow text-xs md:text-base"
-              style={{ animationDelay: '2s' }}
-            >
               ⭐
             </div>
           </div>

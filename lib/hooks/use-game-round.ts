@@ -1,8 +1,10 @@
 ﻿'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
-import { ANIMALS, type Animal } from '@/lib/data/animals';
+import { ANIMALS_BY_NUMBER, type Animal } from '@/lib/data/animals';
+import { usePageFocus } from '@/lib/hooks/use-page-focus';
+import { usePausableInterval } from '@/lib/hooks/use-pausable-interval';
 
 export type GameStatus = 'pending' | 'active' | 'betting' | 'spinning' | 'finished' | 'completed';
 
@@ -44,7 +46,7 @@ export function useGameRound(): UseGameRoundReturn {
   const [hasCalledFinish, setHasCalledFinish] = useState(false);
 
   const getAnimalByNumber = useCallback((number: string): Animal | null => {
-    return ANIMALS.find((animal) => animal.number === number) || null;
+    return ANIMALS_BY_NUMBER.get(number) || null;
   }, []);
 
   const fetchPreviousRoundWinner = useCallback(
@@ -108,79 +110,129 @@ export function useGameRound(): UseGameRoundReturn {
     }
   }, [getAnimalByNumber]);
 
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchCurrentRound();
-      }
-    };
+  usePageFocus(fetchCurrentRound);
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [fetchCurrentRound]);
+  const endTimeMs = currentRound?.end_time ? new Date(currentRound.end_time).getTime() : null;
+  const startTimeMs = currentRound?.start_time ? new Date(currentRound.start_time).getTime() : null;
+  const ROUND_DURATION_MS = 5 * 60 * 1000;
+
+  const tickRef = useRef<() => void>(() => {});
+  tickRef.current = () => {
+    const now = Date.now();
+    let remaining: number;
+    if (endTimeMs !== null) {
+      remaining = Math.max(0, Math.floor((endTimeMs - now) / 1000));
+    } else if (startTimeMs !== null) {
+      remaining = Math.max(0, Math.floor((startTimeMs + ROUND_DURATION_MS - now) / 1000));
+    } else {
+      const nextRound = new Date(now);
+      const minutes = nextRound.getMinutes();
+      const nextRoundMinutes = Math.ceil((minutes + 1) / 5) * 5;
+      nextRound.setMinutes(nextRoundMinutes, 0, 0);
+      if (nextRound.getTime() <= now) {
+        nextRound.setMinutes(nextRound.getMinutes() + 5);
+      }
+      remaining = Math.max(0, Math.floor((nextRound.getTime() - now) / 1000));
+    }
+    setTimeRemaining(remaining);
+  };
+  usePausableInterval(() => tickRef.current(), 1000);
+
+  const hasCalledFinishRef = useRef(hasCalledFinish);
+  hasCalledFinishRef.current = hasCalledFinish;
+  const currentRoundStatusRef = useRef(currentRound?.status);
+  currentRoundStatusRef.current = currentRound?.status;
+
+  usePausableInterval(async () => {
+    if (endTimeMs === null) return;
+    const now = Date.now();
+    if (
+      endTimeMs <= now &&
+      !hasCalledFinishRef.current &&
+      (currentRoundStatusRef.current === 'betting' || currentRoundStatusRef.current === 'active')
+    ) {
+      setHasCalledFinish(true);
+      try {
+        const { error } = await supabase.rpc('check_and_finish_round');
+        if (error) {
+          // Silently fail
+        }
+      } catch {
+        // Silently fail
+      }
+    }
+    if (endTimeMs > now && hasCalledFinishRef.current) {
+      setHasCalledFinish(false);
+    }
+  }, 1000);
 
   useEffect(() => {
     fetchCurrentRound();
 
-    const channel = supabase
-      .channel('game_rounds_changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'game_rounds',
-        },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (payload: any) => {
-          if (payload.eventType === 'INSERT') {
-            const newRound = payload.new as GameRound;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
-            setCurrentRound((prev) => {
-              if (prev && prev.winning_number) {
-                setPreviousRound(prev);
+    const timer = setTimeout(() => {
+      channel = supabase
+        .channel('game_rounds_changes')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'game_rounds',
+          },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (payload: any) => {
+            if (payload.eventType === 'INSERT') {
+              const newRound = payload.new as GameRound;
 
-                const animal = getAnimalByNumber(prev.winning_number);
-                if (animal) {
-                  setWinningAnimal(animal);
-                  setShouldSpin(true);
+              setCurrentRound((prev) => {
+                if (prev && prev.winning_number) {
+                  setPreviousRound(prev);
+
+                  const animal = getAnimalByNumber(prev.winning_number);
+                  if (animal) {
+                    setWinningAnimal(animal);
+                    setShouldSpin(true);
+                  }
+                } else {
+                  fetchPreviousRoundWinner(newRound.round_number - 1);
                 }
-              } else {
-                fetchPreviousRoundWinner(newRound.round_number - 1);
-              }
-              return newRound;
-            });
-          }
+                return newRound;
+              });
+            }
 
-          if (payload.eventType === 'UPDATE') {
-            const updatedRound = payload.new as GameRound;
-            const oldRound = payload.old as Partial<GameRound>;
+            if (payload.eventType === 'UPDATE') {
+              const updatedRound = payload.new as GameRound;
+              const oldRound = payload.old as Partial<GameRound>;
 
-            setCurrentRound(updatedRound);
+              setCurrentRound(updatedRound);
 
-            const statusChangedToFinished =
-              (oldRound.status !== 'finished' && updatedRound.status === 'finished') ||
-              (oldRound.status !== 'spinning' && updatedRound.status === 'spinning') ||
-              (oldRound.status !== 'completed' && updatedRound.status === 'completed');
+              const statusChangedToFinished =
+                (oldRound.status !== 'finished' && updatedRound.status === 'finished') ||
+                (oldRound.status !== 'spinning' && updatedRound.status === 'spinning') ||
+                (oldRound.status !== 'completed' && updatedRound.status === 'completed');
 
-            const winningNumberAdded = !oldRound.winning_number && updatedRound.winning_number;
+              const winningNumberAdded = !oldRound.winning_number && updatedRound.winning_number;
 
-            if (statusChangedToFinished || winningNumberAdded) {
-              if (updatedRound.winning_number) {
-                const animal = getAnimalByNumber(updatedRound.winning_number);
-                if (animal) {
-                  setWinningAnimal(animal);
-                  setShouldSpin(true);
+              if (statusChangedToFinished || winningNumberAdded) {
+                if (updatedRound.winning_number) {
+                  const animal = getAnimalByNumber(updatedRound.winning_number);
+                  if (animal) {
+                    setWinningAnimal(animal);
+                    setShouldSpin(true);
+                  }
                 }
               }
             }
-          }
-        },
-      )
-      .subscribe();
+          },
+        )
+        .subscribe();
+    }, 500);
 
     return () => {
-      supabase.removeChannel(channel);
+      clearTimeout(timer);
+      if (channel) supabase.removeChannel(channel);
     };
   }, [fetchCurrentRound, fetchPreviousRoundWinner, getAnimalByNumber]);
 
@@ -218,49 +270,7 @@ export function useGameRound(): UseGameRoundReturn {
 
     const initialRemaining = calculateTimeRemaining();
     setTimeRemaining(initialRemaining);
-
-    const tick = () => {
-      if (document.visibilityState === 'hidden') return;
-      const remaining = calculateTimeRemaining();
-      setTimeRemaining(remaining);
-    };
-
-    const interval = setInterval(tick, 1000);
-    return () => clearInterval(interval);
   }, [currentRound?.end_time, currentRound?.start_time]);
-
-  useEffect(() => {
-    const checkFinish = async () => {
-      if (!currentRound?.end_time) return;
-
-      const endTime = new Date(currentRound.end_time).getTime();
-      const now = Date.now();
-
-      if (
-        endTime <= now &&
-        !hasCalledFinish &&
-        (currentRound?.status === 'betting' || currentRound?.status === 'active')
-      ) {
-        setHasCalledFinish(true);
-        try {
-          const { error } = await supabase.rpc('check_and_finish_round');
-          if (error) {
-            // Silently fail
-          }
-        } catch {
-          // Silently fail
-        }
-      }
-
-      if (endTime > now && hasCalledFinish) {
-        setHasCalledFinish(false);
-      }
-    };
-
-    checkFinish();
-    const interval = setInterval(checkFinish, 1000);
-    return () => clearInterval(interval);
-  }, [currentRound?.end_time, currentRound?.status, hasCalledFinish]);
 
   const resetSpin = useCallback(() => {
     setShouldSpin(false);

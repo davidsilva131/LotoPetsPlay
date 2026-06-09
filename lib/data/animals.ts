@@ -97,3 +97,7 @@ export const ANIMALS: Animal[] = [
   },
   { number: '79', name: 'Murciélago', icon: '🦇', image: '/assets/animals/79-murcielago.webp' },
 ];
+
+export const ANIMALS_BY_NUMBER: Map<string, Animal> = new Map(
+  ANIMALS.map((animal) => [animal.number, animal]),
+);

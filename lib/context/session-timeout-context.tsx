@@ -217,28 +217,13 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     }
   }, [isAuthenticated, syncWithToken]);
 
-  // Efecto principal del timer
-  useEffect(() => {
-    // Solo ejecutar si el usuario está autenticado
-    if (!isAuthenticated) {
-      // Limpiar timer si existe
-      if (timerRef.current) {
-        clearInterval(timerRef.current);
-        timerRef.current = null;
-      }
-      // Resetear estados
-      setTimeRemaining(SESSION_CONFIG.SESSION_DURATION);
-      setShowWarning(false);
-      warningDismissedRef.current = false;
-      return;
-    }
+  const tickRef = useRef<() => Promise<void>>(async () => {});
 
-    // Crear intervalo para actualizar el contador
-    timerRef.current = setInterval(async () => {
+  useEffect(() => {
+    tickRef.current = async () => {
       const remaining = getTimeRemaining();
       setTimeRemaining(remaining);
 
-      // Mostrar advertencia cuando quedan 5 minutos (si no fue descartada)
       if (
         remaining <= SESSION_CONFIG.WARNING_TIME &&
         remaining > 0 &&
@@ -247,7 +232,6 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
         setShowWarning(true);
       }
 
-      // Cerrar sesión cuando el tiempo expira
       if (remaining <= 0) {
         if (timerRef.current) {
           clearInterval(timerRef.current);
@@ -257,35 +241,25 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
         return;
       }
 
-      // Verificar cada 30 segundos si la sesión sigue siendo válida en Supabase
-      // Esto maneja casos donde el token expira en el servidor pero el timer local no lo sabe
       const now = Date.now();
       const lastCheck = lastCheckRef.current;
-      // Si no hay registro de última verificación o han pasado >= 30s desde la última verificación
       if (!lastCheck || now - lastCheck >= 30000) {
-        // Si ya hay una verificación en progreso, saltarla
         if (verifyingRef.current) return;
-
-        // Si hay un nextAttemptAt programado y aún no llegó, saltar la verificación
         if (verifyRetryRef.current.nextAttemptAt && now < verifyRetryRef.current.nextAttemptAt) {
           return;
         }
 
         verifyingRef.current = true;
         try {
-          // Marcar la última verificación (no reactivo)
           lastCheckRef.current = now;
-
           const {
             data: { session },
           } = await supabase.auth.getSession();
 
           if (session) {
-            // Sesión válida: resetear reintentos
             verifyRetryRef.current.count = 0;
             verifyRetryRef.current.nextAttemptAt = 0;
           } else {
-            // session === null -> intentar reintentar con backoff antes de cerrar sesión
             verifyRetryRef.current.count += 1;
             const attempt = verifyRetryRef.current.count;
             if (attempt >= MAX_VERIFY_RETRIES) {
@@ -300,13 +274,9 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
             }
           }
         } catch {
-          // Error al consultar: incrementar contador y programar reintento exponencial
           verifyRetryRef.current.count += 1;
           const attempt = verifyRetryRef.current.count;
           if (attempt >= MAX_VERIFY_RETRIES) {
-            // Tras agotar reintentos sin éxito, no forzar logout inmediato (riesgo de falsos positivos),
-            // simplemente resetear contador y esperar a la próxima ventana de verificación.
-
             verifyRetryRef.current.count = 0;
             verifyRetryRef.current.nextAttemptAt = 0;
           } else {
@@ -317,14 +287,54 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
           verifyingRef.current = false;
         }
       }
-    }, SESSION_CONFIG.TICK_INTERVAL);
+    };
+  });
 
-    // Cleanup al desmontar
-    return () => {
+  useEffect(() => {
+    if (!isAuthenticated) {
       if (timerRef.current) {
         clearInterval(timerRef.current);
         timerRef.current = null;
       }
+      setTimeRemaining(SESSION_CONFIG.SESSION_DURATION);
+      setShowWarning(false);
+      warningDismissedRef.current = false;
+      return;
+    }
+
+    const startInterval = () => {
+      if (timerRef.current !== null) return;
+      void tickRef.current();
+      timerRef.current = setInterval(() => {
+        void tickRef.current();
+      }, SESSION_CONFIG.TICK_INTERVAL);
+    };
+
+    const stopInterval = () => {
+      if (timerRef.current === null) return;
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    };
+
+    const handlePageHide = () => {
+      stopInterval();
+    };
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        startInterval();
+      }
+    };
+
+    startInterval();
+
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
+      stopInterval();
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
     };
   }, [isAuthenticated, handleLogout]);
 

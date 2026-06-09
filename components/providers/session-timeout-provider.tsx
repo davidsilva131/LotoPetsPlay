@@ -1,17 +1,18 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { SessionTimeoutContextProvider } from '@/lib/context/session-timeout-context';
-import { SessionTimeoutModal } from './session-timeout-modal';
-import { SessionTimerIndicator } from './session-timer-indicator';
 
-/**
- * Provider para el manejo de timeout de sesión
- *
- * Incluye:
- * - Contexto compartido para el estado de la sesión
- * - Modal de advertencia cuando la sesión está por expirar
- * - Indicador flotante del tiempo restante (esquina inferior izquierda)
- */
+const SessionTimeoutModal = dynamic(
+  () => import('./session-timeout-modal').then((m) => ({ default: m.SessionTimeoutModal })),
+  { ssr: false },
+);
+
+const SessionTimerIndicator = dynamic(
+  () => import('./session-timer-indicator').then((m) => ({ default: m.SessionTimerIndicator })),
+  { ssr: false },
+);
+
 export function SessionTimeoutProvider({ children }: { children: React.ReactNode }) {
   return (
     <SessionTimeoutContextProvider>

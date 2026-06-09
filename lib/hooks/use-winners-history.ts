@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { ANIMALS, type Animal } from '@/lib/data/animals';
+import { usePageFocus } from '@/lib/hooks/use-page-focus';
 
 export interface WinnerRecord {
   id: string;
@@ -95,16 +96,7 @@ export function useWinnersHistory(
     }
   }, [limit, transformToWinnerRecord]);
 
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchWinnersHistory();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [fetchWinnersHistory]);
+  usePageFocus(fetchWinnersHistory);
 
   useEffect(() => {
     if (!enabled) {
