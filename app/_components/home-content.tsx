@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
-import { StructuredData } from '@/presentation/components/seo/structured-data';
+import { StructuredData } from '@/components/seo/structured-data';
 import { generateOrganizationSchema, generateLotteryFAQSchema } from '@/lib/seo';
 import { HeroSection, WinnersSection } from '@/presentation/components/home';
 
