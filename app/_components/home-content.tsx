@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { StructuredData } from '@/presentation/components/seo/structured-data';
-import { generateOrganizationSchema } from '@/lib/seo';
+import { generateOrganizationSchema, generateLotteryFAQSchema } from '@/lib/seo';
 import { HeroSection, WinnersSection } from '@/presentation/components/home';
 
 export function HomeContent() {
@@ -18,6 +18,7 @@ export function HomeContent() {
   }, [isAuthenticated, isLoading, router]);
 
   const organizationSchema = generateOrganizationSchema();
+  const faqSchema = generateLotteryFAQSchema();
 
   const gameSchema = {
     '@context': 'https://schema.org',
@@ -33,6 +34,7 @@ export function HomeContent() {
     <>
       <StructuredData id="structured-data-org" data={organizationSchema} />
       <StructuredData id="structured-data-game" data={gameSchema} />
+      <StructuredData id="structured-data-faq" data={faqSchema} />
 
       <main className="min-h-screen relative overflow-hidden bg-gradient-subtle">
         <h1
