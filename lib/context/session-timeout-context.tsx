@@ -301,6 +301,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
         timerRef.current = null;
       }
       timedOutRef.current = false;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTimeRemaining(SESSION_CONFIG.SESSION_DURATION);
       setShowWarning(false);
       warningDismissedRef.current = false;

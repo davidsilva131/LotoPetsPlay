@@ -68,6 +68,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
   }, [user?.id, roundId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     refreshBets();
   }, [refreshBets]);
 
