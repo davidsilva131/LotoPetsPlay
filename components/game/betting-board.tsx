@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, memo } from 'react';
+import { useState, useEffect, useRef, memo, useMemo, useCallback } from 'react';
 
 import { ANIMALS } from '@/lib/data/animals';
 import type { GameSettings, Bet, MultipleBetItem } from '@/src/domain/entities/Bet';
@@ -125,41 +125,57 @@ export function BettingBoard({
   const bettingEnabled = roundStatus === 'active' || roundStatus === 'betting';
   const multipleBetAmount = amount;
   const totalMultipleBet = multipleBetAmount * selectedAnimals.size;
-  const canSelectMore =
-    multipleBetAmount > 0 && totalMultipleBet + multipleBetAmount <= userBalance;
+  const canSelectMore = useMemo(
+    () => multipleBetAmount > 0 && totalMultipleBet + multipleBetAmount <= userBalance,
+    [multipleBetAmount, totalMultipleBet, userBalance],
+  );
 
-  const getExistingBet = (animalNumber: string) => {
-    return userBets.find((bet) => bet.animalNumber === animalNumber);
-  };
-
-  const handleAnimalClick = (number: string, name: string) => {
-    if (!bettingEnabled) return;
-
-    if (isMultipleMode) {
-      if (selectedAnimals.has(number)) {
-        const newSelected = new Map(selectedAnimals);
-        newSelected.delete(number);
-        setSelectedAnimals(newSelected);
-      } else {
-        if (multipleBetAmount <= 0) return;
-        if (!canSelectMore) {
-          showToast.error('No tienes saldo suficiente para más apuestas');
-          return;
-        }
-        const newSelected = new Map(selectedAnimals);
-        newSelected.set(number, { number, name });
-        setSelectedAnimals(newSelected);
-      }
-      setError(null);
-    } else {
-      if (selectedAnimal?.number === number) {
-        setSelectedAnimal(null);
-      } else {
-        setSelectedAnimal({ number, name });
-      }
-      setError(null);
+  const existingBetsMap = useMemo(() => {
+    const map = new Map<string, Bet>();
+    for (const bet of userBets) {
+      map.set(bet.animalNumber, bet);
     }
-  };
+    return map;
+  }, [userBets]);
+
+  const handleAnimalClick = useCallback(
+    (number: string, name: string) => {
+      if (!bettingEnabled) return;
+
+      if (isMultipleMode) {
+        if (selectedAnimals.has(number)) {
+          const newSelected = new Map(selectedAnimals);
+          newSelected.delete(number);
+          setSelectedAnimals(newSelected);
+        } else {
+          if (multipleBetAmount <= 0) return;
+          if (!canSelectMore) {
+            showToast.error('No tienes saldo suficiente para más apuestas');
+            return;
+          }
+          const newSelected = new Map(selectedAnimals);
+          newSelected.set(number, { number, name });
+          setSelectedAnimals(newSelected);
+        }
+        setError(null);
+      } else {
+        if (selectedAnimal?.number === number) {
+          setSelectedAnimal(null);
+        } else {
+          setSelectedAnimal({ number, name });
+        }
+        setError(null);
+      }
+    },
+    [
+      bettingEnabled,
+      isMultipleMode,
+      selectedAnimals,
+      multipleBetAmount,
+      canSelectMore,
+      selectedAnimal,
+    ],
+  );
 
   const handleToggleMultiple = (animal: { number: string; name: string }) => {
     if (!bettingEnabled || !isMultipleMode) return;
@@ -437,7 +453,7 @@ export function BettingBoard({
           {ANIMALS.map((animal) => {
             const isSelected = selectedAnimal?.number === animal.number;
             const isMultipleSelected = selectedAnimals.has(animal.number);
-            const existingBet = getExistingBet(animal.number);
+            const existingBet = existingBetsMap.get(animal.number);
             const hasBet = !!existingBet;
             const disabled = isGridButtonDisabled(animal.number);
 

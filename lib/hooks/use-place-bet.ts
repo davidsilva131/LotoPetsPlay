@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import type { Bet, PlaceBetResponse, GameSettings } from '@/src/domain/entities/Bet';
 import { useAuthStore } from '@/lib/store/auth-store';
+import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import { showToast } from '@/lib/utils/toast';
 
 interface UsePlaceBetReturn {
@@ -70,16 +71,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     refreshBets();
   }, [refreshBets]);
 
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        refreshBets();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [refreshBets]);
+  usePageFocus(refreshBets);
 
   useEffect(() => {
     if (!user?.id || !roundId) return;

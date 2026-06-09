@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { ANIMALS, type Animal } from '@/lib/data/animals';
+import { usePageFocus } from '@/lib/hooks/use-page-focus';
 
 export type GameStatus = 'pending' | 'active' | 'betting' | 'spinning' | 'finished' | 'completed';
 
@@ -108,16 +109,7 @@ export function useGameRound(): UseGameRoundReturn {
     }
   }, [getAnimalByNumber]);
 
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchCurrentRound();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [fetchCurrentRound]);
+  usePageFocus(fetchCurrentRound);
 
   useEffect(() => {
     fetchCurrentRound();

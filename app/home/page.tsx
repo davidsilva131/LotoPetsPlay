@@ -7,6 +7,7 @@ import { useAuthStore } from '@/lib/store/auth-store';
 import { useGameRound } from '@/lib/hooks/use-game-round';
 import { usePlaceBet } from '@/lib/hooks/use-place-bet';
 import { useBalanceRealtime } from '@/lib/hooks/use-balance-realtime';
+import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import Image from 'next/image';
 import { Navbar } from '@/components/home/navbar';
 import { AnimalRoulette, JackpotDisplay, CountdownTimer } from '@/components/game';
@@ -54,16 +55,6 @@ export default function HomePage() {
     refreshBets,
   } = usePlaceBet(currentRound?.id || null);
 
-  useEffect(() => {
-    const handleFocus = () => {
-      refreshGameRound();
-      refreshBets();
-    };
-
-    window.addEventListener('focus', handleFocus);
-    return () => window.removeEventListener('focus', handleFocus);
-  }, [refreshGameRound, refreshBets]);
-
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     if (shouldSpin && winningAnimal && !isSpinning) {
@@ -71,6 +62,11 @@ export default function HomePage() {
     }
   }, [shouldSpin, winningAnimal, isSpinning]);
   /* eslint-enable react-hooks/set-state-in-effect */
+
+  usePageFocus(() => {
+    refreshGameRound();
+    refreshBets();
+  });
 
   const handleRouletteResult = useCallback(() => {
     setIsSpinning(false);
