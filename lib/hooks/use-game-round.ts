@@ -114,65 +114,70 @@ export function useGameRound(): UseGameRoundReturn {
   useEffect(() => {
     fetchCurrentRound();
 
-    const channel = supabase
-      .channel('game_rounds_changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'game_rounds',
-        },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (payload: any) => {
-          if (payload.eventType === 'INSERT') {
-            const newRound = payload.new as GameRound;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
 
-            setCurrentRound((prev) => {
-              if (prev && prev.winning_number) {
-                setPreviousRound(prev);
+    const timer = setTimeout(() => {
+      channel = supabase
+        .channel('game_rounds_changes')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'game_rounds',
+          },
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (payload: any) => {
+            if (payload.eventType === 'INSERT') {
+              const newRound = payload.new as GameRound;
 
-                const animal = getAnimalByNumber(prev.winning_number);
-                if (animal) {
-                  setWinningAnimal(animal);
-                  setShouldSpin(true);
+              setCurrentRound((prev) => {
+                if (prev && prev.winning_number) {
+                  setPreviousRound(prev);
+
+                  const animal = getAnimalByNumber(prev.winning_number);
+                  if (animal) {
+                    setWinningAnimal(animal);
+                    setShouldSpin(true);
+                  }
+                } else {
+                  fetchPreviousRoundWinner(newRound.round_number - 1);
                 }
-              } else {
-                fetchPreviousRoundWinner(newRound.round_number - 1);
-              }
-              return newRound;
-            });
-          }
+                return newRound;
+              });
+            }
 
-          if (payload.eventType === 'UPDATE') {
-            const updatedRound = payload.new as GameRound;
-            const oldRound = payload.old as Partial<GameRound>;
+            if (payload.eventType === 'UPDATE') {
+              const updatedRound = payload.new as GameRound;
+              const oldRound = payload.old as Partial<GameRound>;
 
-            setCurrentRound(updatedRound);
+              setCurrentRound(updatedRound);
 
-            const statusChangedToFinished =
-              (oldRound.status !== 'finished' && updatedRound.status === 'finished') ||
-              (oldRound.status !== 'spinning' && updatedRound.status === 'spinning') ||
-              (oldRound.status !== 'completed' && updatedRound.status === 'completed');
+              const statusChangedToFinished =
+                (oldRound.status !== 'finished' && updatedRound.status === 'finished') ||
+                (oldRound.status !== 'spinning' && updatedRound.status === 'spinning') ||
+                (oldRound.status !== 'completed' && updatedRound.status === 'completed');
 
-            const winningNumberAdded = !oldRound.winning_number && updatedRound.winning_number;
+              const winningNumberAdded = !oldRound.winning_number && updatedRound.winning_number;
 
-            if (statusChangedToFinished || winningNumberAdded) {
-              if (updatedRound.winning_number) {
-                const animal = getAnimalByNumber(updatedRound.winning_number);
-                if (animal) {
-                  setWinningAnimal(animal);
-                  setShouldSpin(true);
+              if (statusChangedToFinished || winningNumberAdded) {
+                if (updatedRound.winning_number) {
+                  const animal = getAnimalByNumber(updatedRound.winning_number);
+                  if (animal) {
+                    setWinningAnimal(animal);
+                    setShouldSpin(true);
+                  }
                 }
               }
             }
-          }
-        },
-      )
-      .subscribe();
+          },
+        )
+        .subscribe();
+    }, 500);
 
     return () => {
-      supabase.removeChannel(channel);
+      clearTimeout(timer);
+      if (channel) supabase.removeChannel(channel);
     };
   }, [fetchCurrentRound, fetchPreviousRoundWinner, getAnimalByNumber]);
 

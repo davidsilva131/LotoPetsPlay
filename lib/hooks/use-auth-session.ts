@@ -211,6 +211,8 @@ export function useAuthSession() {
             localStorage.setItem('session_expires_at', expiresAtMs.toString());
           }
           setUser(buildUserFromSession(session));
+          clearLoadingTimeout();
+          setLoading(false);
           fetchProfileAndSetUser(session);
         } else {
           debug('initSession: No session or user, calling logout');
@@ -225,9 +227,7 @@ export function useAuthSession() {
       }
     };
 
-    const initTimer = setTimeout(() => {
-      initSession();
-    }, 200);
+    initSession();
 
     const {
       data: { subscription },
@@ -294,7 +294,6 @@ export function useAuthSession() {
     });
 
     return () => {
-      clearTimeout(initTimer);
       clearLoadingTimeout();
       subscription.unsubscribe();
     };

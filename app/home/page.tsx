@@ -101,10 +101,71 @@ export default function HomePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen relative overflow-hidden flex items-center justify-center bg-gradient-subtle">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-white text-lg">Verificando sesión...</p>
+      <div className="min-h-screen relative overflow-hidden bg-gradient-subtle">
+        <nav className="w-full shadow-lg relative z-50 bg-white/5 backdrop-blur-md border-b border-white/10">
+          <div className="container mx-auto px-4 lg:px-8">
+            <div className="flex items-center justify-between h-20">
+              <div className="shrink-0">
+                <Image
+                  src="/assets/LotoPetsPlay.svg"
+                  alt="Loto Pets Play"
+                  width={180}
+                  height={54}
+                  className="h-10 w-auto"
+                  priority
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="h-9 w-20 bg-white/10 rounded animate-pulse" />
+                <div className="h-9 w-9 rounded-full bg-white/10 animate-pulse" />
+              </div>
+            </div>
+          </div>
+        </nav>
+
+        <div className="flex items-center justify-center py-2 md:py-3 px-2">
+          <div className="flex items-center gap-2 md:gap-3 px-3 md:px-6 py-2 md:py-0">
+            <div className="w-8 h-8 md:w-10 md:h-10 bg-white/10 rounded animate-pulse shrink-0" />
+            <div className="h-3 md:h-4 w-48 md:w-64 bg-white/10 rounded animate-pulse" />
+          </div>
+        </div>
+
+        <div className="container mx-auto px-2 md:px-4 py-2">
+          <div className="bg-[#1a1a2e] rounded-lg border border-[#2a2a4a] p-3 h-20 md:h-24 flex items-center gap-2">
+            <div className="h-3 w-24 bg-white/10 rounded animate-pulse" />
+            <div className="flex gap-2 flex-1">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div
+                  key={i}
+                  className="h-10 w-16 bg-white/10 rounded animate-pulse"
+                  style={{ animationDelay: `${i * 100}ms` }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="container mx-auto px-2 md:px-4 py-4 md:py-8">
+          <div className="bg-linear-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-sm rounded-2xl md:rounded-3xl border border-pink-500/30 p-4 md:p-8 shadow-2xl">
+            <div className="mb-6 flex justify-center">
+              <div className="h-10 md:h-12 w-48 md:w-64 bg-white/10 rounded animate-pulse" />
+            </div>
+            <div className="h-32 md:h-38 bg-white/5 rounded-lg animate-pulse" />
+          </div>
+
+          <div className="mt-8 bg-[#0a0a1a] rounded-xl md:rounded-2xl p-3 md:p-6 border border-gray-700 h-64 md:h-80 flex flex-col gap-3">
+            <div className="h-6 w-32 bg-white/10 rounded animate-pulse" />
+            <div className="grid grid-cols-5 xs:grid-cols-6 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-16 gap-1 w-full flex-1">
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (
+                <div
+                  key={i}
+                  className="aspect-square bg-white/5 rounded-sm border border-white/10 animate-pulse"
+                  style={{ animationDelay: `${i * 50}ms` }}
+                />
+              ))}
+            </div>
+            <div className="h-12 w-full bg-white/10 rounded animate-pulse" />
+          </div>
         </div>
       </div>
     );
