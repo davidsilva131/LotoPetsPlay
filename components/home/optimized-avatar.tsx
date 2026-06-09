@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { cn } from '@/lib/utils';
 
 interface OptimizedAvatarProps {
   src?: string;
@@ -26,9 +28,13 @@ export function OptimizedAvatar({
     112: 'w-24 h-24 md:w-28 md:h-28',
   };
 
+  const [imageLoaded, setImageLoaded] = useState(!src);
+  const [imageError, setImageError] = useState(false);
+  const showFallback = !src || imageError || !imageLoaded;
+
   return (
-    <Avatar className={className ?? sizeClasses[size]}>
-      {src ? (
+    <Avatar className={cn(sizeClasses[size], className)}>
+      {src && !imageError ? (
         <div className="relative size-full overflow-hidden rounded-full">
           <Image
             src={src}
@@ -36,13 +42,19 @@ export function OptimizedAvatar({
             width={size}
             height={size}
             sizes={`${size}px`}
-            className="aspect-square size-full object-cover"
+            className={cn(
+              'aspect-square size-full object-cover transition-opacity',
+              imageLoaded ? 'opacity-100' : 'opacity-0',
+            )}
             loading="lazy"
-            unoptimized={false}
+            onLoad={() => setImageLoaded(true)}
+            onError={() => setImageError(true)}
           />
         </div>
       ) : null}
-      <AvatarFallback className={fallbackClassName}>{fallback}</AvatarFallback>
+      {showFallback ? (
+        <AvatarFallback className={fallbackClassName}>{fallback}</AvatarFallback>
+      ) : null}
     </Avatar>
   );
 }
