@@ -2,7 +2,8 @@
 
 import { useRef, useState, useEffect } from 'react';
 
-import { useWinnersHistory, type WinnerRecord } from '@/lib/hooks/use-winners-history';
+import { useWinnersHistory } from '@/lib/hooks/use-winners-history';
+import type { GameRound } from '@/domain/entities';
 import Image from 'next/image';
 
 interface WinnersHistoryProps {
@@ -118,7 +119,7 @@ export function WinnersHistory({ limit = 20, onReady }: WinnersHistoryProps) {
 }
 
 interface WinnerCardProps {
-  winner: WinnerRecord;
+  winner: GameRound;
   isLatest?: boolean;
 }
 

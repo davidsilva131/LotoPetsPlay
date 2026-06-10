@@ -1,6 +1,6 @@
 ﻿import {
   UserStatsRepository,
-  WinnerRepository,
+  GameRoundRepository,
   SocialNetworkRepository,
 } from '@/infrastructure/repositories';
 
@@ -9,7 +9,7 @@ import { BetRepository } from '@/infrastructure/repositories/BetRepository';
 
 import {
   GetUserStatsUseCase,
-  GetLatestWinnersUseCase,
+  GetLatestGameRoundsUseCase,
   GetSocialNetworksUseCase,
   RequestPasswordResetUseCase,
   ResetPasswordUseCase,
@@ -22,14 +22,14 @@ import { PlaceBetUseCase } from '@/application/use-cases/PlaceBetUseCase';
 
 // Repositories
 const userStatsRepository = new UserStatsRepository();
-const winnerRepository = new WinnerRepository();
+const gameRoundRepository = new GameRoundRepository();
 const socialNetworkRepository = new SocialNetworkRepository();
 const authRepository = new AuthRepository();
 const betRepository = new BetRepository();
 
 // Use Cases
 export const getUserStatsUseCase = new GetUserStatsUseCase(userStatsRepository);
-export const getLatestWinnersUseCase = new GetLatestWinnersUseCase(winnerRepository);
+export const getLatestGameRoundsUseCase = new GetLatestGameRoundsUseCase(gameRoundRepository);
 export const getSocialNetworksUseCase = new GetSocialNetworksUseCase(socialNetworkRepository);
 export const registerUserUseCase = new RegisterUserUseCase(authRepository);
 export const loginUserUseCase = new LoginUserUseCase(authRepository);

@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { OptimizedAvatar } from '@/components/home/optimized-avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
@@ -25,11 +26,13 @@ export default function ProfilePage() {
 }
 
 function ProfileContent() {
-  const { user, setUser } = useAuthStore();
+  const { user, setUser, logout } = useAuthStore();
   const router = useRouter();
   const [isEditing, setIsEditing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [isPasswordFormOpen, setIsPasswordFormOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
@@ -37,6 +40,12 @@ function ProfileContent() {
     lastName: user?.lastName || '',
     phoneNumber: user?.phoneNumber || '',
     username: user?.username || '',
+  });
+
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: '',
+    newPassword: '',
+    confirmPassword: '',
   });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -149,6 +158,75 @@ function ProfileContent() {
       username: user?.username || '',
     });
     setIsEditing(false);
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (
+      !passwordForm.currentPassword ||
+      !passwordForm.newPassword ||
+      !passwordForm.confirmPassword
+    ) {
+      showToast.error('Todos los campos son obligatorios');
+      return;
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      showToast.error('Las contraseñas no coinciden');
+      return;
+    }
+
+    if (passwordForm.newPassword.length < 8) {
+      showToast.error('La contraseña debe tener al menos 8 caracteres');
+      return;
+    }
+
+    if (!user?.email) {
+      showToast.error('No se pudo identificar el usuario');
+      return;
+    }
+
+    setIsChangingPassword(true);
+
+    try {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: passwordForm.currentPassword,
+      });
+
+      if (signInError) {
+        showToast.error('La contraseña actual es incorrecta');
+        return;
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: passwordForm.newPassword,
+      });
+
+      if (updateError) {
+        showToast.error(updateError.message || 'Error al cambiar la contraseña');
+        return;
+      }
+
+      showToast.success('Contraseña cambiada correctamente', 'Inicia sesión de nuevo');
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      setIsPasswordFormOpen(false);
+
+      logout();
+      await supabase.auth.signOut();
+      router.push('/');
+      return;
+    } catch (error) {
+      showToast.error(error instanceof Error ? error.message : 'Error al cambiar la contraseña');
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
+  const handleCancelPasswordChange = () => {
+    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    setIsPasswordFormOpen(false);
   };
 
   const getInitials = () => {
@@ -462,21 +540,105 @@ function ProfileContent() {
 
                 <div>
                   <h2 className="text-lg font-bold text-white mb-3">Seguridad</h2>
-                  <Button
-                    onClick={() => showToast.info('Funcionalidad en desarrollo')}
-                    size="sm"
-                    className="border border-white/30 bg-transparent text-white hover:bg-white/10 w-full"
-                  >
-                    <svg className="w-4 h-4 fill-none stroke-currentColor" viewBox="0 0 24 24">
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  {!isPasswordFormOpen ? (
+                    <Button
+                      onClick={() => setIsPasswordFormOpen(true)}
+                      size="sm"
+                      className="border border-white/30 bg-transparent text-white hover:bg-white/10 w-full"
+                    >
+                      <svg className="w-4 h-4 fill-none stroke-currentColor" viewBox="0 0 24 24">
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                        />
+                      </svg>
+                      Cambiar Contraseña
+                    </Button>
+                  ) : (
+                    <form
+                      onSubmit={handleChangePassword}
+                      className="space-y-3 bg-white/5 p-4 rounded-xl border border-white/10"
+                    >
+                      <PasswordInput
+                        label="Contraseña actual"
+                        id="currentPassword"
+                        name="currentPassword"
+                        value={passwordForm.currentPassword}
+                        onChange={(e) =>
+                          setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
+                        }
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                        labelClassName="text-white/80"
+                        autoComplete="current-password"
+                        required
                       />
-                    </svg>
-                    Cambiar Contraseña
-                  </Button>
+
+                      <PasswordInput
+                        label="Nueva contraseña"
+                        id="newPassword"
+                        name="newPassword"
+                        value={passwordForm.newPassword}
+                        onChange={(e) =>
+                          setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))
+                        }
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                        labelClassName="text-white/80"
+                        helperTextClassName="text-white/40"
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                        helperText="Mínimo 8 caracteres"
+                      />
+
+                      <PasswordInput
+                        label="Confirmar nueva contraseña"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        value={passwordForm.confirmPassword}
+                        onChange={(e) =>
+                          setPasswordForm((prev) => ({
+                            ...prev,
+                            confirmPassword: e.target.value,
+                          }))
+                        }
+                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                        labelClassName="text-white/80"
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                      />
+
+                      <div className="flex gap-2 pt-1">
+                        <Button
+                          type="button"
+                          onClick={handleCancelPasswordChange}
+                          size="sm"
+                          variant="ghost"
+                          disabled={isChangingPassword}
+                          className="text-white/70 hover:text-white hover:bg-white/10"
+                        >
+                          Cancelar
+                        </Button>
+                        <Button
+                          type="submit"
+                          size="sm"
+                          disabled={isChangingPassword}
+                          className="bg-purple-600 hover:bg-purple-700 text-white"
+                        >
+                          {isChangingPassword ? (
+                            <>
+                              <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2" />
+                              Cambiando...
+                            </>
+                          ) : (
+                            'Actualizar'
+                          )}
+                        </Button>
+                      </div>
+                    </form>
+                  )}
                 </div>
               </div>
 

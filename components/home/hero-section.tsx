@@ -7,7 +7,7 @@ import { Sponsors } from './sponsors';
 
 export function HeroSection() {
   return (
-    <section className="flex flex-col items-start justify-center gap-8 lg:w-1/2 lg:ml-20">
+    <section className="flex flex-col items-center lg:items-start justify-center gap-6 w-full lg:w-1/2">
       {/* Logo */}
       <header className="mb-8">
         <Image
@@ -30,7 +30,6 @@ export function HeroSection() {
       </div>
 
       {/* Enlaces de Políticas */}
-      <FooterLinks />
 
       {/* Logos de Auspicio */}
       <Sponsors />
@@ -39,6 +38,8 @@ export function HeroSection() {
       <footer className="text-white text-xs">
         Todos los derechos reservados. Código de juego: <span className="font-bold">#91243152</span>
       </footer>
+
+      <FooterLinks />
     </section>
   );
 }

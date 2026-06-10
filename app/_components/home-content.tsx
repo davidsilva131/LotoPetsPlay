@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { StructuredData } from '@/components/seo/structured-data';
 import { generateOrganizationSchema, generateLotteryFAQSchema } from '@/lib/seo';
-import { HeroSection, WinnersSection } from '@/presentation/components/home';
+import { HeroSection, WinnersSection } from '@/components/home';
 
 export function HomeContent() {
   const router = useRouter();
@@ -53,7 +53,7 @@ export function HomeContent() {
           Loto Pets Play - Loteria de Animales Online
         </h1>
         <div className="flex items-center justify-center min-h-screen px-4 py-10 sm:py-12">
-          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 w-full max-w-6xl">
+          <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-12 w-full max-w-7xl">
             <HeroSection />
             <WinnersSection />
           </div>
