@@ -187,47 +187,47 @@ User Interaction (UI) → Components → Use Cases → Domain Entities
 
 ---
 
-## 7. Guía de Agentes (.github/agents/)
+## 7. Guía de Agentes (.opencode/agents/)
 
-Estos agentes están definidos para GitHub Copilot. Úsalos según el contexto:
+Estos agentes están definidos para opencode. Se cargan automáticamente según los archivos que se editen.
 
-### domain-entity.agent.md
+### domain-entity
 
 **Cuándo usarlo**: Crear o modificar entidades de dominio, interfaces de repositorio
 **Archivos**: `src/domain/**/*.ts`
 **Regla**: Código puro sin dependencias de infraestructura o frameworks
 
-### use-case.agent.md
+### use-case
 
 **Cuándo usarlo**: Crear o modificar casos de uso, registrar dependencias en DI container
 **Archivos**: `src/application/**/*.ts`, `src/infrastructure/di/container.ts`
 **Regla**: Los casos de uso solo dependen de interfaces del dominio
 
-### infra-repo.agent.md
+### infra-repo
 
 **Cuándo usarlo**: Implementar repositorios, integrar Supabase, scripts SQL
 **Archivos**: `src/infrastructure/repositories/**/*.ts`, `supabase/**/*.sql`
 **Regla**: Seguir las interfaces del dominio, mantener acceso a datos separado
 
-### presentation-ui.agent.md
+### presentation-ui
 
 **Cuándo usarlo**: Crear/modificar componentes UI, hooks, stores de estado
 **Archivos**: `components/**/*.tsx`, `lib/hooks/**`, `lib/store/**`
 **Regla**: No incluir lógica de negocio compleja
 
-### integration-flows.agent.md
+### integration-flows
 
 **Cuándo usarlo**: Orquestar flujos completos (login → apuesta → ganadores), integración entre capas
 **Archivos**: Múltiples capas (app, components, lib, src)
 **Regla**: Mantener separación de responsabilidades
 
-### supabase-expert.agent.md
+### supabase-expert
 
 **Cuándo usarlo**: Trabajar con Supabase SQL, RLS, triggers, funciones DB, optimización
 **Archivos**: `supabase/**/*.sql`, repositorios Supabase
 **Regla**: Seguridad y performance de Supabase
 
-### tailwind-design-expert.agent.md
+### tailwind-design-expert
 
 **Cuándo usarlo**: Maquetado responsive, animaciones, refactor visual, accesibilidad UI
 **Archivos**: `components/**/*.tsx`, `app/**/*.tsx`
@@ -241,13 +241,14 @@ Skills disponibles para cargar según la tarea. Cargar con la herramienta `skill
 
 ### 🔴 PRIORIDAD ALTA (usar siempre que aplique)
 
-| Skill                  | Cuándo usarlo                                                                                                                                                                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **grill-me**           | **PRIMERO en ejecutar** - Cuando el usuario presente una idea, plan o diseño. Interview para validar antes de implementar. Siempre antes de cualquier otra skill.                                                                          |
-| **shadcn**             | **Cualquier diseño UI** - componentes, formularios, layouts. Usar siempre antes de escribir CSS custom. Reglas: `FieldGroup` + `Field`, `InputGroup`, `ToggleGroup`, colores semánticos, `data-icon` en botones, `cn()` para condicionales |
-| **frontend-design**    | Interfaces visualmente impactantes, landing pages, posters, decks. Evita estética AI genérica. Tipografía distintiva, layouts atrevidos, animaciones bien pensadas                                                                         |
-| **tailwind-v4-shadcn** | Configuración Tailwind v4 + shadcn/ui, dark mode, debugging de CSS variables. Patrón 4-step: `:root` → `@theme inline` → `@layer base` → componentes                                                                                       |
-| **accessibility**      | Auditorías WCAG 2.2, screen readers, navegación teclado, contraste de color, focus management. Nivel AA como objetivo                                                                                                                      |
+| Skill                  | Cuándo usarlo                                                                                                                                                                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **grill-me**           | **PRIMERO en ejecutar** - Cuando el usuario presente una idea, plan o diseño. Interview para validar antes de implementar. Siempre antes de cualquier otra skill.                                                                                                    |
+| **shadcn**             | **Cualquier diseño UI** - componentes, formularios, layouts. Usar siempre antes de escribir CSS custom. Reglas: `FieldGroup` + `Field`, `InputGroup`, `ToggleGroup`, colores semánticos, `data-icon` en botones, `cn()` para condicionales                           |
+| **frontend-design**    | Interfaces visualmente impactantes, landing pages, posters, decks. Evita estética AI genérica. Tipografía distintiva, layouts atrevidos, animaciones bien pensadas                                                                                                   |
+| **tailwind-v4-shadcn** | Configuración Tailwind v4 + shadcn/ui, dark mode, debugging de CSS variables. Patrón 4-step: `:root` → `@theme inline` → `@layer base` → componentes                                                                                                                 |
+| **accessibility**      | Auditorías WCAG 2.2, screen readers, navegación teclado, contraste de color, focus management. Nivel AA como objetivo                                                                                                                                                |
+| **caveman**            | **SIEMPRE activa tras primer uso** - Modo ultra-comprimido. Reduce tokens ~75%. Se activa con "caveman mode", "less tokens", "be brief". Se desactiva con "stop caveman" o "normal mode". Excepción: warnings de seguridad, confirmaciones de acciones irreversibles |
 
 ### 🟡 PRIORIDAD MEDIA
 
@@ -271,6 +272,7 @@ Skills disponibles para cargar según la tarea. Cargar con la herramienta `skill
 | **nodejs-backend-patterns**   | Crear APIs externas con Express/Fastify, middleware patterns, auth JWT                          |
 | **nodejs-best-practices**     | Decisiones de arquitectura Node: selección de framework, patrones async, seguridad              |
 | **typescript-advanced-types** | Tipos complejos: genéricos, conditional types, mapped types, template literals, branded types   |
+| **playwright-best-practices** | Testing E2E con Playwright, configuración, fixtures, assertions, parallel testing               |
 
 ---
 
@@ -338,4 +340,4 @@ Skills disponibles para cargar según la tarea. Cargar con la herramienta `skill
 ---
 
 > Este archivo es la fuente de verdad para el comportamiento del agente AI en el proyecto LotoPetsPlay.
-> Los skills y agentes referenciados están en `.agents/skills/` y `.github/agents/` respectivamente.
+> Los skills y agentes referenciados están en `.agents/skills/` y `.opencode/agents/` respectivamente.
