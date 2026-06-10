@@ -1,6 +1,8 @@
 ﻿'use client';
 
 import { useState, useRef } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ProtectedRoute } from '@/components/providers/protected-route';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useRouter } from 'next/navigation';
@@ -8,14 +10,18 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { OptimizedAvatar } from '@/components/home/optimized-avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import { PasswordInput } from '@/components/ui/password-input';
 import { showToast } from '@/lib/utils/toast';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { Navbar } from '@/components/home/navbar';
 import { BetHistory } from '@/components/profile/bet-history';
+import {
+  changePasswordSchema,
+  type ChangePasswordInput,
+} from '@/lib/validations/change-password.schema';
 
 export default function ProfilePage() {
   return (
@@ -42,11 +48,26 @@ function ProfileContent() {
     username: user?.username || '',
   });
 
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
+  const {
+    register: registerPassword,
+    handleSubmit: handleSubmitPassword,
+    formState: { errors: passwordErrors },
+    watch: watchPassword,
+    reset: resetPasswordForm,
+  } = useForm<ChangePasswordInput>({
+    resolver: zodResolver(changePasswordSchema),
+    mode: 'onBlur',
   });
+
+  const newPasswordValue = watchPassword('newPassword');
+
+  const passwordRequirements = [
+    { label: 'Mínimo 8 caracteres', met: (newPasswordValue?.length ?? 0) >= 8 },
+    { label: 'Una mayúscula', met: /[A-Z]/.test(newPasswordValue || '') },
+    { label: 'Una minúscula', met: /[a-z]/.test(newPasswordValue || '') },
+    { label: 'Un número', met: /[0-9]/.test(newPasswordValue || '') },
+    { label: 'Un carácter especial', met: /[^A-Za-z0-9]/.test(newPasswordValue || '') },
+  ];
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -160,28 +181,7 @@ function ProfileContent() {
     setIsEditing(false);
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (
-      !passwordForm.currentPassword ||
-      !passwordForm.newPassword ||
-      !passwordForm.confirmPassword
-    ) {
-      showToast.error('Todos los campos son obligatorios');
-      return;
-    }
-
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      showToast.error('Las contraseñas no coinciden');
-      return;
-    }
-
-    if (passwordForm.newPassword.length < 8) {
-      showToast.error('La contraseña debe tener al menos 8 caracteres');
-      return;
-    }
-
+  const onChangePassword = async (data: ChangePasswordInput) => {
     if (!user?.email) {
       showToast.error('No se pudo identificar el usuario');
       return;
@@ -192,7 +192,7 @@ function ProfileContent() {
     try {
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: user.email,
-        password: passwordForm.currentPassword,
+        password: data.currentPassword,
       });
 
       if (signInError) {
@@ -201,7 +201,7 @@ function ProfileContent() {
       }
 
       const { error: updateError } = await supabase.auth.updateUser({
-        password: passwordForm.newPassword,
+        password: data.newPassword,
       });
 
       if (updateError) {
@@ -210,7 +210,7 @@ function ProfileContent() {
       }
 
       showToast.success('Contraseña cambiada correctamente', 'Inicia sesión de nuevo');
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+      resetPasswordForm();
       setIsPasswordFormOpen(false);
 
       logout();
@@ -225,7 +225,7 @@ function ProfileContent() {
   };
 
   const handleCancelPasswordChange = () => {
-    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    resetPasswordForm();
     setIsPasswordFormOpen(false);
   };
 
@@ -558,56 +558,60 @@ function ProfileContent() {
                     </Button>
                   ) : (
                     <form
-                      onSubmit={handleChangePassword}
+                      onSubmit={handleSubmitPassword(onChangePassword)}
                       className="space-y-3 bg-white/5 p-4 rounded-xl border border-white/10"
                     >
                       <PasswordInput
                         label="Contraseña actual"
-                        id="currentPassword"
-                        name="currentPassword"
-                        value={passwordForm.currentPassword}
-                        onChange={(e) =>
-                          setPasswordForm((prev) => ({ ...prev, currentPassword: e.target.value }))
-                        }
+                        {...registerPassword('currentPassword')}
+                        error={passwordErrors.currentPassword?.message}
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
                         labelClassName="text-white/80"
                         autoComplete="current-password"
-                        required
+                        disabled={isChangingPassword}
                       />
 
-                      <PasswordInput
-                        label="Nueva contraseña"
-                        id="newPassword"
-                        name="newPassword"
-                        value={passwordForm.newPassword}
-                        onChange={(e) =>
-                          setPasswordForm((prev) => ({ ...prev, newPassword: e.target.value }))
-                        }
-                        className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
-                        labelClassName="text-white/80"
-                        helperTextClassName="text-white/40"
-                        autoComplete="new-password"
-                        minLength={8}
-                        required
-                        helperText="Mínimo 8 caracteres"
-                      />
+                      <div>
+                        <PasswordInput
+                          label="Nueva contraseña"
+                          {...registerPassword('newPassword')}
+                          error={passwordErrors.newPassword?.message}
+                          className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
+                          labelClassName="text-white/80"
+                          autoComplete="new-password"
+                          disabled={isChangingPassword}
+                        />
+
+                        {newPasswordValue && (
+                          <div className="mt-2 bg-white/5 rounded-lg p-3 border border-white/10">
+                            <p className="text-xs font-medium text-white/60 mb-2">Requisitos:</p>
+                            <ul className="space-y-1">
+                              {passwordRequirements.map((req, index) => (
+                                <li
+                                  key={index}
+                                  className={`text-xs flex items-center gap-1.5 ${
+                                    req.met ? 'text-green-400' : 'text-white/40'
+                                  }`}
+                                >
+                                  <span className="size-3 inline-flex items-center justify-center">
+                                    {req.met ? '✓' : '○'}
+                                  </span>
+                                  {req.label}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
 
                       <PasswordInput
                         label="Confirmar nueva contraseña"
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        value={passwordForm.confirmPassword}
-                        onChange={(e) =>
-                          setPasswordForm((prev) => ({
-                            ...prev,
-                            confirmPassword: e.target.value,
-                          }))
-                        }
+                        {...registerPassword('confirmPassword')}
+                        error={passwordErrors.confirmPassword?.message}
                         className="bg-white/10 border-white/20 text-white placeholder:text-white/40"
                         labelClassName="text-white/80"
                         autoComplete="new-password"
-                        minLength={8}
-                        required
+                        disabled={isChangingPassword}
                       />
 
                       <div className="flex gap-2 pt-1">
