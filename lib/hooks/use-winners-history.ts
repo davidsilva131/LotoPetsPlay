@@ -4,22 +4,15 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { ANIMALS, type Animal } from '@/lib/data/animals';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
-
-export interface WinnerRecord {
-  id: string;
-  round_number: number;
-  winning_number: string;
-  winning_animal: string;
-  animal: Animal;
-  created_at: string;
-}
+import { getLatestGameRoundsUseCase } from '@/src/infrastructure/di/container';
+import type { GameRound } from '@/domain/entities';
 
 interface UseWinnersHistoryOptions {
   enabled?: boolean;
 }
 
 interface UseWinnersHistoryReturn {
-  winners: WinnerRecord[];
+  winners: GameRound[];
   isLoading: boolean;
   error: string | null;
   addPendingWinner: () => void;
@@ -32,8 +25,8 @@ export function useWinnersHistory(
   options: UseWinnersHistoryOptions = {},
 ): UseWinnersHistoryReturn {
   const { enabled = true } = options;
-  const [winners, setWinners] = useState<WinnerRecord[]>([]);
-  const [pendingWinner, setPendingWinner] = useState<WinnerRecord | null>(null);
+  const [winners, setWinners] = useState<GameRound[]>([]);
+  const [pendingWinner, setPendingWinner] = useState<GameRound | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -46,9 +39,9 @@ export function useWinnersHistory(
     return ANIMALS.find((animal) => animal.number === number) || null;
   }, []);
 
-  const transformToWinnerRecord = useCallback(
+  const transformToGameRound = useCallback(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (round: any): WinnerRecord | null => {
+    (round: any): GameRound | null => {
       if (!round.winning_number) return null;
 
       const animal = getAnimalByNumber(round.winning_number);
@@ -56,11 +49,11 @@ export function useWinnersHistory(
 
       return {
         id: round.id,
-        round_number: round.round_number,
-        winning_number: round.winning_number,
-        winning_animal: round.winning_animal || animal.name,
+        roundNumber: round.round_number,
+        winningNumber: round.winning_number,
+        winningAnimal: round.winning_animal || animal.name,
         animal,
-        created_at: round.created_at,
+        createdAt: new Date(round.created_at),
       };
     },
     [getAnimalByNumber],
@@ -70,22 +63,9 @@ export function useWinnersHistory(
     try {
       setIsLoading(true);
 
-      const { data, error: fetchError } = await supabase
-        .from('game_rounds')
-        .select('id, round_number, winning_number, winning_animal, created_at')
-        .not('winning_number', 'is', null)
-        .order('round_number', { ascending: false })
-        .limit(limit);
+      const data = await getLatestGameRoundsUseCase.execute(limit);
 
-      if (fetchError) throw fetchError;
-
-      if (data) {
-        const transformedWinners = data
-          .map(transformToWinnerRecord)
-          .filter((w: WinnerRecord | null): w is WinnerRecord => w !== null);
-
-        setWinners(transformedWinners);
-      }
+      setWinners(data);
     } catch {
       setError('Error al cargar el historial');
       setWinners([]);
@@ -96,7 +76,7 @@ export function useWinnersHistory(
       }
       setIsLoading(false);
     }
-  }, [limit, transformToWinnerRecord]);
+  }, [limit]);
 
   usePageFocus(fetchWinnersHistory);
 
@@ -133,7 +113,7 @@ export function useWinnersHistory(
             const updatedRound = payload.new as any;
 
             if (updatedRound.winning_number) {
-              const newWinner = transformToWinnerRecord(updatedRound);
+              const newWinner = transformToGameRound(updatedRound);
 
               if (newWinner) {
                 setWinners((prev) => {
@@ -154,7 +134,7 @@ export function useWinnersHistory(
             const newRound = payload.new as any;
 
             if (newRound.winning_number) {
-              const newWinner = transformToWinnerRecord(newRound);
+              const newWinner = transformToGameRound(newRound);
 
               if (newWinner) {
                 setPendingWinner(newWinner);
@@ -171,7 +151,7 @@ export function useWinnersHistory(
         clearTimeout(loadingTimeoutRef.current);
       }
     };
-  }, [fetchWinnersHistory, transformToWinnerRecord, limit, enabled]);
+  }, [fetchWinnersHistory, transformToGameRound, limit, enabled]);
 
   const addPendingWinner = useCallback(() => {
     if (pendingWinner) {

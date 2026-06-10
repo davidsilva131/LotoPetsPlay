@@ -1,5 +1,5 @@
 export type { User } from './User';
-export type { Winner } from './Winner';
+export type { GameRound } from './GameRound';
 export type { UserStats } from './UserStats';
 export type { SocialNetwork } from './SocialNetwork';
 export type { LoginCredentials } from './LoginCredentials';

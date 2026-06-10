@@ -1,4 +1,5 @@
 export { UserStatsRepository } from './UserStatsRepository';
-export { WinnerRepository } from './WinnerRepository';
+export { GameRoundRepository } from './GameRoundRepository';
 export { SocialNetworkRepository } from './SocialNetworkRepository';
 export { AuthRepository } from './AuthRepository';
+export { BetRepository } from './BetRepository';

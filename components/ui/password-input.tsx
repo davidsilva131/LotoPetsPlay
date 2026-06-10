@@ -14,10 +14,25 @@ export interface PasswordInputProps extends Omit<
   label?: string;
   error?: string;
   helperText?: string;
+  labelClassName?: string;
+  helperTextClassName?: string;
 }
 
 const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ className, label, error, helperText, id, disabled, ...props }, ref) => {
+  (
+    {
+      className,
+      label,
+      error,
+      helperText,
+      labelClassName,
+      helperTextClassName,
+      id,
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
     const reactId = React.useId();
     const inputId = id ?? reactId;
     const [isVisible, setIsVisible] = React.useState(false);
@@ -25,7 +40,7 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
     return (
       <div className="w-full space-y-2">
         {label && (
-          <Label htmlFor={inputId} className="text-foreground block">
+          <Label htmlFor={inputId} className={cn('text-foreground block', labelClassName)}>
             {label}
           </Label>
         )}
@@ -71,7 +86,9 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
           </p>
         )}
 
-        {helperText && !error && <p className="text-xs text-muted-foreground">{helperText}</p>}
+        {helperText && !error && (
+          <p className={cn('text-xs text-muted-foreground', helperTextClassName)}>{helperText}</p>
+        )}
       </div>
     );
   },
