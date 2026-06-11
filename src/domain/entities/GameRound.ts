@@ -1,4 +1,4 @@
-import type { Animal } from '@/lib/data/animals';
+import type { Animal } from '@/domain/entities/Animal';
 
 export interface GameRound {
   id: string;

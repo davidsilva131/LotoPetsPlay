@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 
-import { ANIMALS, type Animal } from '@/lib/data/animals';
+import { ANIMALS } from '@/lib/data/animals';
+import type { Animal } from '@/src/domain/entities/Animal';
 import Image from 'next/image';
 
 interface AnimalRouletteProps {

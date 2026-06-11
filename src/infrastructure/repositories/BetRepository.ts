@@ -1,16 +1,15 @@
 import { getSupabaseAdmin } from '../config/supabase';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
+import type { Bet } from '@/src/domain/entities/Bet';
+import type { GameSettings } from '@/src/domain/entities/BetSettings';
+import type { BetHistoryFilters, BetHistoryItem } from '@/src/domain/entities/BetHistory';
+import type { PaginatedResponse } from '@/src/domain/entities/Pagination';
 import type {
-  Bet,
   PlaceBetRequest,
   PlaceBetResponse,
   PlaceMultipleBetsRequest,
   PlaceMultipleBetsResponse,
-  GameSettings,
-  BetHistoryFilters,
-  PaginatedResponse,
-  BetHistoryItem,
-} from '@/src/domain/entities/Bet';
+} from '@/src/domain/entities/BetRequests';
 
 export class BetRepository implements IBetRepository {
   async placeBet(request: PlaceBetRequest): Promise<PlaceBetResponse> {

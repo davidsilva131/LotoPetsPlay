@@ -1,9 +1,5 @@
-export interface Animal {
-  number: string;
-  name: string;
-  icon: string;
-  image: string;
-}
+export type { Animal } from '@/src/domain/entities/Animal';
+import type { Animal } from '@/src/domain/entities/Animal';
 
 export const ANIMALS: Animal[] = [
   { number: '00', name: 'Ballena', icon: '🐋', image: '/assets/animals/00-ballena.webp' },

@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import type { Animal } from '@/lib/data/animals';
+import type { Animal } from '@/src/domain/entities/Animal';
 import Image from 'next/image';
 
 interface WinnerModalProps {

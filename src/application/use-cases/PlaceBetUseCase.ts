@@ -1,6 +1,4 @@
-'use client';
-
-import type { PlaceBetRequest, PlaceBetResponse } from '@/src/domain/entities/Bet';
+import type { PlaceBetRequest, PlaceBetResponse } from '@/src/domain/entities/BetRequests';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 
 export class PlaceBetUseCase {

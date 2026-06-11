@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
-import type { PlaceMultipleBetsResponse, MultipleBetItem } from '@/src/domain/entities/Bet';
+import type { PlaceMultipleBetsResponse, MultipleBetItem } from '@/src/domain/entities/BetRequests';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { showToast } from '@/lib/utils/toast';
 import { formatCurrency, type Currency } from '@/lib/utils/currency';

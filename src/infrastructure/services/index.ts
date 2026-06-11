@@ -1,0 +1,1 @@
+export { translateSupabaseError } from './SupabaseErrorTranslator';
