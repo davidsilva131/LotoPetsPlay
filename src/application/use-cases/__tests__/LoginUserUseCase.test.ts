@@ -1,0 +1,65 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { LoginUserUseCase } from '../LoginUserUseCase';
+import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
+import { EmailNotConfirmedError } from '@/domain/errors/EmailNotConfirmedError';
+import type { AuthSession } from '@/domain/entities/AuthSession';
+import type { LoginCredentials } from '@/domain/entities/LoginCredentials';
+
+function createMockAuthRepository(): IAuthRepository {
+  return {
+    signInWithPassword: vi.fn(),
+    signUp: vi.fn(),
+    signOut: vi.fn(),
+    resetPassword: vi.fn(),
+    updatePassword: vi.fn(),
+    refreshSession: vi.fn(),
+    getCurrentSession: vi.fn(),
+  };
+}
+
+const validCredentials: LoginCredentials = {
+  emailOrUsername: 'test@example.com',
+  password: 'password123',
+};
+
+const mockSession: AuthSession = {
+  userId: 'user-1',
+  email: 'test@example.com',
+  accessToken: 'access-token-123',
+  expiresAt: Date.now() + 3600000,
+  createdAt: new Date().toISOString(),
+  userMetadata: { first_name: 'Test', last_name: 'User' },
+};
+
+describe('LoginUserUseCase', () => {
+  let authRepo: IAuthRepository;
+  let useCase: LoginUserUseCase;
+
+  beforeEach(() => {
+    authRepo = createMockAuthRepository();
+    useCase = new LoginUserUseCase(authRepo);
+  });
+
+  it('login exitoso con session que tiene email → retorna session', async () => {
+    vi.mocked(authRepo.signInWithPassword).mockResolvedValue(mockSession);
+
+    const result = await useCase.execute(validCredentials);
+
+    expect(result).toEqual(mockSession);
+    expect(authRepo.signInWithPassword).toHaveBeenCalledWith(validCredentials);
+  });
+
+  it('login con session sin email → lanza EmailNotConfirmedError', async () => {
+    const sessionWithoutEmail: AuthSession = { ...mockSession, email: '' };
+    vi.mocked(authRepo.signInWithPassword).mockResolvedValue(sessionWithoutEmail);
+
+    await expect(useCase.execute(validCredentials)).rejects.toThrow(EmailNotConfirmedError);
+  });
+
+  it('login con error del repo → lanza el error', async () => {
+    const repoError = new Error('Connection failed');
+    vi.mocked(authRepo.signInWithPassword).mockRejectedValue(repoError);
+
+    await expect(useCase.execute(validCredentials)).rejects.toThrow('Connection failed');
+  });
+});
