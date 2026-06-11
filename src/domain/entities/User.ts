@@ -10,6 +10,7 @@ export interface User {
   createdAt: Date;
   isOnline?: boolean;
   balance?: number;
+  balance_ves?: number;
   profileImage?: string;
   avatar_url?: string;
 }

@@ -5,11 +5,13 @@ import { supabase } from '@/src/infrastructure/config/supabase';
 import type { PlaceMultipleBetsResponse, MultipleBetItem } from '@/src/domain/entities/Bet';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { showToast } from '@/lib/utils/toast';
+import { formatCurrency, type Currency } from '@/lib/utils/currency';
 
 interface UsePlaceMultipleBetsReturn {
   placeMultipleBets: (
     bets: MultipleBetItem[],
     roundId: string,
+    currency?: Currency,
   ) => Promise<PlaceMultipleBetsResponse>;
   isLoading: boolean;
 }
@@ -19,7 +21,11 @@ export function usePlaceMultipleBets(): UsePlaceMultipleBetsReturn {
   const [isLoading, setIsLoading] = useState(false);
 
   const placeMultipleBets = useCallback(
-    async (bets: MultipleBetItem[], roundId: string): Promise<PlaceMultipleBetsResponse> => {
+    async (
+      bets: MultipleBetItem[],
+      roundId: string,
+      currency?: Currency,
+    ): Promise<PlaceMultipleBetsResponse> => {
       if (!user?.id) {
         showToast.error('Debes iniciar sesión para apostar');
         return { success: false, error: 'Debes iniciar sesión para apostar' };
@@ -35,6 +41,8 @@ export function usePlaceMultipleBets(): UsePlaceMultipleBetsReturn {
         return { success: false, error: 'Debes seleccionar al menos un animal' };
       }
 
+      const activeCurrency: Currency = currency ?? useAuthStore.getState().activeCurrency;
+
       setIsLoading(true);
 
       try {
@@ -44,7 +52,7 @@ export function usePlaceMultipleBets(): UsePlaceMultipleBetsReturn {
           return { success: false, error: 'Sesión no encontrada' };
         }
 
-        const payload = { roundId, bets };
+        const payload = { roundId, bets, currency: activeCurrency };
         const response = await fetch('/api/bets/multiple', {
           method: 'POST',
           headers: {
@@ -78,13 +86,16 @@ export function usePlaceMultipleBets(): UsePlaceMultipleBetsReturn {
         }
 
         if (result.newBalance !== undefined) {
-          setUser({ ...user, balance: result.newBalance });
+          if (activeCurrency === 'VES') {
+            setUser({ ...user, balance_ves: result.newBalance });
+          } else {
+            setUser({ ...user, balance: result.newBalance });
+          }
         }
 
         const totalAmount = bets.length * bets[0].betAmount;
-        showToast.success(
-          `Apuestas múltiples de $${totalAmount.toFixed(2)} realizadas exitosamente`,
-        );
+        const formattedTotal = formatCurrency(totalAmount, activeCurrency);
+        showToast.success(`Apuestas múltiples de ${formattedTotal} realizadas exitosamente`);
 
         return result;
       } catch (error) {

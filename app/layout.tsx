@@ -4,6 +4,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthStoreProvider } from '@/components/providers/auth-store-provider';
 import { SessionTimeoutProvider } from '@/components/providers/session-timeout-provider';
+import { ExchangeRateProvider } from '@/components/providers/exchange-rate-provider';
 import { SEOScripts } from '@/components/seo';
 
 const poppins = Poppins({
@@ -110,7 +111,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={poppins.variable}>
+    <html lang="es" className={`${poppins.variable} dark`}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="manifest" href="/manifest.webmanifest" />
@@ -122,8 +123,10 @@ export default function RootLayout({
           facebookPixelId={process.env.NEXT_PUBLIC_FB_PIXEL_ID}
         />
         <AuthStoreProvider>
-          <SessionTimeoutProvider>{children}</SessionTimeoutProvider>
-          <Toaster />
+          <ExchangeRateProvider>
+            <SessionTimeoutProvider>{children}</SessionTimeoutProvider>
+            <Toaster />
+          </ExchangeRateProvider>
         </AuthStoreProvider>
       </body>
     </html>

@@ -3,32 +3,27 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { usePausableInterval } from '@/lib/hooks/use-pausable-interval';
+import { useExchangeRateStore } from '@/lib/store/exchange-rate-store';
+import { formatUSD, formatVES, usdToVes } from '@/lib/utils/currency';
 
 interface JackpotDisplayProps {
   amount?: number;
-  currency?: string;
+  currency?: 'USD' | 'VES';
 }
 
-export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotDisplayProps) {
+export function JackpotDisplay({ amount = 150000.0 }: JackpotDisplayProps) {
   const [displayAmount, setDisplayAmount] = useState(amount);
   const [isExpanded, setIsExpanded] = useState(false);
+  const rate = useExchangeRateStore((s) => s.rate);
 
   usePausableInterval(() => {
     setDisplayAmount((prev) => prev + Math.random() * 100);
   }, 3000);
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: currency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value);
-  };
+  const vesEquivalent = rate ? usdToVes(displayAmount, rate) : null;
 
   return (
     <div className="fixed top-1/2 -translate-y-1/2 right-0 z-30 flex items-center">
-      {/* Panel expandible */}
       <div
         className={`
           transition-all duration-300 ease-in-out overflow-hidden
@@ -36,11 +31,7 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
         `}
       >
         <div className="relative mr-1">
-          {/* Fondo con gradiente y brillo */}
           <div className="bg-linear-to-br from-yellow-400 via-yellow-500 to-yellow-600 rounded-xl md:rounded-2xl shadow-2xl border-2 md:border-4 border-yellow-300 p-3 md:p-6 min-w-[200px] md:min-w-[280px] relative overflow-hidden">
-            {/* Fondo estatico (sin animacion para mejorar performance) */}
-
-            {/* Botón cerrar */}
             <button
               onClick={() => setIsExpanded(false)}
               className="absolute top-1 right-1 md:top-2 md:right-2 z-20 w-6 h-6 md:w-8 md:h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center transition-colors shadow-lg"
@@ -57,12 +48,11 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
+                  d="M6 18L18 6M6 6l18 12"
                 />
               </svg>
             </button>
 
-            {/* Contenido */}
             <div className="relative z-10 text-center">
               <div className="flex items-center justify-center gap-1 md:gap-2 mb-1 md:mb-2">
                 <div className="w-8 h-8 md:w-12 md:h-12 relative shrink-0">
@@ -81,8 +71,13 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
 
               <div className="bg-linear-to-b from-red-600 to-red-700 rounded-lg md:rounded-xl p-2 md:p-4 shadow-inner">
                 <p className="text-xl md:text-3xl font-black text-yellow-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-tight">
-                  {formatCurrency(displayAmount)}
+                  {formatUSD(displayAmount)}
                 </p>
+                {vesEquivalent !== null && (
+                  <p className="text-xs md:text-base font-bold text-yellow-100/90 mt-1">
+                    {formatVES(vesEquivalent)}
+                  </p>
+                )}
               </div>
 
               <div className="mt-1.5 md:mt-3 flex items-center justify-center gap-1 md:gap-2">
@@ -93,7 +88,6 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
               </div>
             </div>
 
-            {/* Decoración de estrellas */}
             <div className="absolute top-2 left-2 text-yellow-200 animate-spin-slow text-xs md:text-base">
               ⭐
             </div>
@@ -101,7 +95,6 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
         </div>
       </div>
 
-      {/* Botón del Jackpot (siempre visible cuando está colapsado) */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
         className={`
@@ -118,10 +111,8 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
         `}
         aria-label={isExpanded ? 'Cerrar jackpot' : 'Ver jackpot'}
       >
-        {/* Efecto de brillo */}
         <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent rounded-l-lg animate-shimmer" />
 
-        {/* Icono y texto vertical */}
         <div className="relative z-10 flex flex-col items-center gap-1">
           {!isExpanded && (
             <>
@@ -147,7 +138,6 @@ export function JackpotDisplay({ amount = 150000.0, currency = 'USD' }: JackpotD
           )}
         </div>
 
-        {/* Indicador de premio en vivo */}
         {!isExpanded && (
           <div className="absolute -left-1 top-1/2 -translate-y-1/2 w-2 h-2 md:w-3 md:h-3 rounded-full bg-green-400 animate-pulse shadow-lg shadow-green-400/50" />
         )}

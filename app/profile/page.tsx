@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
+import { formatCurrency } from '@/lib/utils/currency';
 import { PasswordInput } from '@/components/ui/password-input';
 import { showToast } from '@/lib/utils/toast';
 import { supabase } from '@/src/infrastructure/config/supabase';
@@ -235,13 +236,10 @@ function ProfileContent() {
     return `${first}${last}`.toUpperCase();
   };
 
-  const balance = user?.balance || 0;
-  const formattedBalance = new Intl.NumberFormat('es-CO', {
-    style: 'currency',
-    currency: 'COP',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(balance);
+  const balanceUsd = user?.balance || 0;
+  const balanceVes = user?.balance_ves || 0;
+  const formattedBalanceUsd = formatCurrency(balanceUsd, 'USD');
+  const formattedBalanceVes = formatCurrency(balanceVes, 'VES');
 
   return (
     <div className="relative min-h-screen bg-gradient-subtle">
@@ -354,35 +352,67 @@ function ProfileContent() {
                 <CardDescription className="text-sm text-white/70">
                   {user?.username ? `@${user.username}` : user?.email}
                 </CardDescription>
+                <div className="mt-3 flex flex-col items-stretch gap-2 text-sm w-full max-w-xs">
+                  <button
+                    type="button"
+                    onClick={() => router.push('/recharge')}
+                    aria-label="Recargar saldo en USD"
+                    className="group flex items-center justify-between gap-3 rounded-lg px-3 py-2 border bg-green-500/10 border-green-500/30 hover:bg-green-500/20 hover:border-green-400 transition-all cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-white/60 text-xs font-semibold">USD</span>
+                      <span className="text-green-400 font-bold">{formattedBalanceUsd}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-green-400/70 group-hover:text-green-400 transition-colors">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide">
+                        Recargar
+                      </span>
+                      <svg
+                        className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/recharge')}
+                    aria-label="Recargar saldo en VES"
+                    className="group flex items-center justify-between gap-3 rounded-lg px-3 py-2 border bg-blue-500/10 border-blue-500/30 hover:bg-blue-500/20 hover:border-blue-400 transition-all cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-white/60 text-xs font-semibold">VES</span>
+                      <span className="text-blue-400 font-bold">{formattedBalanceVes}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-blue-400/70 group-hover:text-blue-400 transition-colors">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide">
+                        Recargar
+                      </span>
+                      <svg
+                        className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={2}
+                          d="M9 5l7 7-7 7"
+                        />
+                      </svg>
+                    </div>
+                  </button>
+                </div>
               </div>
-
-              <button
-                onClick={() => router.push('/recharge')}
-                className="flex items-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold px-4 py-2 rounded-xl shadow-lg hover:shadow-xl transition-all cursor-pointer"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                <span>Saldo: {formattedBalance}</span>
-                <svg
-                  className="w-4 h-4 opacity-70"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
-              </button>
 
               <Badge className="bg-green-500/20 text-green-400 border border-green-500/30 text-xs font-semibold px-3 py-1">
                 Mayor de edad

@@ -6,9 +6,15 @@ import type { Bet, PlaceBetResponse, GameSettings } from '@/src/domain/entities/
 import { useAuthStore } from '@/lib/store/auth-store';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import { showToast } from '@/lib/utils/toast';
+import { formatCurrency, type Currency } from '@/lib/utils/currency';
 
 interface UsePlaceBetReturn {
-  placeBet: (animalNumber: string, animalName: string, amount: number) => Promise<PlaceBetResponse>;
+  placeBet: (
+    animalNumber: string,
+    animalName: string,
+    amount: number,
+    currency?: Currency,
+  ) => Promise<PlaceBetResponse>;
   userBets: Bet[];
   totalBetInRound: number;
   isLoading: boolean;
@@ -102,6 +108,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
                 potential_win: number;
                 is_winner: boolean;
                 payout_amount: number;
+                currency?: 'USD' | 'VES';
                 created_at: string;
               };
 
@@ -117,6 +124,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
                     potentialWin: newBet.potential_win,
                     isWinner: newBet.is_winner,
                     payoutAmount: newBet.payout_amount,
+                    currency: newBet.currency,
                     createdAt: new Date(newBet.created_at),
                   },
                   ...prev,
@@ -152,7 +160,9 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
               const becameWinner = !!updated.is_winner && !previous?.is_winner;
               const payout = Number(updated.payout_amount ?? 0);
               if (becameWinner && payout > 0) {
-                showToast.success(`¡Ganaste $${payout.toFixed(2)} USD!`);
+                const { activeCurrency: currency } = useAuthStore.getState();
+                const formatted = formatCurrency(payout, currency);
+                showToast.success(`¡Ganaste ${formatted}!`);
               }
             }
           },
@@ -167,7 +177,12 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
   }, [user?.id, roundId]);
 
   const placeBet = useCallback(
-    async (animalNumber: string, animalName: string, amount: number): Promise<PlaceBetResponse> => {
+    async (
+      animalNumber: string,
+      animalName: string,
+      amount: number,
+      currency?: Currency,
+    ): Promise<PlaceBetResponse> => {
       if (!user?.id) {
         return { success: false, error: 'Debes iniciar sesión para apostar' };
       }
@@ -175,6 +190,8 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
       if (!roundId) {
         return { success: false, error: 'No hay una ronda activa' };
       }
+
+      const activeCurrency: Currency = currency ?? useAuthStore.getState().activeCurrency;
 
       setIsLoading(true);
 
@@ -185,7 +202,13 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
           return { success: false, error: 'Sesión no encontrada' };
         }
 
-        const payload = { roundId, animalNumber, animalName, betAmount: amount };
+        const payload = {
+          roundId,
+          animalNumber,
+          animalName,
+          betAmount: amount,
+          currency: activeCurrency,
+        };
         const response = await fetch('/api/bets', {
           method: 'POST',
           headers: {
@@ -219,10 +242,17 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
         }
 
         if (result.newBalance !== undefined) {
-          setUser({ ...user, balance: result.newBalance });
+          if (activeCurrency === 'VES') {
+            setUser({ ...user, balance_ves: result.newBalance });
+          } else {
+            setUser({ ...user, balance: result.newBalance });
+          }
         }
 
-        showToast.success(result.message || `Apuesta de $${amount} al ${animalName} realizada`);
+        const formattedAmount = formatCurrency(amount, activeCurrency);
+        showToast.success(
+          result.message || `Apuesta de ${formattedAmount} al ${animalName} realizada`,
+        );
 
         return result;
       } catch (error) {

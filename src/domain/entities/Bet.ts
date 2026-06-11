@@ -8,6 +8,7 @@ export interface Bet {
   potentialWin: number;
   isWinner: boolean;
   payoutAmount: number;
+  currency?: 'USD' | 'VES';
   createdAt: Date;
   updatedAt?: Date;
 }
@@ -18,6 +19,7 @@ export interface PlaceBetRequest {
   animalNumber: string;
   animalName: string;
   betAmount: number;
+  currency?: 'USD' | 'VES';
 }
 
 export interface PlaceBetResponse {
@@ -25,6 +27,7 @@ export interface PlaceBetResponse {
   betId?: string;
   newBalance?: number;
   potentialWin?: number;
+  currency?: 'USD' | 'VES';
   message?: string;
   error?: string;
 }
@@ -39,6 +42,7 @@ export interface PlaceMultipleBetsRequest {
   userId: string;
   roundId: string;
   bets: MultipleBetItem[];
+  currency?: 'USD' | 'VES';
 }
 
 export interface PlaceMultipleBetsResponse {
@@ -46,6 +50,7 @@ export interface PlaceMultipleBetsResponse {
   betIds?: string[];
   newBalance?: number;
   totalBetAmount?: number;
+  currency?: 'USD' | 'VES';
   message?: string;
   error?: string;
 }
@@ -70,6 +75,7 @@ export interface BetHistoryItem {
   potentialWin: number;
   isWinner: boolean;
   payoutAmount: number;
+  currency?: 'USD' | 'VES';
   winningAnimal: string | null;
   roundStatus: string;
   createdAt: string;
