@@ -1,14 +1,13 @@
+import type { Bet } from '../entities/Bet';
+import type { GameSettings } from '../entities/BetSettings';
+import type { BetHistoryFilters, BetHistoryItem } from '../entities/BetHistory';
+import type { PaginatedResponse } from '../entities/Pagination';
 import type {
-  Bet,
   PlaceBetRequest,
   PlaceBetResponse,
   PlaceMultipleBetsRequest,
   PlaceMultipleBetsResponse,
-  GameSettings,
-  BetHistoryFilters,
-  PaginatedResponse,
-  BetHistoryItem,
-} from '../entities/Bet';
+} from '../entities/BetRequests';
 
 export interface IBetRepository {
   placeBet(request: PlaceBetRequest): Promise<PlaceBetResponse>;

@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
-import type { Bet, PlaceBetResponse, GameSettings } from '@/src/domain/entities/Bet';
+import type { Bet } from '@/src/domain/entities/Bet';
+import type { PlaceBetResponse } from '@/src/domain/entities/BetRequests';
+import type { GameSettings } from '@/src/domain/entities/BetSettings';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import { showToast } from '@/lib/utils/toast';
