@@ -140,26 +140,25 @@ export function AuthButtons() {
   return (
     <>
       {isAuthenticated ? (
-        <nav className="flex gap-4 mb-6 items-center">
+        <nav className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 items-center">
           <div className="text-white font-semibold">Hola, {user?.firstName || 'Usuario'}</div>
           <Button
-            className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide cursor-pointer"
+            className="bg-red-600 hover:bg-red-700 text-white px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide w-full sm:w-auto cursor-pointer"
             onClick={handleLogout}
           >
             CERRAR SESIÓN
           </Button>
         </nav>
       ) : (
-        <nav className="flex gap-4 mb-6">
+        <nav className="flex flex-col xs:flex-row gap-3 xs:gap-4 mb-6 w-full">
           <Button
-            variant="outline"
-            className="bg-transparent border-2 border-white text-white hover:bg-white hover:text-black px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide min-w-60"
+            className="w-full xs:w-auto xs:min-w-60 text-white font-semibold bg-gradient-to-r from-violet-royal to-blue-ocean hover:from-[#5a4fa8] hover:to-[#1f3fd4] border-0 shadow-lg shadow-violet-royal/40 hover:shadow-violet-royal/60 transition-all cursor-pointer"
             onClick={() => handleAuthClick('login')}
           >
             INICIO DE SESIÓN
           </Button>
           <Button
-            className="bg-[#0052FF] hover:bg-white hover:text-[#0052FF] text-white border-2 border-white px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide hover:scale-105 min-w-60"
+            className="w-full xs:w-auto xs:min-w-60 bg-[#F7DA10] hover:bg-yellow-600 text-black px-8 py-3 text-sm font-bold rounded-lg transition-all uppercase tracking-wide cursor-pointer"
             onClick={() => handleAuthClick('register')}
           >
             REGISTRATE

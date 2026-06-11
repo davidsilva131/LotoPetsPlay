@@ -24,7 +24,7 @@ export function HeroSection() {
       <AuthButtons />
 
       {/* Estadísticas y Redes Sociales */}
-      <div className="flex gap-4 mb-8">
+      <div className="flex flex-col xs:flex-row gap-4 xs:gap-4 mb-8 items-center xs:items-center w-full">
         <UserStats />
         <SocialLinks />
       </div>
