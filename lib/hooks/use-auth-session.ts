@@ -33,7 +33,7 @@ function buildUserFromAuthSession(session: AuthSession) {
   };
 }
 
-function persistSessionTimers(session: AuthSession) {
+export function persistSessionTimers(session: AuthSession) {
   if (typeof window === 'undefined') return;
   const now = Date.now();
   if (!localStorage.getItem('session_start_time')) {
@@ -193,6 +193,7 @@ export function useAuthSession() {
 
       if (event === 'SIGNED_IN' && session) {
         debug('onAuthStateChange: SIGNED_IN');
+        persistSessionTimers(session);
         sessionFromAuthCallbackRef.current = session;
 
         const currentUser = useAuthStore.getState().user;
