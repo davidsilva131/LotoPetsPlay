@@ -46,14 +46,14 @@ describe('ResetPasswordUseCase', () => {
     expect(authRepo.updatePassword).not.toHaveBeenCalled();
   });
 
-  it('password vacía (Zod) → retorna { success: false, error }', async () => {
+  it('password vacía (Zod) → retorna { success: false, error con mensaje específico }', async () => {
     const result = await useCase.execute({
       password: '',
       confirmPassword: '',
     });
 
     expect(result.success).toBe(false);
-    expect(result.error).toBeDefined();
+    expect(result.error).toBe('La contraseña debe tener al menos 8 caracteres');
   });
 
   it('error del repo → retorna { success: false, error }', async () => {
