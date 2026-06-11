@@ -1,29 +1,26 @@
-﻿import { IAuthRepository } from '@/src/domain/repositories/IAuthRepository';
-import { PasswordResetRequest } from '@/src/domain/entities/PasswordReset';
+﻿import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
+import { PasswordResetRequest } from '@/domain/entities/PasswordReset';
 import { requestPasswordResetSchema } from '@/lib/validations/reset-password.schema';
 import { ZodError } from 'zod';
+
+export interface RequestPasswordResetResult {
+  success: boolean;
+  error?: string;
+}
 
 export class RequestPasswordResetUseCase {
   constructor(private authRepository: IAuthRepository) {}
 
-  async execute(data: PasswordResetRequest): Promise<{ success: boolean; error: string | null }> {
+  async execute(data: PasswordResetRequest): Promise<RequestPasswordResetResult> {
     try {
       // Validar entrada con Zod
       const validatedData = requestPasswordResetSchema.parse(data);
 
       // Ejecutar solicitud de reset
-      const result = await this.authRepository.requestPasswordReset(validatedData);
-
-      if (result.error) {
-        return {
-          success: false,
-          error: result.error,
-        };
-      }
+      await this.authRepository.resetPassword(validatedData.email);
 
       return {
         success: true,
-        error: null,
       };
     } catch (error) {
       if (error instanceof ZodError) {
@@ -36,7 +33,7 @@ export class RequestPasswordResetUseCase {
 
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Error desconocido',
+        error: error instanceof Error ? error.message : 'Error al solicitar reset de contraseña',
       };
     }
   }
