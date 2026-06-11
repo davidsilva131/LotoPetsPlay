@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseAdmin } from '@/src/infrastructure/config/supabase';
+import { authenticateRequest } from '@/lib/utils/auth-middleware';
 import { placeBetSchema } from '@/lib/validations/bet.schema';
 import { betRepository } from '@/src/infrastructure/repositories/BetRepository';
 
@@ -15,26 +15,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const authHeader = request.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
-    }
-
-    const token = authHeader.split(' ')[1];
-
-    let userId: string;
-    try {
-      const { data: userData, error: userError } = await getSupabaseAdmin().auth.getUser(token);
-      if (userError || !userData?.user) {
-        return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
-      }
-      userId = userData.user.id;
-    } catch {
-      return NextResponse.json(
-        { success: false, error: 'Error de autenticación' },
-        { status: 401 },
-      );
-    }
+    const auth = await authenticateRequest(request);
+    if (auth instanceof NextResponse) return auth;
+    const { userId } = auth;
 
     const { roundId, animalNumber, animalName, betAmount, currency } = parsed.data;
 
