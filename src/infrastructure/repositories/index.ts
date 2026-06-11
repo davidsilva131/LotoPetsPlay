@@ -1,6 +1,6 @@
 export { UserStatsRepository } from './UserStatsRepository';
 export { GameRoundRepository } from './GameRoundRepository';
 export { SocialNetworkRepository } from './SocialNetworkRepository';
-export { AuthRepository } from './AuthRepository';
+export { SupabaseAuthRepository } from './SupabaseAuthRepository';
 export { BetRepository } from './BetRepository';
 export { ExchangeRateRepository } from './ExchangeRateRepository';

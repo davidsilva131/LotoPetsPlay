@@ -7,12 +7,12 @@ import { LoginModal } from './login-modal';
 import { RegisterModal } from './register-modal';
 import { ForgotPasswordModal } from './forgot-password-modal';
 import { CookieConsentWarning } from './cookie-consent-warning';
-import type { LoginCredentials, RegisterData, PasswordResetRequest } from '@/src/domain/entities';
+import type { LoginCredentials, RegisterData, PasswordResetRequest } from '@/domain/entities';
 import {
   registerUserUseCase,
   loginUserUseCase,
   requestPasswordResetUseCase,
-} from '@/src/infrastructure/di/container';
+} from '@/infrastructure/di/container';
 import { showToast } from '@/lib/utils/toast';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useCookieConsentStore } from '@/lib/store/cookie-consent-store';
@@ -61,38 +61,33 @@ export function AuthButtons() {
   };
 
   const handleLogin = async (credentials: LoginCredentials) => {
-    const result = await loginUserUseCase.execute(credentials);
+    try {
+      const session = await loginUserUseCase.execute(credentials);
 
-    if (result.error) {
-      if (
-        result.error.includes('Email not confirmed') ||
-        result.error.includes('confirmar tu email')
-      ) {
+      // Profile enrichment is handled by useAuthSession hook
+      showToast.loginSuccess(session.userMetadata?.first_name || 'Usuario');
+      setIsLoginModalOpen(false);
+
+      setTimeout(() => {
+        router.replace('/home');
+      }, 100);
+
+      return session;
+    } catch (error) {
+      const authError = error as { type?: string; message?: string };
+      const message =
+        error instanceof Error ? error.message : (authError.message ?? 'Error al iniciar sesión');
+
+      if (authError.type === 'EMAIL_NOT_CONFIRMED') {
         showToast.emailNotConfirmed();
-      } else if (
-        result.error.includes('Credenciales inválidas') ||
-        result.error.includes('Credenciales inválidas')
-      ) {
+      } else if (authError.type === 'INVALID_CREDENTIALS') {
         showToast.authError('Credenciales inválidas. Verifica tu email y contraseña.');
       } else {
-        showToast.authError(result.error);
+        showToast.authError(message);
       }
-      throw new Error(result.error);
+
+      throw error;
     }
-
-    if (result.user) {
-      const { setUser } = useAuthStore.getState();
-      setUser(result.user);
-    }
-
-    showToast.loginSuccess(result.user?.firstName || 'Usuario');
-    setIsLoginModalOpen(false);
-
-    setTimeout(() => {
-      router.replace('/home');
-    }, 100);
-
-    return result;
   };
 
   const handleRegister = async (data: RegisterData) => {

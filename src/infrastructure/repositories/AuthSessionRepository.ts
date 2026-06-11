@@ -1,10 +1,7 @@
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
-import type {
-  IAuthSessionRepository,
-  AuthSession,
-  AuthSessionUserMetadata,
-} from '../../domain/repositories/IAuthSessionRepository';
+import type { IAuthSessionRepository } from '../../domain/repositories/IAuthSessionRepository';
+import type { AuthSession, AuthSessionUserMetadata } from '../../domain/entities/AuthSession';
 
 function toAuthSession(session: Session | null): AuthSession | null {
   if (!session?.user || !session.access_token) return null;

@@ -4,7 +4,7 @@
   SocialNetworkRepository,
 } from '@/infrastructure/repositories';
 
-import { AuthRepository } from '@/infrastructure/repositories/AuthRepository';
+import { SupabaseAuthRepository } from '@/infrastructure/repositories/SupabaseAuthRepository';
 import { AuthSessionRepository } from '@/infrastructure/repositories/AuthSessionRepository';
 import { BetRepository } from '@/infrastructure/repositories/BetRepository';
 import { ExchangeRateRepository } from '@/infrastructure/repositories/ExchangeRateRepository';
@@ -27,7 +27,7 @@ import { PlaceBetUseCase } from '@/application/use-cases/PlaceBetUseCase';
 const userStatsRepository = new UserStatsRepository();
 const gameRoundRepository = new GameRoundRepository();
 const socialNetworkRepository = new SocialNetworkRepository();
-const authRepository = new AuthRepository();
+const authRepository = new SupabaseAuthRepository();
 const authSessionRepository: IAuthSessionRepository = new AuthSessionRepository();
 const betRepository = new BetRepository();
 const exchangeRateRepository = new ExchangeRateRepository();

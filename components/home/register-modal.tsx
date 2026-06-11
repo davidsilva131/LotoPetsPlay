@@ -23,15 +23,15 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { registerSchema, type RegisterFormData } from '@/lib/validations/register.schema';
-import { DocumentType, type RegisterData } from '@/src/domain/entities';
-import type { AuthResponse } from '@/src/domain/repositories/IAuthRepository';
+import { DocumentType, type RegisterData } from '@/domain/entities';
+import type { RegisterUserResult } from '@/application/use-cases/RegisterUserUseCase';
 import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter';
 import { showToast } from '@/lib/utils/toast';
 
 interface RegisterModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onRegister?: (data: RegisterData) => Promise<AuthResponse>;
+  onRegister?: (data: RegisterData) => Promise<RegisterUserResult>;
   onOpenLogin?: () => void;
 }
 
@@ -105,14 +105,14 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
       const result = await onRegister(registerData);
 
       // Errores tipados desde backend/repositorio
-      if (result?.error === 'email') {
+      if (result?.errorType === 'EMAIL_ALREADY_EXISTS') {
         const msg = 'El correo electrónico ya está registrado.';
         setError('email', { type: 'manual', message: msg });
         showToast.error(msg);
         return;
       }
 
-      if (result?.error === 'document_number') {
+      if (result?.errorType === 'DOCUMENT_NUMBER_ALREADY_EXISTS') {
         const msg = 'El número de documento ya está registrado.';
         setError('documentNumber', { type: 'manual', message: msg });
         showToast.error(msg);
