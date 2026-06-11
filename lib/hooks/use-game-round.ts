@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
-import { ANIMALS_BY_NUMBER, type Animal } from '@/lib/data/animals';
+import { ANIMALS_BY_NUMBER } from '@/lib/data/animals';
+import type { Animal } from '@/src/domain/entities/Animal';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import { usePausableInterval } from '@/lib/hooks/use-pausable-interval';
 
