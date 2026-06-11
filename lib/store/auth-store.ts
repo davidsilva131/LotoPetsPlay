@@ -5,11 +5,13 @@ import type { Currency } from '@/lib/utils/currency';
 
 interface AuthState {
   user: User | null;
+  accessToken: string | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   activeCurrency: Currency;
 
   setUser: (user: User | null) => void;
+  setAccessToken: (token: string | null) => void;
   logout: () => void;
   setLoading: (loading: boolean) => void;
   setActiveCurrency: (currency: Currency) => void;
@@ -19,6 +21,7 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
+      accessToken: null,
       isAuthenticated: false,
       isLoading: true,
       activeCurrency: 'VES',
@@ -30,6 +33,8 @@ export const useAuthStore = create<AuthState>()(
           isLoading: false,
         }),
 
+      setAccessToken: (token) => set({ accessToken: token }),
+
       logout: () => {
         if (typeof window !== 'undefined') {
           localStorage.removeItem('session_start_time');
@@ -38,6 +43,7 @@ export const useAuthStore = create<AuthState>()(
         }
         set({
           user: null,
+          accessToken: null,
           isAuthenticated: false,
           isLoading: false,
         });

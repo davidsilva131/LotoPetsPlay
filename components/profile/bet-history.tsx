@@ -29,7 +29,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Label } from '@/components/ui/label';
 import { AnimalFilter } from './animal-filter';
 import { AmountRangeFilter } from './amount-range-filter';
-import { supabase } from '@/src/infrastructure/config/supabase';
+import { useAuthStore } from '@/lib/store/auth-store';
 
 interface BetHistoryItem {
   id: string;
@@ -81,8 +81,7 @@ export function BetHistory({ className }: Props) {
     setError(null);
 
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      const token = sessionData?.session?.access_token;
+      const token = useAuthStore.getState().accessToken;
       if (!token) {
         setIsLoading(false);
         return;

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useRouter } from 'next/navigation';
 import { showToast } from '@/lib/utils/toast';
-import { supabase } from '@/src/infrastructure/config/supabase';
+import { authSessionRepository } from '@/src/infrastructure/di/container';
 import { Button } from '@/components/ui/button';
 import { OptimizedAvatar } from '@/components/home/optimized-avatar';
 import { Badge } from '@/components/ui/badge';
@@ -32,9 +32,7 @@ export function Navbar() {
     setIsLoggingOut(true);
     try {
       logout();
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-      }
+      await authSessionRepository.signOut();
 
       showToast.success('Sesión cerrada', 'Has cerrado sesión correctamente');
       router.push('/');
