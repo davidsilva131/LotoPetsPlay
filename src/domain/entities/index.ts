@@ -19,3 +19,4 @@ export type {
   PlaceMultipleBetsRequest,
   PlaceMultipleBetsResponse,
 } from './BetRequests';
+export type { AuthSession, AuthSessionUserMetadata } from './AuthSession';
