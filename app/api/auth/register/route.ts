@@ -3,9 +3,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
 import type { RegisterData } from '@/src/domain/entities';
 import {
-  preventSqlInjection,
   sanitizeDocumentNumber,
-  sanitizeEmail,
   sanitizePhoneNumber,
   sanitizeString,
 } from '@/lib/utils/sanitization';
@@ -62,8 +60,6 @@ export async function POST(req: Request) {
     });
   }
 
-  // Sanitizar en server (no confiar en cliente)
-  const email = preventSqlInjection(sanitizeEmail(payload.email));
   const documentNumber = sanitizeDocumentNumber(payload.documentNumber);
 
   const admin = createSupabaseClient(url, serviceRoleKey as string, {
@@ -75,7 +71,7 @@ export async function POST(req: Request) {
 
   // Validar duplicados antes de signUp
   const [{ data: emailExists }, { data: docExists }] = await Promise.all([
-    admin.from('profiles').select('id').eq('email', email).maybeSingle(),
+    admin.from('profiles').select('id').eq('email', payload.email).maybeSingle(),
     admin.from('profiles').select('id').eq('document_number', documentNumber).maybeSingle(),
   ]);
 
@@ -87,12 +83,12 @@ export async function POST(req: Request) {
   }
 
   const { data: authData, error: authError } = await supabase.auth.signUp({
-    email,
+    email: payload.email,
     password: payload.password,
     options: {
       data: {
-        first_name: preventSqlInjection(sanitizeString(payload.firstName)),
-        last_name: preventSqlInjection(sanitizeString(payload.lastName)),
+        first_name: sanitizeString(payload.firstName),
+        last_name: sanitizeString(payload.lastName),
         phone_number: sanitizePhoneNumber(payload.phoneNumber),
         document_type: payload.documentType,
         document_number: documentNumber,
@@ -107,7 +103,7 @@ export async function POST(req: Request) {
     // Si Supabase oculta el error real del trigger, re-verificar para devolver un código tipado
     if (msg.includes('Database error saving new user')) {
       const [{ data: emailNow }, { data: docNow }] = await Promise.all([
-        admin.from('profiles').select('id').eq('email', email).maybeSingle(),
+        admin.from('profiles').select('id').eq('email', payload.email).maybeSingle(),
         admin.from('profiles').select('id').eq('document_number', documentNumber).maybeSingle(),
       ]);
       if (emailNow) return json(409, { success: false, error: 'email' });

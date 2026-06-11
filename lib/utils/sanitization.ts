@@ -25,6 +25,10 @@ export function sanitizeString(str: string): string {
 
 /**
  * Sanitiza un email
+ *
+ * @deprecated Solo se usaba en auth flows donde Supabase ya usa queries parametrizadas.
+ * Esta función es destructiva — elimina substrings válidos como "or", "and" de emails
+ * (ej: "taylor@gmail.com" → "tayl@gmail.com"). No eliminar hasta revisar otros usos.
  */
 export function sanitizeEmail(email: string): string {
   return email
@@ -70,6 +74,9 @@ export function sanitizeUrl(url: string): string | null {
 
 /**
  * Previene inyección SQL básica en strings
+ *
+ * @deprecated Redundante con Supabase SDK (queries parametrizadas).
+ * No eliminar hasta revisar otros usos fuera de auth flows.
  */
 export function preventSqlInjection(input: string): string {
   const sqlPattern =
