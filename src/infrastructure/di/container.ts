@@ -6,6 +6,7 @@
 
 import { AuthRepository } from '@/infrastructure/repositories/AuthRepository';
 import { BetRepository } from '@/infrastructure/repositories/BetRepository';
+import { ExchangeRateRepository } from '@/infrastructure/repositories/ExchangeRateRepository';
 
 import {
   GetUserStatsUseCase,
@@ -26,6 +27,7 @@ const gameRoundRepository = new GameRoundRepository();
 const socialNetworkRepository = new SocialNetworkRepository();
 const authRepository = new AuthRepository();
 const betRepository = new BetRepository();
+const exchangeRateRepository = new ExchangeRateRepository();
 
 // Use Cases
 export const getUserStatsUseCase = new GetUserStatsUseCase(userStatsRepository);
@@ -37,3 +39,4 @@ export const requestPasswordResetUseCase = new RequestPasswordResetUseCase(authR
 export const resetPasswordUseCase = new ResetPasswordUseCase(authRepository);
 export const placeMultipleBetsUseCase = new PlaceMultipleBetsUseCase(betRepository);
 export const placeBetUseCase = new PlaceBetUseCase(betRepository);
+export { exchangeRateRepository };

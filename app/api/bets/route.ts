@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { roundId, animalNumber, animalName, betAmount } = parsed.data;
+    const { roundId, animalNumber, animalName, betAmount, currency } = parsed.data;
 
     const result = await betRepository.placeBet({
       userId,
@@ -44,6 +44,7 @@ export async function POST(request: NextRequest) {
       animalNumber,
       animalName,
       betAmount,
+      currency,
     });
 
     return NextResponse.json(result, { status: 200 });

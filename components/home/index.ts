@@ -9,3 +9,6 @@ export { LoginModal } from './login-modal';
 export { RegisterModal } from './register-modal';
 export { ForgotPasswordModal } from './forgot-password-modal';
 export { Navbar } from './navbar';
+export { CookieConsentBanner } from './cookie-consent-banner';
+export { CookieConsentWarning } from './cookie-consent-warning';
+export { CookieConsentFloatingButton } from './cookie-floating-button';

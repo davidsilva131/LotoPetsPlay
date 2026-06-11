@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
+import { useExchangeRateStore } from '@/lib/store/exchange-rate-store';
 import { useGameRound } from '@/lib/hooks/use-game-round';
 import { usePlaceBet } from '@/lib/hooks/use-place-bet';
 import { useBalanceRealtime } from '@/lib/hooks/use-balance-realtime';
@@ -31,7 +32,8 @@ const FooterLinks = dynamic(
 );
 
 export default function HomePage() {
-  const { user, isLoading, isAuthenticated } = useAuthStore();
+  const { user, isLoading, isAuthenticated, activeCurrency } = useAuthStore();
+  const exchangeRate = useExchangeRateStore((s) => s.rate);
   const router = useRouter();
   const [isSpinning, setIsSpinning] = useState(false);
   const [showWinnerModal, setShowWinnerModal] = useState(false);
@@ -87,9 +89,9 @@ export default function HomePage() {
 
   const handlePlaceBet = useCallback(
     async (animalNumber: string, animalName: string, amount: number) => {
-      await placeBet(animalNumber, animalName, amount);
+      await placeBet(animalNumber, animalName, amount, activeCurrency);
     },
-    [placeBet],
+    [placeBet, activeCurrency],
   );
 
   const handleWinnersHistoryReady = useCallback((addPendingWinner: () => void) => {
@@ -226,6 +228,9 @@ export default function HomePage() {
           <div className="mt-8">
             <BettingBoard
               userBalance={user?.balance ?? 0}
+              userBalanceVes={user?.balance_ves ?? 0}
+              activeCurrency={activeCurrency}
+              exchangeRate={exchangeRate}
               roundStatus={currentRound?.status || 'pending'}
               roundId={currentRound?.id || null}
               gameSettings={gameSettings}

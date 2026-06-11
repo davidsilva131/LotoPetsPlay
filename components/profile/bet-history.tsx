@@ -5,6 +5,7 @@ import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import type { DateRange } from 'react-day-picker';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatCurrency } from '@/lib/utils/currency';
 import {
   Table,
   TableHeader,
@@ -40,6 +41,7 @@ interface BetHistoryItem {
   potentialWin: number;
   isWinner: boolean;
   payoutAmount: number;
+  currency?: 'USD' | 'VES';
   winningAnimal: string | null;
   roundStatus: string;
   createdAt: string;
@@ -150,7 +152,7 @@ export function BetHistory({ className }: Props) {
   };
 
   const formatNumber = (num: number) => {
-    return new Intl.NumberFormat('es-CO').format(num);
+    return new Intl.NumberFormat('es-VE').format(num);
   };
 
   const getPageNumbers = () => {
@@ -313,10 +315,10 @@ export function BetHistory({ className }: Props) {
                         {bet.animalNumber} - {bet.animalName}
                       </TableCell>
                       <TableCell className="text-white text-sm md:text-base text-center py-3 md:py-4 px-3 md:px-6">
-                        ${formatNumber(bet.betAmount)}
+                        {formatCurrency(bet.betAmount, bet.currency === 'VES' ? 'VES' : 'USD')}
                       </TableCell>
                       <TableCell className="text-green-400 text-sm md:text-base text-center py-3 md:py-4 px-3 md:px-6">
-                        ${formatNumber(bet.potentialWin)}
+                        {formatCurrency(bet.potentialWin, bet.currency === 'VES' ? 'VES' : 'USD')}
                       </TableCell>
                       <TableCell className="text-white text-sm md:text-base py-3 md:py-4 px-3 md:px-6">
                         {format(new Date(bet.createdAt), 'dd/MM/yyyy HH:mm', { locale: es })}

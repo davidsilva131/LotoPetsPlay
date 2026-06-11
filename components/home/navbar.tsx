@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { OptimizedAvatar } from '@/components/home/optimized-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { CurrencySelector } from '@/components/ui/currency-selector';
+import { formatCurrency } from '@/lib/utils/currency';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,20 +22,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 export function Navbar() {
-  const { user, logout } = useAuthStore();
+  const { user, logout, activeCurrency } = useAuthStore();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   async function handleLogout() {
-    // Prevenir múltiples clicks
     if (isLoggingOut) return;
 
     setIsLoggingOut(true);
     try {
-      // Primero actualizar el store local para respuesta inmediata en UI
       logout();
-
-      // Luego cerrar sesión en Supabase
       const { error } = await supabase.auth.signOut();
       if (error) {
       }
@@ -50,17 +48,11 @@ export function Navbar() {
     router.push('/recharge');
   };
 
-  // Formatear saldo
-  const balance = user?.balance || 0;
+  // Formatear saldo según moneda activa
+  const balance = activeCurrency === 'VES' ? user?.balance_ves || 0 : user?.balance || 0;
   const formattedBalance = useMemo(
-    () =>
-      new Intl.NumberFormat('es-CO', {
-        style: 'currency',
-        currency: 'COP',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-      }).format(balance),
-    [balance],
+    () => formatCurrency(balance, activeCurrency),
+    [balance, activeCurrency],
   );
 
   const getInitials = useCallback(() => {
@@ -87,6 +79,7 @@ export function Navbar() {
 
           {/* User Menu */}
           <div className="flex items-center gap-3">
+            <CurrencySelector className="hidden sm:flex" />
             {/* Botón de Saldo (visible en todas las vistas) */}
             <Button
               onClick={handleRecharge}

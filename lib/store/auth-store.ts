@@ -1,42 +1,55 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { User } from '@/src/domain/entities/User';
+import type { Currency } from '@/lib/utils/currency';
 
 interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  activeCurrency: Currency;
 
   setUser: (user: User | null) => void;
   logout: () => void;
   setLoading: (loading: boolean) => void;
+  setActiveCurrency: (currency: Currency) => void;
 }
 
-export const useAuthStore = create<AuthState>()((set) => ({
-  user: null,
-  isAuthenticated: false,
-  isLoading: true,
-
-  setUser: (user) =>
-    set({
-      user,
-      isAuthenticated: !!user,
-      isLoading: false,
-    }),
-
-  logout: () => {
-    // Tokens de Supabase ahora están en cookies httpOnly (manejadas por @supabase/ssr)
-    // No necesitamos limpiarlos manualmente - Supabase lo hace automáticamente con signOut()
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('session_start_time');
-      localStorage.removeItem('session_expires_at');
-      localStorage.removeItem('auth_logs');
-    }
-    set({
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
       user: null,
       isAuthenticated: false,
-      isLoading: false,
-    });
-  },
+      isLoading: true,
+      activeCurrency: 'VES',
 
-  setLoading: (loading) => set({ isLoading: loading }),
-}));
+      setUser: (user) =>
+        set({
+          user,
+          isAuthenticated: !!user,
+          isLoading: false,
+        }),
+
+      logout: () => {
+        if (typeof window !== 'undefined') {
+          localStorage.removeItem('session_start_time');
+          localStorage.removeItem('session_expires_at');
+          localStorage.removeItem('auth_logs');
+        }
+        set({
+          user: null,
+          isAuthenticated: false,
+          isLoading: false,
+        });
+      },
+
+      setLoading: (loading) => set({ isLoading: loading }),
+
+      setActiveCurrency: (currency) => set({ activeCurrency: currency }),
+    }),
+    {
+      name: 'auth-storage',
+      partialize: (state) => ({ activeCurrency: state.activeCurrency }),
+    },
+  ),
+);

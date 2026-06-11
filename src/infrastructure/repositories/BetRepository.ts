@@ -21,6 +21,7 @@ export class BetRepository implements IBetRepository {
         p_animal_number: request.animalNumber,
         p_animal_name: request.animalName,
         p_bet_amount: request.betAmount,
+        p_currency: request.currency ?? 'USD',
       });
 
       if (error) {
@@ -35,6 +36,7 @@ export class BetRepository implements IBetRepository {
         bet_id?: string;
         new_balance?: number;
         potential_win?: number;
+        currency?: 'USD' | 'VES';
         message?: string;
         error?: string;
       };
@@ -51,6 +53,7 @@ export class BetRepository implements IBetRepository {
         betId: result.bet_id,
         newBalance: result.new_balance,
         potentialWin: result.potential_win,
+        currency: result.currency,
         message: result.message,
       };
     } catch {
@@ -130,6 +133,7 @@ export class BetRepository implements IBetRepository {
         p_user_id: request.userId,
         p_round_id: request.roundId,
         p_bets: request.bets,
+        p_currency: request.currency ?? 'USD',
       });
 
       if (error) {
@@ -154,6 +158,7 @@ export class BetRepository implements IBetRepository {
               bet_ids?: string[];
               new_balance?: number;
               total_bet_amount?: number;
+              currency?: 'USD' | 'VES';
               message?: string;
               error?: string;
             });
@@ -170,6 +175,7 @@ export class BetRepository implements IBetRepository {
         betIds: result.bet_ids,
         newBalance: result.new_balance,
         totalBetAmount: result.total_bet_amount,
+        currency: result.currency,
         message: result.message,
       };
     } catch (err) {

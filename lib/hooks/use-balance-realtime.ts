@@ -3,11 +3,15 @@
 import { useEffect, useCallback } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import { useAuthStore } from '@/lib/store/auth-store';
+import { useExchangeRateStore } from '@/lib/store/exchange-rate-store';
 import { showToast } from '@/lib/utils/toast';
+import { formatCurrency } from '@/lib/utils/currency';
 
 export function useBalanceRealtime() {
   const userId = useAuthStore((s) => s.user?.id);
   const setUser = useAuthStore((s) => s.setUser);
+  const activeCurrency = useAuthStore((s) => s.activeCurrency);
+  const rate = useExchangeRateStore((s) => s.rate);
 
   const refreshBalance = useCallback(async () => {
     const { user } = useAuthStore.getState();
@@ -16,7 +20,7 @@ export function useBalanceRealtime() {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('balance')
+        .select('balance, balance_ves')
         .eq('id', user.id)
         .single();
 
@@ -24,7 +28,7 @@ export function useBalanceRealtime() {
         return;
       }
 
-      if (data && data.balance !== user.balance) {
+      if (data && (data.balance !== user.balance || data.balance_ves !== user.balance_ves)) {
         const { setUser: setUserFn } = useAuthStore.getState();
         setUserFn({
           id: user.id,
@@ -36,6 +40,7 @@ export function useBalanceRealtime() {
           documentNumber: user.documentNumber,
           createdAt: user.createdAt,
           balance: data.balance,
+          balance_ves: data.balance_ves,
           profileImage: user.profileImage,
           avatar_url: user.avatar_url,
           username: user.username,
@@ -65,9 +70,9 @@ export function useBalanceRealtime() {
           },
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (payload: any) => {
-            const newData = payload.new as { balance: number };
+            const newData = payload.new as { balance: number; balance_ves: number };
 
-            if (newData.balance !== undefined) {
+            if (newData.balance !== undefined || newData.balance_ves !== undefined) {
               const { user, setUser: setUserFn } = useAuthStore.getState();
               if (user && user.id) {
                 setUserFn({
@@ -80,6 +85,7 @@ export function useBalanceRealtime() {
                   documentNumber: user.documentNumber,
                   createdAt: user.createdAt,
                   balance: newData.balance,
+                  balance_ves: newData.balance_ves,
                   profileImage: user.profileImage,
                   avatar_url: user.avatar_url,
                   username: user.username,
@@ -107,6 +113,7 @@ export function useBalanceRealtime() {
               bet_amount: number;
               win_amount: number;
               multiplier: number;
+              currency?: 'USD' | 'VES';
             };
 
             const winType =
@@ -116,8 +123,11 @@ export function useBalanceRealtime() {
                   ? '📍 Aproximación'
                   : '🎯 ¡Acierto!';
 
+            const currency = winnerData.currency ?? activeCurrency;
+            const formattedAmount = formatCurrency(winnerData.win_amount, currency);
+
             showToast.success(
-              `${winType} ${winnerData.animal_name}: +$${winnerData.win_amount.toFixed(2)} (${winnerData.multiplier}x)`,
+              `${winType} ${winnerData.animal_name}: +${formattedAmount} (${winnerData.multiplier}x)`,
             );
 
             const { user, setUser: setUserFn } = useAuthStore.getState();
@@ -125,11 +135,14 @@ export function useBalanceRealtime() {
               if (!user?.id) return;
               const { data } = await supabase
                 .from('profiles')
-                .select('balance')
+                .select('balance, balance_ves')
                 .eq('id', user.id)
                 .single();
 
-              if (data && data.balance !== user.balance) {
+              if (
+                data &&
+                (data.balance !== user.balance || data.balance_ves !== user.balance_ves)
+              ) {
                 setUserFn({
                   id: user.id,
                   email: user.email,
@@ -140,6 +153,7 @@ export function useBalanceRealtime() {
                   documentNumber: user.documentNumber,
                   createdAt: user.createdAt,
                   balance: data.balance,
+                  balance_ves: data.balance_ves,
                   profileImage: user.profileImage,
                   avatar_url: user.avatar_url,
                   username: user.username,
@@ -158,7 +172,7 @@ export function useBalanceRealtime() {
       if (channel) supabase.removeChannel(channel);
       if (winnersChannel) supabase.removeChannel(winnersChannel);
     };
-  }, [userId, setUser]);
+  }, [userId, setUser, activeCurrency, rate]);
 
   return { refreshBalance };
 }

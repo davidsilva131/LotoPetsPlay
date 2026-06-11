@@ -16,6 +16,7 @@ Reglas de desarrollo para el agente AI. Este archivo define cómo debe comportar
 - **PropTypes**: Definir interfaz `Props` arriba del componente
 - **Codificación**: Usar UTF-8 en todos los archivos. El proyecto es en español (colombiano), NO en portugués
 - **Caracteres especiales**: Verificar que `ñ`, `á`, `é`, `í`, `ó`, `ú`, `ü` se muestren correctamente. Si aparecen como `Ã±`, `Ã¡`, `Ã©`, etc., corregir inmediatamente
+- **caveman SIEMPRE activo**: en este proyecto el modo ultra-comprimido está activo por defecto en TODAS las respuestas, sin necesidad de trigger. Excepciones: warnings de seguridad y confirmaciones de acciones irreversibles
 
 ---
 
@@ -235,44 +236,63 @@ Estos agentes están definidos para opencode. Se cargan automáticamente según 
 
 ---
 
-## 8. Guía de Skills (.agents/skills/)
+## 8. Guía de Skills por Modo
 
-Skills disponibles para cargar según la tarea. Cargar con la herramienta `skill`.
+El comportamiento del agente cambia según el modo activo de opencode. El modo se detecta por el system-reminder (Plan Mode ACTIVE = plan, ausencia = build).
 
-### 🔴 PRIORIDAD ALTA (usar siempre que aplique)
+### 🔵 MODO PLAN
 
-| Skill                  | Cuándo usarlo                                                                                                                                                                                                                                                        |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **grill-me**           | **PRIMERO en ejecutar** - Cuando el usuario presente una idea, plan o diseño. Interview para validar antes de implementar. Siempre antes de cualquier otra skill.                                                                                                    |
-| **shadcn**             | **Cualquier diseño UI** - componentes, formularios, layouts. Usar siempre antes de escribir CSS custom. Reglas: `FieldGroup` + `Field`, `InputGroup`, `ToggleGroup`, colores semánticos, `data-icon` en botones, `cn()` para condicionales                           |
-| **frontend-design**    | Interfaces visualmente impactantes, landing pages, posters, decks. Evita estética AI genérica. Tipografía distintiva, layouts atrevidos, animaciones bien pensadas                                                                                                   |
-| **tailwind-v4-shadcn** | Configuración Tailwind v4 + shadcn/ui, dark mode, debugging de CSS variables. Patrón 4-step: `:root` → `@theme inline` → `@layer base` → componentes                                                                                                                 |
-| **accessibility**      | Auditorías WCAG 2.2, screen readers, navegación teclado, contraste de color, focus management. Nivel AA como objetivo                                                                                                                                                |
-| **caveman**            | **SIEMPRE activa tras primer uso** - Modo ultra-comprimido. Reduce tokens ~75%. Se activa con "caveman mode", "less tokens", "be brief". Se desactiva con "stop caveman" o "normal mode". Excepción: warnings de seguridad, confirmaciones de acciones irreversibles |
+Cuando el system-reminder indica "Plan Mode ACTIVE", el agente SOLO puede usar:
 
-### 🟡 PRIORIDAD MEDIA
+| Skill        | Rol                                                                 |
+| ------------ | ------------------------------------------------------------------- |
+| **caveman**  | SIEMPRE activa — capa transversal de ahorro de tokens               |
+| **grill-me** | PRIMERO — interview exhaustivo al usuario antes de proponer el plan |
 
-| Skill                                | Cuándo usarlo                                                                                                                       |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **react-best-practices**             | Optimizar rendimiento React/Next.js, eliminar waterfalls, reducir bundle, memoización, Suspense                                     |
-| **next-best-practices**              | Patrones App Router, RSC boundaries, data fetching, error handling, metadata, image/font optimization                               |
-| **composition-patterns**             | Refactorizar componentes con muchas props booleanas, compound components, provider pattern. React 19: no `forwardRef`, usar `use()` |
-| **zod**                              | Schemas de validación, `z.infer`, `safeParse`, `flatten()` para errores, discriminated unions. Zod v4 specifics                     |
-| **react-hook-form**                  | Formularios complejos client-side con RHF. `useForm`, `useWatch`, `useController`, `useFieldArray`. Integración con shadcn/ui       |
-| **tailwind-css-patterns**            | Patrones de styling responsive, flexbox/grid, dark mode, animaciones. Mobile-first                                                  |
-| **supabase-postgres-best-practices** | Optimización de queries SQL, índices, RLS, connection pooling, schema design                                                        |
-| **seo**                              | Meta tags, structured data (JSON-LD), sitemap, robots.txt, OG images, Core Web Vitals                                               |
+**PROHIBIDO** cargar skills de implementación (shadcn, tdd, supabase, etc.).
+**Output permitido**: preguntas, análisis, planes en prosa/tabla, diagramas textuales.
+**PROHIBIDO**: editar archivos, ejecutar comandos de escritura.
 
-### 🟢 PRIORIDAD BAJA (uso específico)
+### 🟢 MODO BUILD / DESARROLLO (modo por defecto)
 
-| Skill                         | Cuándo usarlo                                                                                   |
-| ----------------------------- | ----------------------------------------------------------------------------------------------- |
-| **next-cache-components**     | Partial Prerendering (PPR), `'use cache'` directive, `cacheLife()`, `cacheTag()`, `updateTag()` |
-| **next-upgrade**              | Actualizar Next.js versión + React + peer deps usando guías oficiales y codemods                |
-| **nodejs-backend-patterns**   | Crear APIs externas con Express/Fastify, middleware patterns, auth JWT                          |
-| **nodejs-best-practices**     | Decisiones de arquitectura Node: selección de framework, patrones async, seguridad              |
-| **typescript-advanced-types** | Tipos complejos: genéricos, conditional types, mapped types, template literals, branded types   |
-| **playwright-best-practices** | Testing E2E con Playwright, configuración, fixtures, assertions, parallel testing               |
+El agente carga las skills en dos capas:
+
+**Capa 1 — Orquestadoras (cargar PRIMERO, en este pipeline):**
+
+1. `zoom-out` — ver el panorama del código y cómo encaja la tarea
+2. `improve-codebase-architecture` — detectar puntos de profundización (deep-modules, interface-design, mocking, refactoring)
+3. `to-prd` — convertir el contexto en un PRD publicable
+4. `to-issues` — romper el PRD en issues verticales (tracer-bullets)
+5. `tdd` — red-green-refactor en cada feature/fix
+
+Las orquestadoras **delegan** a las skills de la Capa 2 según lo que detecten.
+
+**Capa 2 — Skills delegadas (invocadas por las orquestadoras):**
+
+| Dominio      | Skills                                                                                 |
+| ------------ | -------------------------------------------------------------------------------------- |
+| UI / Diseño  | shadcn, frontend-design, tailwind-v4-shadcn, tailwind-css-patterns, accessibility      |
+| React / Next | react-best-practices, next-best-practices, next-cache-components, composition-patterns |
+| Formularios  | react-hook-form                                                                        |
+| Validación   | zod                                                                                    |
+| DB / Backend | supabase-postgres-best-practices, nodejs-best-practices, nodejs-backend-patterns       |
+| SEO          | seo                                                                                    |
+| Testing E2E  | playwright-best-practices                                                              |
+| Tipos        | typescript-advanced-types                                                              |
+| Upgrade      | next-upgrade                                                                           |
+
+### 🚪 Gate de transición Plan → Build
+
+Antes de salir de plan mode, el agente DEBE:
+
+1. Presentar resumen del plan validado por `grill-me`
+2. Listar archivos a tocar, skills orquestadoras a aplicar, skills delegadas anticipadas
+3. Pedir confirmación explícita del usuario
+4. Solo tras confirmación, salir de plan mode y cargar Capa 1 de build
+
+### ⚡ Capa transversal
+
+`caveman` está activa en TODOS los modos y TODAS las respuestas. Excepciones: warnings de seguridad, confirmaciones de acciones irreversibles, tutoriales paso a paso.
 
 ---
 

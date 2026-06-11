@@ -36,12 +36,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { roundId, bets } = parsed.data;
+    const { roundId, bets, currency } = parsed.data;
 
     const result = await betRepository.placeMultipleBets({
       userId,
       roundId,
       bets,
+      currency,
     });
 
     return NextResponse.json(result, { status: 200 });

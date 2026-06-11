@@ -5,7 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { StructuredData } from '@/components/seo/structured-data';
 import { generateOrganizationSchema, generateLotteryFAQSchema } from '@/lib/seo';
-import { HeroSection, WinnersSection } from '@/components/home';
+import {
+  HeroSection,
+  WinnersSection,
+  CookieConsentBanner,
+  CookieConsentFloatingButton,
+} from '@/components/home';
 
 export function HomeContent() {
   const router = useRouter();
@@ -59,6 +64,9 @@ export function HomeContent() {
           </div>
         </div>
       </main>
+
+      <CookieConsentBanner />
+      <CookieConsentFloatingButton />
     </>
   );
 }

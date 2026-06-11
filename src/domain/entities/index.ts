@@ -7,3 +7,4 @@ export type { RegisterData } from './RegisterData';
 export { DocumentType } from './RegisterData';
 export type { PasswordResetRequest, PasswordResetData } from './PasswordReset';
 export type { Bet, PlaceBetRequest, PlaceBetResponse, GameSettings } from './Bet';
+export type { ExchangeRate } from './ExchangeRate';

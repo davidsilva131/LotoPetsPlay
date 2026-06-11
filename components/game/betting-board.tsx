@@ -8,11 +8,15 @@ import { AnimalSearchCombobox } from './animal-search-combobox';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { usePlaceMultipleBets } from '@/lib/hooks/use-place-multiple-bets';
 import { showToast } from '@/lib/utils/toast';
+import { formatCurrency, vesToUsd, usdToVes, type Currency } from '@/lib/utils/currency';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
 
 interface BettingBoardProps {
   userBalance: number;
+  userBalanceVes: number;
+  activeCurrency: Currency;
+  exchangeRate: number | null;
   roundStatus: 'active' | 'finished' | 'pending' | string;
   roundId: string | null;
   gameSettings: GameSettings | null;
@@ -85,6 +89,9 @@ const AnimalGridItem = memo(function AnimalGridItem({
 
 export function BettingBoard({
   userBalance,
+  userBalanceVes,
+  activeCurrency,
+  exchangeRate,
   roundStatus,
   roundId,
   gameSettings,
@@ -109,11 +116,30 @@ export function BettingBoard({
 
   const { placeMultipleBets, isLoading: isLoadingMultiple } = usePlaceMultipleBets();
 
+  // Balance en la moneda activa (lo que el usuario ve)
+  const displayBalance = activeCurrency === 'VES' ? userBalanceVes : userBalance;
+
+  // El input siempre guarda el valor en la moneda activa
   const amount = parseFloat(betAmount) || 0;
-  const minBet = gameSettings?.minBetAmount ?? 1;
-  const maxBet = gameSettings?.maxBetAmount ?? 500;
+
+  // Convertir a USD para validaciones y envío al backend
+  const amountInUSD =
+    activeCurrency === 'VES' && exchangeRate ? vesToUsd(amount, exchangeRate) : amount;
+
+  // Límites en la moneda activa para mostrar
+  const minBetUSD = gameSettings?.minBetAmount ?? 1;
+  const maxBetUSD = gameSettings?.maxBetAmount ?? 500;
   const maxTotalPerRound = gameSettings?.maxTotalBetPerRound ?? 1000;
-  const remainingBudget = maxTotalPerRound - totalBetInRound;
+  const remainingBudgetUSD = maxTotalPerRound - totalBetInRound;
+
+  const minBet =
+    activeCurrency === 'VES' && exchangeRate ? usdToVes(minBetUSD, exchangeRate) : minBetUSD;
+  const maxBet =
+    activeCurrency === 'VES' && exchangeRate ? usdToVes(maxBetUSD, exchangeRate) : maxBetUSD;
+  const remainingBudget =
+    activeCurrency === 'VES' && exchangeRate
+      ? usdToVes(remainingBudgetUSD, exchangeRate)
+      : remainingBudgetUSD;
 
   const isDogblette = selectedAnimal?.number === '27';
   const multiplier = isDogblette
@@ -125,8 +151,8 @@ export function BettingBoard({
   const multipleBetAmount = amount;
   const totalMultipleBet = multipleBetAmount * selectedAnimals.size;
   const canSelectMore = useMemo(
-    () => multipleBetAmount > 0 && totalMultipleBet + multipleBetAmount <= userBalance,
-    [multipleBetAmount, totalMultipleBet, userBalance],
+    () => multipleBetAmount > 0 && totalMultipleBet + multipleBetAmount <= displayBalance,
+    [multipleBetAmount, totalMultipleBet, displayBalance],
   );
 
   const existingBetsMap = useMemo(() => {
@@ -208,7 +234,7 @@ export function BettingBoard({
     const formatted = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
 
     const numValue = parseFloat(formatted) || 0;
-    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget);
+    const maxAllowed = Math.min(displayBalance, maxBet, remainingBudget);
 
     if (numValue > maxAllowed) {
       setBetAmount(maxAllowed.toString());
@@ -218,7 +244,7 @@ export function BettingBoard({
     setError(null);
 
     if (isMultipleMode && selectedAnimals.size > 0 && multipleBetAmount > 0) {
-      if (numValue * selectedAnimals.size > userBalance) {
+      if (numValue * selectedAnimals.size > displayBalance) {
         setSelectedAnimals(new Map());
         showToast.error('El monto cambió. Tus selecciones fueron removidas.');
       }
@@ -227,7 +253,7 @@ export function BettingBoard({
 
   const adjustBetAmount = (delta: number) => {
     const current = parseFloat(betAmount) || 0;
-    const maxAllowed = Math.min(userBalance, maxBet, remainingBudget);
+    const maxAllowed = Math.min(displayBalance, maxBet, remainingBudget);
     const newAmount = Math.max(0, Math.min(current + delta, maxAllowed));
     setBetAmount(newAmount.toString());
     setError(null);
@@ -239,32 +265,32 @@ export function BettingBoard({
         return 'Selecciona al menos un animal para apostar';
       }
       if (multipleBetAmount < minBet) {
-        return `El monto mínimo es $${minBet} USD`;
+        return `El monto mínimo es ${formatCurrency(minBet, activeCurrency)}`;
       }
       if (multipleBetAmount > maxBet) {
-        return `El monto máximo por apuesta es $${maxBet} USD`;
+        return `El monto máximo por apuesta es ${formatCurrency(maxBet, activeCurrency)}`;
       }
-      if (totalMultipleBet > userBalance) {
-        return `Saldo insuficiente. Tu saldo es $${userBalance.toFixed(2)} USD`;
+      if (totalMultipleBet > displayBalance) {
+        return `Saldo insuficiente. Tu saldo es ${formatCurrency(displayBalance, activeCurrency)}`;
       }
       if (totalMultipleBet > remainingBudget) {
-        return `Excedes el límite por ronda. Te quedan $${remainingBudget.toFixed(2)} USD disponibles`;
+        return `Excedes el límite por ronda. Te quedan ${formatCurrency(remainingBudget, activeCurrency)} disponibles`;
       }
     } else {
       if (!selectedAnimal) {
         return 'Selecciona un animal para apostar';
       }
       if (amount < minBet) {
-        return `El monto mínimo es $${minBet} USD`;
+        return `El monto mínimo es ${formatCurrency(minBet, activeCurrency)}`;
       }
       if (amount > maxBet) {
-        return `El monto máximo por apuesta es $${maxBet} USD`;
+        return `El monto máximo por apuesta es ${formatCurrency(maxBet, activeCurrency)}`;
       }
-      if (amount > userBalance) {
-        return `Saldo insuficiente. Tu saldo es $${userBalance.toFixed(2)} USD`;
+      if (amount > displayBalance) {
+        return `Saldo insuficiente. Tu saldo es ${formatCurrency(displayBalance, activeCurrency)}`;
       }
       if (amount > remainingBudget) {
-        return `Excedes el límite por ronda. Te quedan $${remainingBudget.toFixed(2)} USD disponibles`;
+        return `Excedes el límite por ronda. Te quedan ${formatCurrency(remainingBudget, activeCurrency)} disponibles`;
       }
     }
 
@@ -287,10 +313,10 @@ export function BettingBoard({
         const bets: MultipleBetItem[] = Array.from(selectedAnimals.values()).map((animal) => ({
           animalNumber: animal.number,
           animalName: animal.name,
-          betAmount: multipleBetAmount,
+          betAmount: amountInUSD,
         }));
 
-        const result = await placeMultipleBets(bets, roundId || '');
+        const result = await placeMultipleBets(bets, roundId || '', activeCurrency);
         if (result.success) {
           setBetAmount('');
           setSelectedAnimals(new Map());
@@ -300,7 +326,7 @@ export function BettingBoard({
         }
       } else {
         if (!selectedAnimal) return;
-        await onPlaceBet(selectedAnimal.number, selectedAnimal.name, amount);
+        await onPlaceBet(selectedAnimal.number, selectedAnimal.name, amountInUSD);
         setBetAmount('');
         setSelectedAnimal(null);
         setAcceptTerms(false);
@@ -504,13 +530,9 @@ export function BettingBoard({
 
       <div className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-3">
         <div className="flex flex-col items-center bg-black/60 rounded-lg px-4 md:px-6 py-2 md:py-3 border border-gray-600 w-full md:w-auto">
-          <span className="text-gray-400 text-xs md:text-sm">USD</span>
+          <span className="text-gray-400 text-xs md:text-sm">{activeCurrency}</span>
           <span className="text-orange-400 text-lg md:text-2xl font-bold">
-            $
-            {userBalance.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
+            {formatCurrency(displayBalance, activeCurrency)}
           </span>
           <span className="text-orange-400 text-[10px] md:text-xs font-semibold">SALDO</span>
         </div>
@@ -525,17 +547,16 @@ export function BettingBoard({
           </button>
 
           <div className="flex-1 text-center">
-            <span className="text-gray-300 text-xs md:text-sm block">USD</span>
+            <span className="text-gray-300 text-xs md:text-sm block">{activeCurrency}</span>
             <input
               type="text"
-              value={betAmount ? `$${betAmount}` : ''}
+              value={betAmount ? betAmount : ''}
               onChange={(e) => {
-                const value = e.target.value.replace(/^\$/, '');
-                handleBetAmountChange(value);
+                handleBetAmountChange(e.target.value);
               }}
               disabled={!bettingEnabled}
               className="bg-transparent text-white text-xl md:text-3xl font-bold text-center w-full outline-none disabled:cursor-not-allowed"
-              placeholder="$0.00"
+              placeholder={activeCurrency === 'VES' ? 'Bs. 0,00' : '$0.00'}
             />
             <span className="text-white text-[10px] md:text-xs font-semibold block">APUESTA</span>
           </div>
@@ -550,18 +571,12 @@ export function BettingBoard({
         </div>
 
         <div className="flex flex-col items-center bg-black/60 rounded-lg px-4 md:px-6 py-2 md:py-3 border border-gray-600 w-full md:w-auto">
-          <span className="text-gray-400 text-xs md:text-sm">USD</span>
+          <span className="text-gray-400 text-xs md:text-sm">{activeCurrency}</span>
           <span className="text-green-400 text-lg md:text-2xl font-bold">
-            $
-            {isMultipleMode
-              ? (potentialWin * selectedAnimals.size).toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })
-              : potentialWin.toLocaleString('en-US', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+            {formatCurrency(
+              isMultipleMode ? potentialWin * selectedAnimals.size : potentialWin,
+              activeCurrency,
+            )}
           </span>
           <span className="text-green-400 text-[10px] md:text-xs font-semibold">
             {isMultipleMode
@@ -597,9 +612,9 @@ export function BettingBoard({
       </div>
 
       <div className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-gray-400">
-        <span>Mín: ${minBet}</span>
-        <span>Máx: ${maxBet}</span>
-        <span>Disponible en ronda: ${remainingBudget.toFixed(2)}</span>
+        <span>Mín: {formatCurrency(minBet, activeCurrency)}</span>
+        <span>Máx: {formatCurrency(maxBet, activeCurrency)}</span>
+        <span>Disponible en ronda: {formatCurrency(remainingBudget, activeCurrency)}</span>
       </div>
 
       {error && (

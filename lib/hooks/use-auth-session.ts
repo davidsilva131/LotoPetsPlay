@@ -125,6 +125,7 @@ export function useAuthSession() {
               username: profile.username,
               profileImage: profile.avatar_url,
               balance: profile.balance || 0,
+              balance_ves: profile.balance_ves || 0,
             }
           : basicUser;
 
