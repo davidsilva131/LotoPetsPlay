@@ -3,9 +3,10 @@
 import { useEffect, useRef } from 'react';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { authSessionRepository } from '@/src/infrastructure/di/container';
-import { supabase, SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
+import { SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
+import { useUserProfile } from '@/lib/hooks/use-user-profile';
 import { debug } from '@/lib/utils/debug';
-import type { AuthSession } from '@/src/domain/repositories/IAuthSessionRepository';
+import type { AuthSession } from '@/domain/entities/AuthSession';
 
 function isPasswordRecoveryFlow(): boolean {
   if (typeof window === 'undefined') return false;
@@ -44,25 +45,8 @@ function persistSessionTimers(session: AuthSession) {
   }
 }
 
-async function fetchUserProfile(userId: string) {
-  try {
-    const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
-    if (profileError) {
-      debug('fetchUserProfile: error', profileError.message);
-      return null;
-    }
-    return profile;
-  } catch (err) {
-    debug('fetchUserProfile: catch', err);
-    return null;
-  }
-}
-
 export function useAuthSession() {
+  const { fetchProfile } = useUserProfile();
   const setUser = useAuthStore((state) => state.setUser);
   const logout = useAuthStore((state) => state.logout);
   const setLoading = useAuthStore((state) => state.setLoading);
@@ -110,7 +94,7 @@ export function useAuthSession() {
       const basicUser = buildUserFromAuthSession(session);
 
       const profile = await Promise.race([
-        fetchUserProfile(session.userId),
+        fetchProfile(session.userId),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
       ]);
 
@@ -123,8 +107,8 @@ export function useAuthSession() {
 
       const fullUser = {
         ...basicUser,
-        username: profile.username,
-        profileImage: profile.avatar_url,
+        username: profile.username ?? undefined,
+        profileImage: profile.avatar_url ?? undefined,
         balance: profile.balance || 0,
         balance_ves: profile.balance_ves || 0,
       };
@@ -240,5 +224,5 @@ export function useAuthSession() {
       clearLoadingTimeout();
       unsubscribe();
     };
-  }, [setUser, logout, setLoading, setAccessToken]);
+  }, [setUser, logout, setLoading, setAccessToken, fetchProfile]);
 }
