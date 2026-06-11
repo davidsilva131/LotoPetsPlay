@@ -204,6 +204,35 @@
   display: none; /* Chrome, Safari and Opera */
 }
 
+/* Scrollbar estilizado para modales y paneles dark mode */
+.scrollbar-styled {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(72, 62, 140, 0.6) transparent;
+}
+
+.scrollbar-styled::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scrollbar-styled::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 8px 0;
+}
+
+.scrollbar-styled::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(72, 62, 140, 0.7), rgba(23, 48, 192, 0.7));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.scrollbar-styled::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(90, 79, 168, 0.9), rgba(31, 63, 212, 0.9));
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
 /* Content visibility for below-the-fold sections */
 .content-visibility-auto {
   content-visibility: auto;
