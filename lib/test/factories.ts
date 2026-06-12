@@ -8,15 +8,15 @@ import type { SocialNetwork } from '@/domain/entities/SocialNetwork';
 import type { ExchangeRate } from '@/domain/entities/ExchangeRate';
 import type { GameSettings } from '@/domain/entities/BetSettings';
 import type {
-  PlaceBetRequest,
-  PlaceBetResponse,
-  MultipleBetItem,
-  PlaceMultipleBetsRequest,
-} from '@/domain/entities/BetRequests';
-import type { BetHistoryItem, BetHistoryFilters } from '@/domain/entities/BetHistory';
-import type { PaginatedResponse } from '@/domain/entities/Pagination';
-import type { LoginCredentials } from '@/domain/entities/LoginCredentials';
-import type { RegisterData } from '@/domain/entities/RegisterData';
+  PlaceBetInputDTO,
+  PlaceBetOutputDTO,
+  MultipleBetItemDTO,
+  PlaceMultipleBetsInputDTO,
+} from '@/src/application/dto/betting/bet-requests.dto';
+import type { BetHistoryItemDTO } from '@/src/application/dto/betting/bet-history.dto';
+import type { PaginatedResultDTO } from '@/src/application/dto/betting/pagination.dto';
+import type { LoginCredentialsDTO } from '@/src/application/dto/auth/login-credentials.dto';
+import type { RegisterDataDTO } from '@/src/application/dto/auth/register-data.dto';
 
 export function makeSession(overrides?: Partial<AuthSession>): AuthSession {
   return {
@@ -126,7 +126,7 @@ export function makeGameSettings(overrides?: Partial<GameSettings>): GameSetting
   };
 }
 
-export function makePlaceBetRequest(overrides?: Partial<PlaceBetRequest>): PlaceBetRequest {
+export function makePlaceBetRequest(overrides?: Partial<PlaceBetInputDTO>): PlaceBetInputDTO {
   return {
     userId: 'user-1',
     roundId: 'round-1',
@@ -138,7 +138,7 @@ export function makePlaceBetRequest(overrides?: Partial<PlaceBetRequest>): Place
   };
 }
 
-export function makePlaceBetResponse(overrides?: Partial<PlaceBetResponse>): PlaceBetResponse {
+export function makePlaceBetResponse(overrides?: Partial<PlaceBetOutputDTO>): PlaceBetOutputDTO {
   return {
     success: true,
     betId: 'bet-1',
@@ -149,7 +149,7 @@ export function makePlaceBetResponse(overrides?: Partial<PlaceBetResponse>): Pla
   };
 }
 
-export function makeMultipleBetItem(overrides?: Partial<MultipleBetItem>): MultipleBetItem {
+export function makeMultipleBetItem(overrides?: Partial<MultipleBetItemDTO>): MultipleBetItemDTO {
   return {
     animalNumber: '01',
     animalName: 'León',
@@ -159,8 +159,8 @@ export function makeMultipleBetItem(overrides?: Partial<MultipleBetItem>): Multi
 }
 
 export function makePlaceMultipleBetsRequest(
-  overrides?: Partial<PlaceMultipleBetsRequest>,
-): PlaceMultipleBetsRequest {
+  overrides?: Partial<PlaceMultipleBetsInputDTO>,
+): PlaceMultipleBetsInputDTO {
   return {
     userId: 'user-1',
     roundId: 'round-1',
@@ -170,7 +170,7 @@ export function makePlaceMultipleBetsRequest(
   };
 }
 
-export function makeBetHistoryItem(overrides?: Partial<BetHistoryItem>): BetHistoryItem {
+export function makeBetHistoryItem(overrides?: Partial<BetHistoryItemDTO>): BetHistoryItemDTO {
   return {
     id: 'bet-1',
     roundId: 'round-1',
@@ -191,8 +191,8 @@ export function makeBetHistoryItem(overrides?: Partial<BetHistoryItem>): BetHist
 
 export function makePaginatedResponse<T>(
   items: T[],
-  overrides?: Partial<PaginatedResponse<T>>,
-): PaginatedResponse<T> {
+  overrides?: Partial<PaginatedResultDTO<T>>,
+): PaginatedResultDTO<T> {
   return {
     data: items,
     total: items.length,
@@ -203,7 +203,9 @@ export function makePaginatedResponse<T>(
   };
 }
 
-export function makeLoginCredentials(overrides?: Partial<LoginCredentials>): LoginCredentials {
+export function makeLoginCredentials(
+  overrides?: Partial<LoginCredentialsDTO>,
+): LoginCredentialsDTO {
   return {
     emailOrUsername: 'test@example.com',
     password: 'password123',
@@ -211,7 +213,7 @@ export function makeLoginCredentials(overrides?: Partial<LoginCredentials>): Log
   };
 }
 
-export function makeRegisterData(overrides?: Partial<RegisterData>): RegisterData {
+export function makeRegisterData(overrides?: Partial<RegisterDataDTO>): RegisterDataDTO {
   return {
     firstName: 'Test',
     lastName: 'User',

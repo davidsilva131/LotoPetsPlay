@@ -7,6 +7,7 @@ import { SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
 import { useUserProfile } from '@/lib/hooks/use-user-profile';
 import { debug } from '@/lib/utils/debug';
 import type { AuthSession } from '@/domain/entities/AuthSession';
+import { UserEntity } from '@/src/domain/models/UserEntity';
 
 function isPasswordRecoveryFlow(): boolean {
   if (typeof window === 'undefined') return false;
@@ -21,7 +22,7 @@ function isPasswordRecoveryFlow(): boolean {
 }
 
 function buildUserFromAuthSession(session: AuthSession) {
-  return {
+  return UserEntity.fromPersistence({
     id: session.userId,
     email: session.email,
     firstName: session.userMetadata.first_name || '',
@@ -30,7 +31,7 @@ function buildUserFromAuthSession(session: AuthSession) {
     documentType: session.userMetadata.document_type || 'CC',
     documentNumber: session.userMetadata.document_number || '',
     createdAt: new Date(session.createdAt),
-  };
+  });
 }
 
 export function persistSessionTimers(session: AuthSession) {
@@ -105,21 +106,29 @@ export function useAuthSession() {
         return;
       }
 
-      const fullUser = {
-        ...basicUser,
-        username: profile.username ?? undefined,
-        profileImage: profile.avatar_url ?? undefined,
+      const fullUser = UserEntity.of({
+        id: basicUser.id,
+        email: basicUser.email.toString(),
+        displayName: basicUser.displayName,
         balance: profile.balance || 0,
-        balance_ves: profile.balance_ves || 0,
-      };
-      setUser(fullUser);
+        balanceCurrency: 'USD',
+        documentType: basicUser.documentType,
+        documentNumber: basicUser.documentNumber,
+        createdAt: basicUser.createdAt,
+        username: profile.username ?? undefined,
+        phoneNumber: basicUser.phoneNumber,
+        isOnline: undefined,
+        profileImage: profile.avatar_url ?? undefined,
+        avatar_url: undefined,
+      });
+      setUser(fullUser.toInterface());
       debug('fetchProfileAndSetUser: User set successfully', { hasProfile: !!profile });
     };
 
     const handleSession = (session: AuthSession) => {
       persistSessionTimers(session);
       setAccessToken(session.accessToken);
-      setUser(buildUserFromAuthSession(session));
+      setUser(buildUserFromAuthSession(session).toInterface());
       clearLoadingTimeout();
       setLoading(false);
       fetchProfileAndSetUser(session);
@@ -200,7 +209,7 @@ export function useAuthSession() {
         const currentUser = useAuthStore.getState().user;
         const hasProfileData = currentUser && currentUser.balance !== undefined;
         if (!hasProfileData) {
-          setUser(buildUserFromAuthSession(session));
+          setUser(buildUserFromAuthSession(session).toInterface());
         } else {
           debug('onAuthStateChange: User already has profile data, skipping setUser');
         }

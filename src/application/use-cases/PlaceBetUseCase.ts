@@ -1,10 +1,13 @@
-import type { PlaceBetRequest, PlaceBetResponse } from '@/src/domain/entities/BetRequests';
+import type {
+  PlaceBetInputDTO,
+  PlaceBetOutputDTO,
+} from '@/application/dto/betting/bet-requests.dto';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 
 export class PlaceBetUseCase {
   constructor(private readonly betRepository: IBetRepository) {}
 
-  async execute(request: PlaceBetRequest): Promise<PlaceBetResponse> {
+  async execute(request: PlaceBetInputDTO): Promise<PlaceBetOutputDTO> {
     if (!request.animalNumber || request.animalNumber.trim() === '') {
       return {
         success: false,

@@ -1,10 +1,10 @@
-import { LoginCredentials } from '../entities/LoginCredentials';
-import { RegisterData } from '../entities/RegisterData';
+import type { LoginCredentialsDTO } from '@/application/dto/auth/login-credentials.dto';
+import type { RegisterDataDTO } from '@/application/dto/auth/register-data.dto';
 import { AuthSession } from '../entities/AuthSession';
 
 export interface IAuthRepository {
-  signInWithPassword(credentials: LoginCredentials): Promise<AuthSession>;
-  signUp(data: RegisterData): Promise<AuthSession>;
+  signInWithPassword(credentials: LoginCredentialsDTO): Promise<AuthSession>;
+  signUp(data: RegisterDataDTO): Promise<AuthSession>;
   signOut(): Promise<void>;
   resetPassword(email: string): Promise<void>;
   updatePassword(newPassword: string): Promise<void>;

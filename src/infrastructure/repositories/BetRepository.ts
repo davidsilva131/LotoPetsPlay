@@ -2,17 +2,20 @@ import { getSupabaseAdmin } from '../config/supabase';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 import type { Bet } from '@/src/domain/entities/Bet';
 import type { GameSettings } from '@/src/domain/entities/BetSettings';
-import type { BetHistoryFilters, BetHistoryItem } from '@/src/domain/entities/BetHistory';
-import type { PaginatedResponse } from '@/src/domain/entities/Pagination';
 import type {
-  PlaceBetRequest,
-  PlaceBetResponse,
-  PlaceMultipleBetsRequest,
-  PlaceMultipleBetsResponse,
-} from '@/src/domain/entities/BetRequests';
+  BetHistoryFiltersDTO,
+  BetHistoryItemDTO,
+} from '@/application/dto/betting/bet-history.dto';
+import type { PaginatedResultDTO } from '@/application/dto/betting/pagination.dto';
+import type {
+  PlaceBetInputDTO,
+  PlaceBetOutputDTO,
+  PlaceMultipleBetsInputDTO,
+  PlaceMultipleBetsOutputDTO,
+} from '@/application/dto/betting/bet-requests.dto';
 
 export class BetRepository implements IBetRepository {
-  async placeBet(request: PlaceBetRequest): Promise<PlaceBetResponse> {
+  async placeBet(request: PlaceBetInputDTO): Promise<PlaceBetOutputDTO> {
     try {
       const { data, error } = await getSupabaseAdmin().rpc('place_bet', {
         p_user_id: request.userId,
@@ -126,7 +129,7 @@ export class BetRepository implements IBetRepository {
     }
   }
 
-  async placeMultipleBets(request: PlaceMultipleBetsRequest): Promise<PlaceMultipleBetsResponse> {
+  async placeMultipleBets(request: PlaceMultipleBetsInputDTO): Promise<PlaceMultipleBetsOutputDTO> {
     try {
       const { data, error } = await getSupabaseAdmin().rpc('place_multiple_bets', {
         p_user_id: request.userId,
@@ -188,8 +191,8 @@ export class BetRepository implements IBetRepository {
 
   async getUserBetHistory(
     userId: string,
-    filters: BetHistoryFilters,
-  ): Promise<PaginatedResponse<BetHistoryItem>> {
+    filters: BetHistoryFiltersDTO,
+  ): Promise<PaginatedResultDTO<BetHistoryItemDTO>> {
     const { page, limit, animal, isWinner, dateFrom, dateTo, minAmount, maxAmount } = filters;
     const offset = (page - 1) * limit;
 
@@ -247,7 +250,7 @@ export class BetRepository implements IBetRepository {
       };
     }
 
-    const bets: BetHistoryItem[] = data.map((bet) => {
+    const bets: BetHistoryItemDTO[] = data.map((bet) => {
       const betRecord = bet as unknown as Record<string, unknown>;
       return {
         id: betRecord.id as string,

@@ -2,17 +2,20 @@
 
 import { useState, useCallback } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
-import type { PlaceMultipleBetsResponse, MultipleBetItem } from '@/src/domain/entities/BetRequests';
+import type {
+  PlaceMultipleBetsOutputDTO,
+  MultipleBetItemDTO,
+} from '@/src/application/dto/betting/bet-requests.dto';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { showToast } from '@/lib/utils/toast';
 import { formatCurrency, type Currency } from '@/lib/utils/currency';
 
 interface UsePlaceMultipleBetsReturn {
   placeMultipleBets: (
-    bets: MultipleBetItem[],
+    bets: MultipleBetItemDTO[],
     roundId: string,
     currency?: Currency,
-  ) => Promise<PlaceMultipleBetsResponse>;
+  ) => Promise<PlaceMultipleBetsOutputDTO>;
   isLoading: boolean;
 }
 
@@ -22,10 +25,10 @@ export function usePlaceMultipleBets(): UsePlaceMultipleBetsReturn {
 
   const placeMultipleBets = useCallback(
     async (
-      bets: MultipleBetItem[],
+      bets: MultipleBetItemDTO[],
       roundId: string,
       currency?: Currency,
-    ): Promise<PlaceMultipleBetsResponse> => {
+    ): Promise<PlaceMultipleBetsOutputDTO> => {
       if (!user?.id) {
         showToast.error('Debes iniciar sesión para apostar');
         return { success: false, error: 'Debes iniciar sesión para apostar' };

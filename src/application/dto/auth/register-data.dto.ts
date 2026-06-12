@@ -8,4 +8,6 @@ export interface RegisterDataDTO {
   documentType: DocumentType;
   documentNumber: string;
   password: string;
+  confirmPassword: string;
+  isAdult: boolean;
 }

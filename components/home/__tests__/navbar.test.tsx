@@ -8,7 +8,7 @@ import { render, mockRouter } from '@/lib/test/test-utils';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useExchangeRateStore } from '@/lib/store/exchange-rate-store';
 
-function setupStore(userOverrides = {}, currency = 'USD', rate = 50) {
+function setupStore(userOverrides = {}, currency = 'USD', rate: number | null = 50) {
   useAuthStore.setState({
     user: {
       id: '1',
@@ -16,7 +16,11 @@ function setupStore(userOverrides = {}, currency = 'USD', rate = 50) {
       firstName: 'John',
       lastName: 'Doe',
       username: 'johndoe',
-      profileImage: null,
+      phoneNumber: '1234567890',
+      documentType: 'CC',
+      documentNumber: '12345678',
+      createdAt: new Date('2026-01-01'),
+      profileImage: undefined,
       balance: 1000,
       balance_ves: 50000,
       ...userOverrides,

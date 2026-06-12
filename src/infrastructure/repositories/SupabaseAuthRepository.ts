@@ -2,8 +2,8 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { translateSupabaseError } from '../services/SupabaseErrorTranslator';
 import type { IAuthRepository } from '../../domain/repositories/IAuthRepository';
-import type { LoginCredentials } from '../../domain/entities/LoginCredentials';
-import type { RegisterData } from '../../domain/entities/RegisterData';
+import type { LoginCredentialsDTO } from '../../application/dto/auth/login-credentials.dto';
+import type { RegisterDataDTO } from '../../application/dto/auth/register-data.dto';
 import type { AuthSession } from '../../domain/entities/AuthSession';
 
 /**
@@ -44,7 +44,7 @@ export class SupabaseAuthRepository implements IAuthRepository {
    * Inicia sesión con email y contraseña.
    * Lanza AuthError si las credenciales son inválidas o el email no está confirmado.
    */
-  async signInWithPassword(credentials: LoginCredentials): Promise<AuthSession> {
+  async signInWithPassword(credentials: LoginCredentialsDTO): Promise<AuthSession> {
     const { data, error } = await supabase.auth.signInWithPassword({
       email: credentials.emailOrUsername,
       password: credentials.password,
@@ -62,7 +62,7 @@ export class SupabaseAuthRepository implements IAuthRepository {
    * Lanza AuthError si el email ya está registrado o los datos son inválidos.
    * No auto-login: el usuario debe iniciar sesión manualmente después de confirmar su email.
    */
-  async signUp(data: RegisterData): Promise<AuthSession> {
+  async signUp(data: RegisterDataDTO): Promise<AuthSession> {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { confirmPassword: _confirmPassword, ...payload } = data;
 

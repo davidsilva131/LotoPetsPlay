@@ -1,13 +1,13 @@
 import type {
-  PlaceMultipleBetsRequest,
-  PlaceMultipleBetsResponse,
-} from '@/src/domain/entities/BetRequests';
+  PlaceMultipleBetsInputDTO,
+  PlaceMultipleBetsOutputDTO,
+} from '@/application/dto/betting/bet-requests.dto';
 import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 
 export class PlaceMultipleBetsUseCase {
   constructor(private readonly betRepository: IBetRepository) {}
 
-  async execute(request: PlaceMultipleBetsRequest): Promise<PlaceMultipleBetsResponse> {
+  async execute(request: PlaceMultipleBetsInputDTO): Promise<PlaceMultipleBetsOutputDTO> {
     if (!request.bets || request.bets.length === 0) {
       return {
         success: false,

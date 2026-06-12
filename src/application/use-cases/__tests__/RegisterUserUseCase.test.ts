@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { RegisterUserUseCase } from '../RegisterUserUseCase';
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
-import { DocumentType, RegisterData } from '@/domain/entities/RegisterData';
+import { DocumentType } from '@/domain/entities/RegisterData';
+import type { RegisterDataDTO } from '@/src/application/dto/auth/register-data.dto';
 import type { AuthSession } from '@/domain/entities/AuthSession';
 
 function createMockAuthRepository(): IAuthRepository {
@@ -25,7 +26,7 @@ const mockSession: AuthSession = {
   userMetadata: {},
 };
 
-const validRegisterData: RegisterData = {
+const validRegisterData: RegisterDataDTO = {
   firstName: 'Test',
   lastName: 'User',
   email: 'test@example.com',

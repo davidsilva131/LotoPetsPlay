@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/src/infrastructure/config/supabase';
 import type { Bet } from '@/src/domain/entities/Bet';
-import type { PlaceBetResponse } from '@/src/domain/entities/BetRequests';
+import type { PlaceBetOutputDTO } from '@/src/application/dto/betting/bet-requests.dto';
 import type { GameSettings } from '@/src/domain/entities/BetSettings';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
@@ -16,7 +16,7 @@ interface UsePlaceBetReturn {
     animalName: string,
     amount: number,
     currency?: Currency,
-  ) => Promise<PlaceBetResponse>;
+  ) => Promise<PlaceBetOutputDTO>;
   userBets: Bet[];
   totalBetInRound: number;
   isLoading: boolean;
@@ -184,7 +184,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
       animalName: string,
       amount: number,
       currency?: Currency,
-    ): Promise<PlaceBetResponse> => {
+    ): Promise<PlaceBetOutputDTO> => {
       if (!user?.id) {
         return { success: false, error: 'Debes iniciar sesión para apostar' };
       }

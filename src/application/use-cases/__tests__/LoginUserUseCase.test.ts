@@ -3,7 +3,7 @@ import { LoginUserUseCase } from '../LoginUserUseCase';
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
 import { AuthError } from '@/domain/errors/AuthError';
 import type { AuthSession } from '@/domain/entities/AuthSession';
-import type { LoginCredentials } from '@/domain/entities/LoginCredentials';
+import type { LoginCredentialsDTO } from '@/src/application/dto/auth/login-credentials.dto';
 
 function createMockAuthRepository(): IAuthRepository {
   return {
@@ -17,7 +17,7 @@ function createMockAuthRepository(): IAuthRepository {
   };
 }
 
-const validCredentials: LoginCredentials = {
+const validCredentials: LoginCredentialsDTO = {
   emailOrUsername: 'test@example.com',
   password: 'password123',
 };

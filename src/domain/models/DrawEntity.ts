@@ -64,7 +64,7 @@ export class DrawEntity {
       roundNumber: this.roundNumber,
       winningNumber: this.winningNumber,
       winningAnimal: this.winningAnimal,
-      animal: { number: 0, name: '', icon: '', image: '' },
+      animal: { number: '0', name: '', icon: '', image: '' },
       createdAt: this.createdAt,
     };
   }

@@ -5,7 +5,7 @@ import { useState, useEffect, useRef, memo, useMemo, useCallback } from 'react';
 import { ANIMALS } from '@/lib/data/animals';
 import type { Bet } from '@/src/domain/entities/Bet';
 import type { GameSettings } from '@/src/domain/entities/BetSettings';
-import type { MultipleBetItem } from '@/src/domain/entities/BetRequests';
+import type { MultipleBetItemDTO } from '@/src/application/dto/betting/bet-requests.dto';
 import { AnimalSearchCombobox } from './animal-search-combobox';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { usePlaceMultipleBets } from '@/lib/hooks/use-place-multiple-bets';
@@ -312,7 +312,7 @@ export function BettingBoard({
 
     try {
       if (isMultipleMode) {
-        const bets: MultipleBetItem[] = Array.from(selectedAnimals.values()).map((animal) => ({
+        const bets: MultipleBetItemDTO[] = Array.from(selectedAnimals.values()).map((animal) => ({
           animalNumber: animal.number,
           animalName: animal.name,
           betAmount: amountInUSD,
