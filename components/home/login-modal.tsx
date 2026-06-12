@@ -17,6 +17,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { loginSchema, type LoginFormData } from '@/lib/validations/login.schema';
 import type { LoginCredentials } from '@/src/domain/entities';
+import { AuthError } from '@/src/domain/errors/AuthError';
 import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter';
 import { showToast } from '@/lib/utils/toast';
 
@@ -78,7 +79,11 @@ export function LoginModal({
       reset();
       onClose();
     } catch (error) {
-      throw error;
+      if (error instanceof AuthError) {
+        showToast.error('Error de inicio de sesión', error.message);
+      } else {
+        showToast.error('Error inesperado', 'Intenta de nuevo.');
+      }
     } finally {
       setIsLoading(false);
     }

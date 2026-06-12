@@ -1,7 +1,7 @@
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
 import { LoginCredentials } from '@/domain/entities/LoginCredentials';
 import { AuthSession } from '@/domain/entities/AuthSession';
-import { EmailNotConfirmedError } from '@/domain/errors/EmailNotConfirmedError';
+import { AuthError } from '@/domain/errors/AuthError';
 
 export class LoginUserUseCase {
   constructor(private authRepository: IAuthRepository) {}
@@ -10,7 +10,10 @@ export class LoginUserUseCase {
     const session = await this.authRepository.signInWithPassword(credentials);
 
     if (!session.email) {
-      throw new EmailNotConfirmedError();
+      throw new AuthError(
+        'EMAIL_NOT_CONFIRMED',
+        'Tu email no ha sido confirmado. Revisa tu bandeja de entrada.',
+      );
     }
 
     return session;

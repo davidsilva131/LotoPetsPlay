@@ -32,19 +32,19 @@ describe('RequestPasswordResetUseCase', () => {
     expect(authRepo.resetPassword).toHaveBeenCalledWith('test@example.com');
   });
 
-  it('email inválido (Zod) → retorna { success: false, error }', async () => {
+  it('email inválido (Zod) → retorna { success: false, error con mensaje específico }', async () => {
     const result = await useCase.execute({ email: 'not-an-email' });
 
     expect(result.success).toBe(false);
-    expect(result.error).toBeDefined();
+    expect(result.error).toBe('Formato de email inválido');
     expect(authRepo.resetPassword).not.toHaveBeenCalled();
   });
 
-  it('email vacío (Zod) → retorna { success: false, error }', async () => {
+  it('email vacío (Zod) → retorna { success: false, error con mensaje específico }', async () => {
     const result = await useCase.execute({ email: '' });
 
     expect(result.success).toBe(false);
-    expect(result.error).toBeDefined();
+    expect(result.error).toBe('El email es requerido');
   });
 
   it('error del repo → retorna { success: false, error }', async () => {

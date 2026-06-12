@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LoginUserUseCase } from '../LoginUserUseCase';
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
-import { EmailNotConfirmedError } from '@/domain/errors/EmailNotConfirmedError';
+import { AuthError } from '@/domain/errors/AuthError';
 import type { AuthSession } from '@/domain/entities/AuthSession';
 import type { LoginCredentials } from '@/domain/entities/LoginCredentials';
 
@@ -49,11 +49,14 @@ describe('LoginUserUseCase', () => {
     expect(authRepo.signInWithPassword).toHaveBeenCalledWith(validCredentials);
   });
 
-  it('login con session sin email → lanza EmailNotConfirmedError', async () => {
+  it('login con session sin email → lanza AuthError con EMAIL_NOT_CONFIRMED', async () => {
     const sessionWithoutEmail: AuthSession = { ...mockSession, email: '' };
     vi.mocked(authRepo.signInWithPassword).mockResolvedValue(sessionWithoutEmail);
 
-    await expect(useCase.execute(validCredentials)).rejects.toThrow(EmailNotConfirmedError);
+    await expect(useCase.execute(validCredentials)).rejects.toMatchObject({
+      name: 'AuthError',
+      type: 'EMAIL_NOT_CONFIRMED',
+    });
   });
 
   it('login con error del repo → lanza el error', async () => {
