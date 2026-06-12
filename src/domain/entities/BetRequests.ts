@@ -1,41 +1,9 @@
-export interface PlaceBetRequest {
-  userId: string;
-  roundId: string;
-  animalNumber: string;
-  animalName: string;
-  betAmount: number;
-  currency?: 'USD' | 'VES';
-}
-
-export interface PlaceBetResponse {
-  success: boolean;
-  betId?: string;
-  newBalance?: number;
-  potentialWin?: number;
-  currency?: 'USD' | 'VES';
-  message?: string;
-  error?: string;
-}
-
-export interface MultipleBetItem {
-  animalNumber: string;
-  animalName: string;
-  betAmount: number;
-}
-
-export interface PlaceMultipleBetsRequest {
-  userId: string;
-  roundId: string;
-  bets: MultipleBetItem[];
-  currency?: 'USD' | 'VES';
-}
-
-export interface PlaceMultipleBetsResponse {
-  success: boolean;
-  betIds?: string[];
-  newBalance?: number;
-  totalBetAmount?: number;
-  currency?: 'USD' | 'VES';
-  message?: string;
-  error?: string;
-}
+/**
+ * @deprecated Movido a @/application/dto/betting/bet-requests.dto
+ * Mantener solo hasta que se migren todos los imports.
+ */
+export type { PlaceBetInputDTO as PlaceBetRequest } from '@/application/dto/betting/bet-requests.dto';
+export type { PlaceBetOutputDTO as PlaceBetResponse } from '@/application/dto/betting/bet-requests.dto';
+export type { MultipleBetItemDTO as MultipleBetItem } from '@/application/dto/betting/bet-requests.dto';
+export type { PlaceMultipleBetsInputDTO as PlaceMultipleBetsRequest } from '@/application/dto/betting/bet-requests.dto';
+export type { PlaceMultipleBetsOutputDTO as PlaceMultipleBetsResponse } from '@/application/dto/betting/bet-requests.dto';

@@ -9,51 +9,7 @@ export enum DocumentType {
 }
 
 /**
- * Entidad de dominio para los datos de registro de usuario
+ * @deprecated Movido a @/application/dto/auth/register-data.dto
+ * Mantener solo hasta que se migren todos los imports.
  */
-export interface RegisterData {
-  /**
-   * Nombres del usuario
-   */
-  firstName: string;
-
-  /**
-   * Apellidos del usuario
-   */
-  lastName: string;
-
-  /**
-   * Correo electrónico del usuario
-   */
-  email: string;
-
-  /**
-   * Número de teléfono del usuario
-   */
-  phoneNumber: string;
-
-  /**
-   * Tipo de documento de identidad
-   */
-  documentType: DocumentType;
-
-  /**
-   * Número de documento de identidad
-   */
-  documentNumber: string;
-
-  /**
-   * Contraseña del usuario
-   */
-  password: string;
-
-  /**
-   * Confirmación de la contraseña
-   */
-  confirmPassword: string;
-
-  /**
-   * Confirmación de ser mayor de edad (18+)
-   */
-  isAdult: boolean;
-}
+export type { RegisterDataDTO as RegisterData } from '@/application/dto/auth/register-data.dto';

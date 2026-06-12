@@ -1,14 +1,6 @@
 /**
- * Entidad para solicitud de reset de contraseña
+ * @deprecated Movido a @/application/dto/auth/password-reset.dto
+ * Mantener solo hasta que se migren todos los imports.
  */
-export interface PasswordResetRequest {
-  email: string;
-}
-
-/**
- * Entidad para establecer nueva contraseña
- */
-export interface PasswordResetData {
-  password: string;
-  confirmPassword: string;
-}
+export type { PasswordResetRequestDTO as PasswordResetRequest } from '@/application/dto/auth/password-reset.dto';
+export type { PasswordResetDataDTO as PasswordResetData } from '@/application/dto/auth/password-reset.dto';

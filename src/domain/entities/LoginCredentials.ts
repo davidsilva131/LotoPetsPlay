@@ -1,14 +1,5 @@
 /**
- * Entidad de dominio para las credenciales de inicio de sesión
+ * @deprecated Movido a @/application/dto/auth/login-credentials.dto
+ * Mantener solo hasta que se migren todos los imports.
  */
-export interface LoginCredentials {
-  /**
-   * Email o nombre de usuario del usuario
-   */
-  emailOrUsername: string;
-
-  /**
-   * Contraseña del usuario
-   */
-  password: string;
-}
+export type { LoginCredentialsDTO as LoginCredentials } from '@/application/dto/auth/login-credentials.dto';

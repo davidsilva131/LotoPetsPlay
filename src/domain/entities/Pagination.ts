@@ -1,7 +1,5 @@
-export interface PaginatedResponse<T> {
-  data: T[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
-}
+/**
+ * @deprecated Movido a @/application/dto/betting/pagination.dto
+ * Mantener solo hasta que se migren todos los imports.
+ */
+export type { PaginatedResultDTO as PaginatedResponse } from '@/application/dto/betting/pagination.dto';

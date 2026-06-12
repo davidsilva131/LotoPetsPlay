@@ -1,26 +1,6 @@
-export interface BetHistoryItem {
-  id: string;
-  roundId: string;
-  roundNumber: number;
-  animalNumber: string;
-  animalName: string;
-  betAmount: number;
-  potentialWin: number;
-  isWinner: boolean;
-  payoutAmount: number;
-  currency?: 'USD' | 'VES';
-  winningAnimal: string | null;
-  roundStatus: string;
-  createdAt: string;
-}
-
-export interface BetHistoryFilters {
-  page: number;
-  limit: number;
-  animal?: string;
-  isWinner?: boolean;
-  dateFrom?: string;
-  dateTo?: string;
-  minAmount?: number;
-  maxAmount?: number;
-}
+/**
+ * @deprecated Movido a @/application/dto/betting/bet-history.dto
+ * Mantener solo hasta que se migren todos los imports.
+ */
+export type { BetHistoryItemDTO as BetHistoryItem } from '@/application/dto/betting/bet-history.dto';
+export type { BetHistoryFiltersDTO as BetHistoryFilters } from '@/application/dto/betting/bet-history.dto';
