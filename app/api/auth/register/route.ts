@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase, getSupabaseAdmin } from '@/infrastructure/config/supabase';
+import { getSupabaseAdmin } from '@/infrastructure/config/supabase';
 
 import type { RegisterData } from '@/domain/types/auth';
 import {
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { data: authData, error: authError } = await supabase.auth.signUp({
+  const { data: authData, error: authError } = await admin.auth.signUp({
     email: payload.email,
     password: payload.password,
     options: {
