@@ -1,7 +1,6 @@
 ﻿'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { supabase } from '@/src/infrastructure/config/supabase';
 import type { Bet } from '@/src/domain/entities/Bet';
 import type { PlaceBetOutputDTO } from '@/src/application/dto/betting/bet-requests.dto';
 import type { GameSettings } from '@/src/domain/entities/BetSettings';
@@ -9,6 +8,12 @@ import { useAuthStore } from '@/lib/store/auth-store';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import { showToast } from '@/lib/utils/toast';
 import { formatCurrency, type Currency } from '@/lib/utils/currency';
+import type { IAuthSessionQueryPort } from '@/domain/repositories/IAuthSessionQueryPort';
+import type { IBetSubscriptionPort } from '@/domain/repositories/IBetSubscriptionPort';
+import {
+  supabaseAuthSessionQueryPort as defaultAuthSessionPort,
+  supabaseBetSubscriptionPort as defaultBetSubscriptionPort,
+} from '@/src/infrastructure/di/container';
 
 interface UsePlaceBetReturn {
   placeBet: (
@@ -24,7 +29,11 @@ interface UsePlaceBetReturn {
   refreshBets: () => Promise<void>;
 }
 
-export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
+export function usePlaceBet(
+  roundId: string | null,
+  authSessionPort: IAuthSessionQueryPort = defaultAuthSessionPort,
+  betSubscriptionPort: IBetSubscriptionPort = defaultBetSubscriptionPort,
+): UsePlaceBetReturn {
   const { user, setUser } = useAuthStore();
   const [userBets, setUserBets] = useState<Bet[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -51,14 +60,14 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     }
 
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
-      if (!sessionData.session) {
+      const token = await authSessionPort.getAccessToken();
+      if (!token) {
         return;
       }
 
       const response = await fetch(`/api/bets/round/${roundId}`, {
         headers: {
-          Authorization: `Bearer ${sessionData.session.access_token}`,
+          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -73,7 +82,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
     } catch {
       // Silently fail
     }
-  }, [user?.id, roundId]);
+  }, [user?.id, roundId, authSessionPort]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -85,98 +94,56 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
   useEffect(() => {
     if (!user?.id || !roundId) return;
 
-    let channel: ReturnType<typeof supabase.channel> | null = null;
+    const unsub = betSubscriptionPort.subscribeToUserBets(user.id, roundId, (change) => {
+      if (change.event === 'INSERT') {
+        if (change.new.round_id === roundId) {
+          setUserBets((prev) => [
+            {
+              id: change.new.id,
+              roundId: change.new.round_id,
+              userId: user.id,
+              animalNumber: change.new.animal_number,
+              animalName: change.new.animal_name,
+              betAmount: change.new.bet_amount,
+              potentialWin: change.new.potential_win,
+              isWinner: change.new.is_winner,
+              payoutAmount: change.new.payout_amount,
+              currency: change.new.currency as 'USD' | 'VES' | undefined,
+              createdAt: new Date(change.new.created_at),
+            },
+            ...prev,
+          ]);
+        }
+      }
 
-    const timer = setTimeout(() => {
-      channel = supabase
-        .channel(`user_bets_${user.id}_${roundId}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'bets',
-            filter: `user_id=eq.${user.id}`,
-          },
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (payload: any) => {
-            if (payload.eventType === 'INSERT') {
-              const newBet = payload.new as {
-                id: string;
-                round_id: string;
-                animal_number: string;
-                animal_name: string;
-                bet_amount: number;
-                potential_win: number;
-                is_winner: boolean;
-                payout_amount: number;
-                currency?: 'USD' | 'VES';
-                created_at: string;
-              };
+      if (change.event === 'UPDATE') {
+        setUserBets((prev) =>
+          prev.map((bet) =>
+            bet.id === change.new.id
+              ? {
+                  ...bet,
+                  isWinner: !!change.new.is_winner,
+                  payoutAmount: change.new.payout_amount ?? bet.payoutAmount,
+                }
+              : bet,
+          ),
+        );
 
-              if (newBet.round_id === roundId) {
-                setUserBets((prev) => [
-                  {
-                    id: newBet.id,
-                    roundId: newBet.round_id,
-                    userId: user.id,
-                    animalNumber: newBet.animal_number,
-                    animalName: newBet.animal_name,
-                    betAmount: newBet.bet_amount,
-                    potentialWin: newBet.potential_win,
-                    isWinner: newBet.is_winner,
-                    payoutAmount: newBet.payout_amount,
-                    currency: newBet.currency,
-                    createdAt: new Date(newBet.created_at),
-                  },
-                  ...prev,
-                ]);
-              }
-            }
-
-            if (payload.eventType === 'UPDATE') {
-              const updated = payload.new as {
-                id: string;
-                round_id?: string;
-                is_winner?: boolean;
-                payout_amount?: number;
-              };
-              const previous = payload.old as {
-                is_winner?: boolean;
-              } | null;
-
-              if (updated.round_id && updated.round_id !== roundId) return;
-
-              setUserBets((prev) =>
-                prev.map((bet) =>
-                  bet.id === updated.id
-                    ? {
-                        ...bet,
-                        isWinner: !!updated.is_winner,
-                        payoutAmount: updated.payout_amount ?? bet.payoutAmount,
-                      }
-                    : bet,
-                ),
-              );
-
-              const becameWinner = !!updated.is_winner && !previous?.is_winner;
-              const payout = Number(updated.payout_amount ?? 0);
-              if (becameWinner && payout > 0) {
-                const { activeCurrency: currency } = useAuthStore.getState();
-                const formatted = formatCurrency(payout, currency);
-                showToast.success(`¡Ganaste ${formatted}!`);
-              }
-            }
-          },
-        )
-        .subscribe();
-    }, 500);
+        const previous = change.old ?? {};
+        const becameWinner = !!change.new.is_winner && !previous?.is_winner;
+        const payout = Number(change.new.payout_amount ?? 0);
+        if (becameWinner && payout > 0) {
+          const { activeCurrency: currency } = useAuthStore.getState();
+          const formatted = formatCurrency(payout, currency);
+          showToast.success(`¡Ganaste ${formatted}!`);
+        }
+      }
+    });
 
     return () => {
-      clearTimeout(timer);
-      if (channel) supabase.removeChannel(channel);
+      unsub();
     };
-  }, [user?.id, roundId]);
+  }, [user?.id, roundId, betSubscriptionPort]);
 
   const placeBet = useCallback(
     async (
@@ -198,8 +165,8 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
       setIsLoading(true);
 
       try {
-        const { data: sessionData } = await supabase.auth.getSession();
-        if (!sessionData.session) {
+        const token = await authSessionPort.getAccessToken();
+        if (!token) {
           showToast.error('Sesión no encontrada');
           return { success: false, error: 'Sesión no encontrada' };
         }
@@ -215,7 +182,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${sessionData.session.access_token}`,
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(payload),
         });
@@ -265,7 +232,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
         setIsLoading(false);
       }
     },
-    [user, roundId, setUser],
+    [user, roundId, setUser, authSessionPort],
   );
 
   return {

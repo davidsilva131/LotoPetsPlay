@@ -1,12 +1,13 @@
 ﻿'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { supabase } from '@/src/infrastructure/config/supabase';
 import { ANIMALS } from '@/lib/data/animals';
 import type { Animal } from '@/src/domain/entities/Animal';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
 import { gameRoundRepository } from '@/src/infrastructure/di/container';
 import type { GameRound } from '@/domain/entities';
+import type { IGameRoundSubscriptionPort } from '@/domain/repositories/IGameRoundSubscriptionPort';
+import { supabaseGameRoundSubscriptionPort as defaultSubscriptionPort } from '@/src/infrastructure/di/container';
 
 interface UseWinnersHistoryOptions {
   enabled?: boolean;
@@ -24,6 +25,7 @@ interface UseWinnersHistoryReturn {
 export function useWinnersHistory(
   limit: number = 20,
   options: UseWinnersHistoryOptions = {},
+  subscriptionPort: IGameRoundSubscriptionPort = defaultSubscriptionPort,
 ): UseWinnersHistoryReturn {
   const { enabled = true } = options;
   const [winners, setWinners] = useState<GameRound[]>([]);
@@ -98,61 +100,53 @@ export function useWinnersHistory(
 
     fetchWinnersHistory();
 
-    const channel = supabase
-      .channel('winners_history_changes')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'game_rounds',
-        },
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (payload: any) => {
-          if (payload.eventType === 'UPDATE') {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const updatedRound = payload.new as any;
+    const unsub = subscriptionPort.subscribeToChanges((change) => {
+      if (change.event === 'UPDATE') {
+        const updatedRound = change.new as unknown as {
+          winning_number?: string;
+          [key: string]: unknown;
+        };
 
-            if (updatedRound.winning_number) {
-              const newWinner = transformToGameRound(updatedRound);
+        if (updatedRound.winning_number) {
+          const newWinner = transformToGameRound(updatedRound);
 
-              if (newWinner) {
-                setWinners((prev) => {
-                  const exists = prev.some((w) => w.id === newWinner.id);
-                  if (exists) {
-                    return prev.map((w) => (w.id === newWinner.id ? newWinner : w));
-                  }
-
-                  setPendingWinner(newWinner);
-                  return prev;
-                });
+          if (newWinner) {
+            setWinners((prev) => {
+              const exists = prev.some((w) => w.id === newWinner.id);
+              if (exists) {
+                return prev.map((w) => (w.id === newWinner.id ? newWinner : w));
               }
-            }
+
+              setPendingWinner(newWinner);
+              return prev;
+            });
           }
+        }
+      }
 
-          if (payload.eventType === 'INSERT') {
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const newRound = payload.new as any;
+      if (change.event === 'INSERT') {
+        const newRound = change.new as unknown as {
+          winning_number?: string;
+          [key: string]: unknown;
+        };
 
-            if (newRound.winning_number) {
-              const newWinner = transformToGameRound(newRound);
+        if (newRound.winning_number) {
+          const newWinner = transformToGameRound(newRound);
 
-              if (newWinner) {
-                setPendingWinner(newWinner);
-              }
-            }
+          if (newWinner) {
+            setPendingWinner(newWinner);
           }
-        },
-      )
-      .subscribe();
+        }
+      }
+    });
 
     return () => {
-      supabase.removeChannel(channel);
+      unsub();
       if (loadingTimeoutRef.current) {
         clearTimeout(loadingTimeoutRef.current);
       }
     };
-  }, [fetchWinnersHistory, transformToGameRound, limit, enabled]);
+  }, [fetchWinnersHistory, transformToGameRound, limit, enabled, subscriptionPort]);
 
   const addPendingWinner = useCallback(() => {
     if (pendingWinner) {

@@ -5,6 +5,14 @@ import { AuthSessionRepository } from '@/infrastructure/repositories/AuthSession
 import { BetRepository } from '@/infrastructure/repositories/BetRepository';
 import { ExchangeRateRepository } from '@/infrastructure/repositories/ExchangeRateRepository';
 import type { IAuthSessionRepository } from '@/domain/repositories/IAuthSessionRepository';
+import { SupabasePresenceAdapter } from '@/infrastructure/repositories/SupabasePresenceAdapter';
+import { SupabaseBalanceQueryAdapter } from '@/infrastructure/repositories/SupabaseBalanceQueryAdapter';
+import { SupabaseBalanceSubscriptionAdapter } from '@/infrastructure/repositories/SupabaseBalanceSubscriptionAdapter';
+import { SupabaseGameRoundSubscriptionAdapter } from '@/infrastructure/repositories/SupabaseGameRoundSubscriptionAdapter';
+import { SupabaseGameRoundQueryAdapter } from '@/infrastructure/repositories/SupabaseGameRoundQueryAdapter';
+import { SupabaseRoundFinisherAdapter } from '@/infrastructure/repositories/SupabaseRoundFinisherAdapter';
+import { SupabaseAuthSessionQueryAdapter } from '@/infrastructure/repositories/SupabaseAuthSessionQueryAdapter';
+import { SupabaseBetSubscriptionAdapter } from '@/infrastructure/repositories/SupabaseBetSubscriptionAdapter';
 
 import { RequestPasswordResetUseCase, ResetPasswordUseCase } from '@/application/use-cases';
 
@@ -21,6 +29,16 @@ const authSessionRepository: IAuthSessionRepository = new AuthSessionRepository(
 const betRepository = new BetRepository();
 const exchangeRateRepository = new ExchangeRateRepository();
 
+// Adapters
+const supabasePresencePort = new SupabasePresenceAdapter();
+const supabaseBalanceQueryPort = new SupabaseBalanceQueryAdapter();
+const supabaseBalanceSubscriptionPort = new SupabaseBalanceSubscriptionAdapter();
+const supabaseGameRoundSubscriptionPort = new SupabaseGameRoundSubscriptionAdapter();
+const supabaseGameRoundQueryPort = new SupabaseGameRoundQueryAdapter();
+const supabaseRoundFinisherPort = new SupabaseRoundFinisherAdapter();
+const supabaseAuthSessionQueryPort = new SupabaseAuthSessionQueryAdapter();
+const supabaseBetSubscriptionPort = new SupabaseBetSubscriptionAdapter();
+
 // Use Cases
 export const registerUserUseCase = new RegisterUserUseCase(authRepository);
 export const loginUserUseCase = new LoginUserUseCase(authRepository);
@@ -35,4 +53,12 @@ export {
   betRepository,
   gameRoundRepository,
   userStatsRepository,
+  supabasePresencePort,
+  supabaseBalanceQueryPort,
+  supabaseBalanceSubscriptionPort,
+  supabaseGameRoundSubscriptionPort,
+  supabaseGameRoundQueryPort,
+  supabaseRoundFinisherPort,
+  supabaseAuthSessionQueryPort,
+  supabaseBetSubscriptionPort,
 };

@@ -10,7 +10,7 @@ import { AnimalSearchCombobox } from './animal-search-combobox';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { usePlaceMultipleBets } from '@/lib/hooks/use-place-multiple-bets';
 import { showToast } from '@/lib/utils/toast';
-import { formatCurrency, vesToUsd, usdToVes, type Currency } from '@/lib/utils/currency';
+import { formatCurrency, usdToVes, type Currency } from '@/lib/utils/currency';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
 
@@ -125,8 +125,7 @@ export function BettingBoard({
   const amount = parseFloat(betAmount) || 0;
 
   // Convertir a USD para validaciones y envío al backend
-  const amountInUSD =
-    activeCurrency === 'VES' && exchangeRate ? vesToUsd(amount, exchangeRate) : amount;
+  const amountInUSD = amount;
 
   // Límites en la moneda activa para mostrar
   const minBetUSD = gameSettings?.minBetAmount ?? 1;
