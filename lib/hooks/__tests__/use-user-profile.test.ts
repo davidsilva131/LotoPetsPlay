@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import { act } from 'react';
 import { useUserProfile } from '../use-user-profile';
 import { useUserRepository } from '@/lib/hooks/use-repositories';
+import { createMockAuthRepository } from '@/lib/test/mock-repositories';
 
 vi.mock('@/lib/hooks/use-repositories', () => ({
   useUserRepository: vi.fn(),
@@ -23,7 +24,9 @@ describe('useUserProfile', () => {
 
   it('retorna datos del perfil', async () => {
     const mockGetProfile = vi.fn().mockResolvedValue(mockProfile);
-    vi.mocked(useUserRepository).mockReturnValue({ getProfile: mockGetProfile });
+    const mockRepo = createMockAuthRepository();
+    mockRepo.getProfile = mockGetProfile;
+    vi.mocked(useUserRepository).mockReturnValue(mockRepo);
 
     const { result } = renderHook(() => useUserProfile());
 
@@ -40,7 +43,9 @@ describe('useUserProfile', () => {
 
   it('maneja error', async () => {
     const mockGetProfile = vi.fn().mockRejectedValue(new Error('fail'));
-    vi.mocked(useUserRepository).mockReturnValue({ getProfile: mockGetProfile });
+    const mockRepo = createMockAuthRepository();
+    mockRepo.getProfile = mockGetProfile;
+    vi.mocked(useUserRepository).mockReturnValue(mockRepo);
 
     const { result } = renderHook(() => useUserProfile());
 

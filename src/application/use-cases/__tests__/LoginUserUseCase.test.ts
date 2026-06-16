@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LoginUserUseCase } from '../LoginUserUseCase';
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
-import { AuthError } from '@/domain/errors/AuthError';
 import type { AuthSession } from '@/domain/entities/AuthSession';
 import type { LoginCredentialsDTO } from '@/src/application/dto/auth/login-credentials.dto';
 
@@ -14,6 +13,7 @@ function createMockAuthRepository(): IAuthRepository {
     updatePassword: vi.fn(),
     refreshSession: vi.fn(),
     getCurrentSession: vi.fn(),
+    getProfile: vi.fn(),
   };
 }
 

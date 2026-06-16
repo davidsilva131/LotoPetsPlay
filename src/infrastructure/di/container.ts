@@ -42,4 +42,4 @@ export const requestPasswordResetUseCase = new RequestPasswordResetUseCase(authR
 export const resetPasswordUseCase = new ResetPasswordUseCase(authRepository);
 export const placeMultipleBetsUseCase = new PlaceMultipleBetsUseCase(betRepository);
 export const placeBetUseCase = new PlaceBetUseCase(betRepository);
-export { exchangeRateRepository, authSessionRepository };
+export { exchangeRateRepository, authSessionRepository, authRepository, betRepository };

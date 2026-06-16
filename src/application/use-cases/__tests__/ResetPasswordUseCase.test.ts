@@ -11,6 +11,7 @@ function createMockAuthRepository(): IAuthRepository {
     updatePassword: vi.fn(),
     refreshSession: vi.fn(),
     getCurrentSession: vi.fn(),
+    getProfile: vi.fn(),
   };
 }
 

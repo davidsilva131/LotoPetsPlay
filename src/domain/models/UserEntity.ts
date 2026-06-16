@@ -11,6 +11,7 @@ interface UserEntityData {
   displayName: string;
   balance: number;
   balanceCurrency: 'USD' | 'VES';
+  balanceVes?: number;
   documentType: string;
   documentNumber: string;
   createdAt: Date;
@@ -47,6 +48,7 @@ export class UserEntity {
     readonly documentType: string,
     readonly documentNumber: string,
     readonly createdAt: Date,
+    readonly balanceVes?: number,
     readonly username?: string,
     readonly phoneNumber?: string,
     readonly isOnline?: boolean,
@@ -71,6 +73,7 @@ export class UserEntity {
       data.documentType,
       data.documentNumber,
       data.createdAt,
+      data.balanceVes,
       data.username,
       data.phoneNumber,
       data.isOnline,
@@ -88,6 +91,7 @@ export class UserEntity {
       displayName,
       balance: data.balance ?? 0,
       balanceCurrency: 'USD',
+      balanceVes: data.balance_ves ?? 0,
       documentType: data.documentType,
       documentNumber: data.documentNumber,
       createdAt: data.createdAt,
@@ -116,6 +120,7 @@ export class UserEntity {
       this.documentType,
       this.documentNumber,
       this.createdAt,
+      this.balanceVes,
       this.username,
       this.phoneNumber,
       this.isOnline,
@@ -137,7 +142,7 @@ export class UserEntity {
       username: this.username,
       isOnline: this.isOnline,
       balance: this.balance.amount,
-      balance_ves: undefined,
+      balance_ves: this.balanceVes,
       profileImage: this.profileImage,
       avatar_url: this.avatar_url,
     };
