@@ -37,7 +37,7 @@ export function usePlaceBet(roundId: string | null): UsePlaceBetReturn {
 
   useEffect(() => {
     const loadSettings = async () => {
-      const { betRepository } = await import('@/src/infrastructure/repositories/BetRepository');
+      const { betRepository } = await import('@/infrastructure/di/container');
       const settings = await betRepository.getGameSettings();
       setGameSettings(settings);
     };

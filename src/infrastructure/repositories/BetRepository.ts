@@ -290,5 +290,3 @@ export class BetRepository implements IBetRepository {
     };
   }
 }
-
-export const betRepository = new BetRepository();

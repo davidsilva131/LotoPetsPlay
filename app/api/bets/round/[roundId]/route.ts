@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest } from '@/lib/utils/auth-middleware';
-import { betRepository } from '@/src/infrastructure/repositories/BetRepository';
+import { betRepository } from '@/infrastructure/di/container';
 
 export async function GET(
   request: NextRequest,

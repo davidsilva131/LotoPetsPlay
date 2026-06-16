@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticateRequest } from '@/lib/utils/auth-middleware';
 import { placeBetSchema } from '@/lib/validations/bet.schema';
-import { betRepository } from '@/src/infrastructure/repositories/BetRepository';
+import { betRepository } from '@/infrastructure/di/container';
 
 export async function POST(request: NextRequest) {
   try {
