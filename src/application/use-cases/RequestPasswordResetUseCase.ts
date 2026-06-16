@@ -1,5 +1,5 @@
 ﻿import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
-import { PasswordResetRequest } from '@/domain/entities/PasswordReset';
+import type { PasswordResetRequestDTO } from '@/application/dto/auth/password-reset.dto';
 import { requestPasswordResetSchema } from '@/lib/validations/reset-password.schema';
 import { ZodError } from 'zod';
 
@@ -11,7 +11,7 @@ export interface RequestPasswordResetResult {
 export class RequestPasswordResetUseCase {
   constructor(private authRepository: IAuthRepository) {}
 
-  async execute(data: PasswordResetRequest): Promise<RequestPasswordResetResult> {
+  async execute(data: PasswordResetRequestDTO): Promise<RequestPasswordResetResult> {
     try {
       // Validar entrada con Zod
       const validatedData = requestPasswordResetSchema.parse(data);

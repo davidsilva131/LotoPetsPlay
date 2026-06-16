@@ -77,11 +77,11 @@ export function Navbar() {
 
           {/* User Menu */}
           <div className="flex items-center gap-3">
-            <CurrencySelector className="hidden sm:flex" />
+            <CurrencySelector balance={formattedBalance} className="flex" />
             {/* Botón de Saldo (visible en todas las vistas) */}
             <Button
               onClick={handleRecharge}
-              className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold shadow-lg hover:shadow-xl transition-all flex items-center gap-2 px-3 py-2 rounded-lg text-sm md:px-4 md:py-2 md:rounded-xl md:text-base"
+              className="hidden sm:flex bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold shadow-lg hover:shadow-xl transition-all items-center gap-2 px-3 py-2 rounded-lg text-sm md:px-4 md:py-2 md:rounded-xl md:text-base"
               size="sm"
             >
               <svg

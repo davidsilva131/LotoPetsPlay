@@ -7,7 +7,8 @@ import { LoginModal } from './login-modal';
 import { RegisterModal } from './register-modal';
 import { ForgotPasswordModal } from './forgot-password-modal';
 import { CookieConsentWarning } from './cookie-consent-warning';
-import type { LoginCredentials, RegisterData, PasswordResetRequest } from '@/domain/entities';
+import type { LoginCredentials, RegisterData } from '@/domain/types/auth';
+import type { PasswordResetRequestDTO as PasswordResetRequest } from '@/application/dto/auth/password-reset.dto';
 import {
   registerUserUseCase,
   loginUserUseCase,

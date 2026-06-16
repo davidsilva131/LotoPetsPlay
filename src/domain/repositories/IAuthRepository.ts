@@ -1,5 +1,4 @@
-import { LoginCredentials } from '../entities/LoginCredentials';
-import { RegisterData } from '../entities/RegisterData';
+import type { LoginCredentials, RegisterData, UserProfile } from '../types/auth';
 import { AuthSession } from '../entities/AuthSession';
 
 export interface IAuthRepository {
@@ -10,4 +9,5 @@ export interface IAuthRepository {
   updatePassword(newPassword: string): Promise<void>;
   refreshSession(refreshToken: string): Promise<AuthSession>;
   getCurrentSession(): Promise<AuthSession | null>;
+  getProfile(userId: string): Promise<UserProfile>;
 }

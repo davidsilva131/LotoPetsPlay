@@ -1,5 +1,5 @@
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
-import { LoginCredentials } from '@/domain/entities/LoginCredentials';
+import type { LoginCredentials } from '@/domain/types/auth';
 import { AuthSession } from '@/domain/entities/AuthSession';
 import { AuthError } from '@/domain/errors/AuthError';
 

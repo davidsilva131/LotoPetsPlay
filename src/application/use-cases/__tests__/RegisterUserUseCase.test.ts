@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { RegisterUserUseCase } from '../RegisterUserUseCase';
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
-import { DocumentType, RegisterData } from '@/domain/entities/RegisterData';
+import { DocumentType } from '@/domain/entities/DocumentType';
+import type { RegisterData } from '@/src/domain/types/auth';
 import type { AuthSession } from '@/domain/entities/AuthSession';
 
 function createMockAuthRepository(): IAuthRepository {
@@ -13,6 +14,7 @@ function createMockAuthRepository(): IAuthRepository {
     updatePassword: vi.fn(),
     refreshSession: vi.fn(),
     getCurrentSession: vi.fn(),
+    getProfile: vi.fn(),
   };
 }
 
@@ -33,7 +35,6 @@ const validRegisterData: RegisterData = {
   documentType: DocumentType.CC,
   documentNumber: '1234567890',
   password: 'Password123!',
-  confirmPassword: 'Password123!',
   isAdult: true,
 };
 
@@ -53,19 +54,6 @@ describe('RegisterUserUseCase', () => {
 
     expect(result).toEqual({ success: true, session: mockSession });
     expect(authRepo.signUp).toHaveBeenCalledWith(validRegisterData);
-  });
-
-  it('contraseñas no coinciden → retorna { success: false, error }', async () => {
-    const dataWithMismatch = { ...validRegisterData, confirmPassword: 'Different123!' };
-
-    const result = await useCase.execute(dataWithMismatch);
-
-    expect(result).toEqual({
-      success: false,
-      error: 'Las contraseñas no coinciden',
-      errorType: 'UNKNOWN',
-    });
-    expect(authRepo.signUp).not.toHaveBeenCalled();
   });
 
   it('error del repo → retorna { success: false, error }', async () => {

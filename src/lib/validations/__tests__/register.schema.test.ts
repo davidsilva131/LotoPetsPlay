@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { registerSchema } from '@/lib/validations/register.schema';
-import { DocumentType } from '@/src/domain/entities/RegisterData';
+import { DocumentType } from '@/domain/entities/DocumentType';
 
 describe('registerSchema', () => {
   it('acepta datos válidos con email y contraseñas coincidentes', () => {

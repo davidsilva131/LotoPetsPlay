@@ -7,6 +7,7 @@ import { SUPABASE_CONFIGURED } from '@/src/infrastructure/config/supabase';
 import { useUserProfile } from '@/lib/hooks/use-user-profile';
 import { debug } from '@/lib/utils/debug';
 import type { AuthSession } from '@/domain/entities/AuthSession';
+import { UserEntity } from '@/src/domain/models/UserEntity';
 
 function isPasswordRecoveryFlow(): boolean {
   if (typeof window === 'undefined') return false;
@@ -21,7 +22,7 @@ function isPasswordRecoveryFlow(): boolean {
 }
 
 function buildUserFromAuthSession(session: AuthSession) {
-  return {
+  return UserEntity.fromPersistence({
     id: session.userId,
     email: session.email,
     firstName: session.userMetadata.first_name || '',
@@ -30,7 +31,7 @@ function buildUserFromAuthSession(session: AuthSession) {
     documentType: session.userMetadata.document_type || 'CC',
     documentNumber: session.userMetadata.document_number || '',
     createdAt: new Date(session.createdAt),
-  };
+  });
 }
 
 export function persistSessionTimers(session: AuthSession) {
@@ -68,10 +69,8 @@ export function useAuthSession() {
     debug('useAuthSession: Effect running');
 
     loadingTimeoutRef.current = setTimeout(() => {
-      if (!sessionProcessedRef.current) {
-        debug('useAuthSession: Timeout fired, session not processed');
-        setLoading(false);
-      }
+      debug('useAuthSession: Timeout fired');
+      setLoading(false);
     }, 5000);
 
     const clearLoadingTimeout = () => {
@@ -82,14 +81,11 @@ export function useAuthSession() {
     };
 
     const fetchProfileAndSetUser = async (session: AuthSession) => {
-      const currentUser = useAuthStore.getState().user;
-      if (currentUser && currentUser.balance !== undefined) {
-        debug('fetchProfileAndSetUser: Profile already loaded, skipping');
+      if (profileFetchStartedRef.current) {
+        debug('fetchProfileAndSetUser: Already fetching, skipping');
         return;
       }
-      if (!profileFetchStartedRef.current) {
-        profileFetchStartedRef.current = true;
-      }
+      profileFetchStartedRef.current = true;
       debug('fetchProfileAndSetUser: Starting', { userId: session.userId });
       const basicUser = buildUserFromAuthSession(session);
 
@@ -105,23 +101,30 @@ export function useAuthSession() {
         return;
       }
 
-      const fullUser = {
-        ...basicUser,
-        username: profile.username ?? undefined,
-        profileImage: profile.avatar_url ?? undefined,
+      const fullUser = UserEntity.of({
+        id: basicUser.id,
+        email: basicUser.email.toString(),
+        displayName: basicUser.displayName,
         balance: profile.balance || 0,
-        balance_ves: profile.balance_ves || 0,
-      };
-      setUser(fullUser);
+        balanceCurrency: 'USD',
+        balanceVes: profile.balance_ves || 0,
+        documentType: basicUser.documentType,
+        documentNumber: basicUser.documentNumber,
+        createdAt: basicUser.createdAt,
+        username: profile.username ?? undefined,
+        phoneNumber: basicUser.phoneNumber,
+        isOnline: undefined,
+        profileImage: profile.avatar_url ?? undefined,
+        avatar_url: profile.avatar_url ?? undefined,
+      });
+      setUser(fullUser.toInterface());
+      setLoading(false);
       debug('fetchProfileAndSetUser: User set successfully', { hasProfile: !!profile });
     };
 
     const handleSession = (session: AuthSession) => {
       persistSessionTimers(session);
       setAccessToken(session.accessToken);
-      setUser(buildUserFromAuthSession(session));
-      clearLoadingTimeout();
-      setLoading(false);
       fetchProfileAndSetUser(session);
     };
 
@@ -154,6 +157,7 @@ export function useAuthSession() {
             handleSession(sessionFromAuthCallbackRef.current);
             return;
           }
+          setLoading(false);
           await authSessionRepository.signOut();
           logout();
           return;
@@ -162,10 +166,10 @@ export function useAuthSession() {
         handleSession(session);
       } catch (err) {
         debug('initSession: Catch error', err);
+        setLoading(false);
         logout();
       } finally {
         clearLoadingTimeout();
-        setLoading(false);
       }
     };
 
@@ -196,14 +200,6 @@ export function useAuthSession() {
         persistSessionTimers(session);
         setAccessToken(session.accessToken);
         sessionFromAuthCallbackRef.current = session;
-
-        const currentUser = useAuthStore.getState().user;
-        const hasProfileData = currentUser && currentUser.balance !== undefined;
-        if (!hasProfileData) {
-          setUser(buildUserFromAuthSession(session));
-        } else {
-          debug('onAuthStateChange: User already has profile data, skipping setUser');
-        }
 
         profileFetchStartedRef.current = false;
         fetchProfileAndSetUser(session);

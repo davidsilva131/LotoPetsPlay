@@ -25,9 +25,10 @@ interface CurrencyOption {
 interface Props {
   className?: string;
   variant?: 'navbar' | 'profile';
+  balance?: string;
 }
 
-export function CurrencySelector({ className, variant = 'navbar' }: Props) {
+export function CurrencySelector({ className, variant = 'navbar', balance }: Props) {
   const activeCurrency = useAuthStore((s) => s.activeCurrency);
   const setActiveCurrency = useAuthStore((s) => s.setActiveCurrency);
   const rate = useExchangeRateStore((s) => s.rate);
@@ -81,7 +82,10 @@ export function CurrencySelector({ className, variant = 'navbar' }: Props) {
             return (
               <span className="flex items-center gap-1.5">
                 <span aria-hidden="true">{current?.flag}</span>
-                <span className="font-semibold">{current?.display ?? activeCurrency}</span>
+                {balance ? <span className="sm:hidden font-semibold">{balance}</span> : null}
+                <span className={cn('font-semibold', balance && 'max-sm:hidden')}>
+                  {current?.display ?? activeCurrency}
+                </span>
               </span>
             );
           })()}

@@ -1,3 +1,12 @@
+export { DomainError } from './DomainError';
+export { InvalidEmailError } from './InvalidEmailError';
+export { NegativeAmountError } from './NegativeAmountError';
+export { InvalidAmountError } from './InvalidAmountError';
+export { InsufficientBalanceError } from './InsufficientBalanceError';
+export { CurrencyMismatchError } from './CurrencyMismatchError';
+export { InvalidDisplayNameError } from './InvalidDisplayNameError';
+export { InvalidDocumentNumberError } from './InvalidDocumentNumberError';
+export { WeakPasswordError } from './WeakPasswordError';
 export { EmailNotConfirmedError } from './EmailNotConfirmedError';
 export { AuthError } from './AuthError';
 export type { AuthErrorType } from './AuthError';

@@ -2,8 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { translateSupabaseError } from '../services/SupabaseErrorTranslator';
 import type { IAuthRepository } from '../../domain/repositories/IAuthRepository';
-import type { LoginCredentials } from '../../domain/entities/LoginCredentials';
-import type { RegisterData } from '../../domain/entities/RegisterData';
+import type { LoginCredentials, RegisterData, UserProfile } from '../../domain/types/auth';
 import type { AuthSession } from '../../domain/entities/AuthSession';
 
 /**
@@ -63,13 +62,10 @@ export class SupabaseAuthRepository implements IAuthRepository {
    * No auto-login: el usuario debe iniciar sesión manualmente después de confirmar su email.
    */
   async signUp(data: RegisterData): Promise<AuthSession> {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { confirmPassword: _confirmPassword, ...payload } = data;
-
     const response = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(data),
     });
 
     const result = await response.json();
@@ -183,5 +179,26 @@ export class SupabaseAuthRepository implements IAuthRepository {
     }
 
     return toAuthSession(data.session);
+  }
+
+  async getProfile(userId: string): Promise<UserProfile> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('balance, balance_ves, avatar_url, username')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      throw translateSupabaseError(
+        error ?? { message: 'Profile not found', code: 'profile/not-found' },
+      );
+    }
+
+    return {
+      balance: data.balance ?? 0,
+      balance_ves: data.balance_ves ?? 0,
+      avatar_url: data.avatar_url ?? null,
+      username: data.username ?? null,
+    };
   }
 }

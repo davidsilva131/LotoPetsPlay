@@ -24,7 +24,8 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { registerSchema, type RegisterFormData } from '@/lib/validations/register.schema';
-import { DocumentType, type RegisterData } from '@/domain/entities';
+import { DocumentType } from '@/domain/entities/DocumentType';
+import type { RegisterData } from '@/domain/types/auth';
 import type { RegisterUserResult } from '@/application/use-cases/RegisterUserUseCase';
 import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter';
 import { showToast } from '@/lib/utils/toast';
@@ -93,7 +94,6 @@ export function RegisterModal({ isOpen, onClose, onRegister, onOpenLogin }: Regi
         documentType: data.documentType,
         documentNumber: data.documentNumber,
         password: data.password,
-        confirmPassword: data.confirmPassword,
         isAdult: data.isAdult,
       };
 

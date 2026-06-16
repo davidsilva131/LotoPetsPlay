@@ -1,8 +1,15 @@
 export type { IUserStatsRepository } from './IUserStatsRepository';
 export type { IGameRoundRepository } from './IGameRoundRepository';
-export type { ISocialNetworkRepository } from './ISocialNetworkRepository';
 export type { IAuthRepository } from './IAuthRepository';
 export type { IBetRepository } from './IBetRepository';
 export type { IExchangeRateRepository } from './IExchangeRateRepository';
 export type { IAuthSessionRepository } from './IAuthSessionRepository';
+export type { IGameRoundQueryPort } from './IGameRoundQueryPort';
+export type { IGameRoundSubscriptionPort } from './IGameRoundSubscriptionPort';
+export type { IRoundFinisherPort } from './IRoundFinisherPort';
+export type { IBalanceQueryPort } from './IBalanceQueryPort';
+export type { IBalanceSubscriptionPort } from './IBalanceSubscriptionPort';
+export type { IPresencePort } from './IPresencePort';
+export type { IAuthSessionQueryPort } from './IAuthSessionQueryPort';
+export type { IBetSubscriptionPort } from './IBetSubscriptionPort';
 export type { AuthSession, AuthSessionUserMetadata } from '../entities/AuthSession';
