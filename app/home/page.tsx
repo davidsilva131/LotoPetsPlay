@@ -13,7 +13,7 @@ import { useBfcache } from '@/lib/hooks/use-bfcache';
 import Image from 'next/image';
 import { Navbar } from '@/components/home/navbar';
 import { AnimalRoulette } from '@/components/game/animal-roulette';
-import { JackpotDisplay } from '@/components/game/jackpot-display';
+import { DogbleteFab } from '@/components/game/dogblete-fab';
 import { CountdownTimer } from '@/components/game/countdown-timer';
 
 const BettingBoard = dynamic(() =>
@@ -185,7 +185,7 @@ export default function HomePage() {
       <div className="min-h-screen relative overflow-hidden bg-gradient-subtle">
         <Navbar />
 
-        <JackpotDisplay />
+        <DogbleteFab />
 
         <div className="flex items-center justify-center py-2 md:py-3 px-2">
           <div className="flex items-center gap-2 md:gap-3 px-3 md:px-6 py-2 md:py-0">
