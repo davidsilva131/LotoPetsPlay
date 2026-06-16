@@ -12,6 +12,9 @@ vi.mock('@/infrastructure/config/supabase', () => ({
     },
   },
   getSupabaseAdmin: vi.fn(() => ({
+    auth: {
+      signUp: mockSignUp,
+    },
     from: vi.fn(() => ({
       select: vi.fn(() => ({
         eq: vi.fn(() => ({
