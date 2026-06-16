@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { getUserStatsUseCase } from '@/src/infrastructure/di/container';
+import { userStatsRepository } from '@/src/infrastructure/di/container';
 import { useOnlineUsers } from './use-online-users';
 
 export function useUserStats() {
@@ -11,7 +11,7 @@ export function useUserStats() {
 
   useEffect(() => {
     async function load() {
-      const stats = await getUserStatsUseCase.execute();
+      const stats = await userStatsRepository.getUserStats();
       setTotalUsers(stats.totalUsers);
       setIsLoading(false);
     }

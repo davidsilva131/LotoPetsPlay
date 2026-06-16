@@ -2,8 +2,6 @@ import { vi } from 'vitest';
 import type { IAuthRepository } from '@/domain/repositories/IAuthRepository';
 import type { IBetRepository } from '@/domain/repositories/IBetRepository';
 import type { IGameRoundRepository } from '@/domain/repositories/IGameRoundRepository';
-import type { IUserStatsRepository } from '@/domain/repositories/IUserStatsRepository';
-import type { ISocialNetworkRepository } from '@/domain/repositories/ISocialNetworkRepository';
 import type { IExchangeRateRepository } from '@/domain/repositories/IExchangeRateRepository';
 import type { IAuthSessionRepository } from '@/domain/repositories/IAuthSessionRepository';
 
@@ -33,18 +31,6 @@ export function createMockBetRepository(): IBetRepository {
 export function createMockGameRoundRepository(): IGameRoundRepository {
   return {
     getLatestWinners: vi.fn(),
-  };
-}
-
-export function createMockUserStatsRepository(): IUserStatsRepository {
-  return {
-    getUserStats: vi.fn(),
-  };
-}
-
-export function createMockSocialNetworkRepository(): ISocialNetworkRepository {
-  return {
-    getSocialNetworks: vi.fn(),
   };
 }
 

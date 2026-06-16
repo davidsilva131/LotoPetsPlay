@@ -1,6 +1,3 @@
-export { GetUserStatsUseCase } from './GetUserStatsUseCase';
-export { GetLatestGameRoundsUseCase } from './GetLatestGameRoundsUseCase';
-export { GetSocialNetworksUseCase } from './GetSocialNetworksUseCase';
 export { RegisterUserUseCase } from './RegisterUserUseCase';
 export { LoginUserUseCase } from './LoginUserUseCase';
 export { RequestPasswordResetUseCase } from './RequestPasswordResetUseCase';

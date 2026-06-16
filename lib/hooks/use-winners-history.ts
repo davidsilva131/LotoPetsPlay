@@ -5,7 +5,7 @@ import { supabase } from '@/src/infrastructure/config/supabase';
 import { ANIMALS } from '@/lib/data/animals';
 import type { Animal } from '@/src/domain/entities/Animal';
 import { usePageFocus } from '@/lib/hooks/use-page-focus';
-import { getLatestGameRoundsUseCase } from '@/src/infrastructure/di/container';
+import { gameRoundRepository } from '@/src/infrastructure/di/container';
 import type { GameRound } from '@/domain/entities';
 
 interface UseWinnersHistoryOptions {
@@ -64,7 +64,7 @@ export function useWinnersHistory(
     try {
       setIsLoading(true);
 
-      const data = await getLatestGameRoundsUseCase.execute(limit);
+      const data = await gameRoundRepository.getLatestWinners(limit);
 
       setWinners(data);
     } catch {

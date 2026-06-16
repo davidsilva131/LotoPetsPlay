@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { useUserStats } from '../use-user-stats';
 
-const mockExecute = vi.fn();
+const mockGetUserStats = vi.fn();
 
 vi.mock('@/src/infrastructure/di/container', () => ({
-  getUserStatsUseCase: { execute: (...args: unknown[]) => mockExecute(...args) },
+  userStatsRepository: { getUserStats: (...args: unknown[]) => mockGetUserStats(...args) },
 }));
 
 vi.mock('../use-online-users', () => ({
@@ -15,7 +15,11 @@ vi.mock('../use-online-users', () => ({
 describe('useUserStats', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockExecute.mockResolvedValue({ onlineUsers: 42, totalUsers: 1500, lastUpdated: new Date() });
+    mockGetUserStats.mockResolvedValue({
+      onlineUsers: 42,
+      totalUsers: 1500,
+      lastUpdated: new Date(),
+    });
   });
 
   it('retorna stats iniciales', () => {
@@ -34,6 +38,6 @@ describe('useUserStats', () => {
     });
 
     expect(result.current.totalUsers).toBe(1500);
-    expect(mockExecute).toHaveBeenCalledTimes(1);
+    expect(mockGetUserStats).toHaveBeenCalledTimes(1);
   });
 });
