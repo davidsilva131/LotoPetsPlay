@@ -4,6 +4,7 @@ import { translateSupabaseError } from '../services/SupabaseErrorTranslator';
 import type { IAuthRepository } from '../../domain/repositories/IAuthRepository';
 import type { LoginCredentialsDTO } from '../../application/dto/auth/login-credentials.dto';
 import type { RegisterDataDTO } from '../../application/dto/auth/register-data.dto';
+import type { UserProfileDTO } from '../../application/dto/auth/user-profile.dto';
 import type { AuthSession } from '../../domain/entities/AuthSession';
 
 /**
@@ -183,5 +184,26 @@ export class SupabaseAuthRepository implements IAuthRepository {
     }
 
     return toAuthSession(data.session);
+  }
+
+  async getProfile(userId: string): Promise<UserProfileDTO> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('balance, balance_ves, avatar_url, username')
+      .eq('id', userId)
+      .single();
+
+    if (error || !data) {
+      throw translateSupabaseError(
+        error ?? { message: 'Profile not found', code: 'profile/not-found' },
+      );
+    }
+
+    return {
+      balance: data.balance ?? 0,
+      balance_ves: data.balance_ves ?? 0,
+      avatar_url: data.avatar_url ?? null,
+      username: data.username ?? null,
+    };
   }
 }

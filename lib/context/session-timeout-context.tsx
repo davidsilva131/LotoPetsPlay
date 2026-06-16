@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useAuthStore } from '@/lib/store/auth-store';
-import { supabase } from '@/src/infrastructure/config/supabase';
+import { useUserRepository } from '@/lib/hooks/use-repositories';
 
 // Configuración de tiempos (en milisegundos)
 export const SESSION_CONFIG = {
@@ -64,6 +64,7 @@ function getTimeRemaining(): number {
  */
 export function SessionTimeoutContextProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated, logout } = useAuthStore();
+  const authRepo = useUserRepository();
 
   // Estado del tiempo restante (en ms)
   // Inicializar desde localStorage para evitar flash de 30min en el primer render
@@ -109,40 +110,20 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     setIsExtending(true);
 
     try {
-      // Crear una promesa con timeout para evitar que quede colgado
       const timeoutPromise = new Promise<never>((_, reject) => {
         setTimeout(() => reject(new Error('Timeout al renovar sesión')), 10000);
       });
 
-      // Renovar el token de Supabase con timeout
-      const refreshPromise = supabase.auth.refreshSession();
+      const authSession = await Promise.race([authRepo.refreshSession(''), timeoutPromise]);
 
-      const { data, error } = (await Promise.race([refreshPromise, timeoutPromise])) as Awaited<
-        typeof refreshPromise
-      >;
-
-      if (error) {
-        setIsExtending(false);
-        return false;
-      }
-
-      if (data.session) {
-        setShowWarning(false);
-        warningDismissedRef.current = false;
-        // Actualizar session_start_time para reiniciar el timer de 30 min
-        // El token de Supabase se renueva automáticamente en la cookie
-        const now = Date.now();
-        localStorage.setItem('session_start_time', now.toString());
-        const newExpiresAt = (data.session.expires_at ?? 0) * 1000;
-        localStorage.setItem('session_expires_at', newExpiresAt.toString());
-        // Re-sincronizar el timer UI inmediatamente
-        syncWithToken();
-        setIsExtending(false);
-        return true;
-      }
-
+      setShowWarning(false);
+      warningDismissedRef.current = false;
+      const now = Date.now();
+      localStorage.setItem('session_start_time', now.toString());
+      localStorage.setItem('session_expires_at', (authSession.expiresAt ?? 0).toString());
+      syncWithToken();
       setIsExtending(false);
-      return false;
+      return true;
     } catch {
       setIsExtending(false);
       return false;
@@ -173,8 +154,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
     logout();
 
     try {
-      // Luego intentar cerrar sesión en Supabase
-      await supabase.auth.signOut();
+      await authRepo.signOut();
     } catch {
       // No importa si falla, ya cerramos sesión localmente
     }
@@ -255,9 +235,7 @@ export function SessionTimeoutContextProvider({ children }: { children: ReactNod
         verifyingRef.current = true;
         try {
           lastCheckRef.current = now;
-          const {
-            data: { session },
-          } = await supabase.auth.getSession();
+          const session = await authRepo.getCurrentSession();
 
           if (session) {
             verifyRetryRef.current.count = 0;

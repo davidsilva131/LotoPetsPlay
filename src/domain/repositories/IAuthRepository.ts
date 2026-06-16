@@ -1,5 +1,6 @@
 import type { LoginCredentialsDTO } from '@/application/dto/auth/login-credentials.dto';
 import type { RegisterDataDTO } from '@/application/dto/auth/register-data.dto';
+import type { UserProfileDTO } from '@/application/dto/auth/user-profile.dto';
 import { AuthSession } from '../entities/AuthSession';
 
 export interface IAuthRepository {
@@ -10,4 +11,5 @@ export interface IAuthRepository {
   updatePassword(newPassword: string): Promise<void>;
   refreshSession(refreshToken: string): Promise<AuthSession>;
   getCurrentSession(): Promise<AuthSession | null>;
+  getProfile(userId: string): Promise<UserProfileDTO>;
 }

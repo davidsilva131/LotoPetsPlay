@@ -1,15 +1,11 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { supabase } from '@/src/infrastructure/config/supabase';
+import { useUserRepository } from './use-repositories';
 import { debug } from '@/lib/utils/debug';
+import type { UserProfileDTO } from '@/src/application/dto/auth/user-profile.dto';
 
-export interface UserProfile {
-  balance: number;
-  balance_ves: number;
-  avatar_url: string | null;
-  username: string | null;
-}
+export type UserProfile = UserProfileDTO;
 
 interface UseUserProfileReturn {
   profile: UserProfile | null;
@@ -22,43 +18,32 @@ export function useUserProfile(): UseUserProfileReturn {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+  const authRepo = useUserRepository();
 
-  const fetchProfile = useCallback(async (userId: string): Promise<UserProfile | null> => {
-    setIsLoading(true);
-    setError(null);
+  const fetchProfile = useCallback(
+    async (userId: string): Promise<UserProfile | null> => {
+      setIsLoading(true);
+      setError(null);
 
-    try {
-      debug('useUserProfile: Fetching profile for', userId);
+      try {
+        debug('useUserProfile: Fetching profile for', userId);
 
-      const { data, error: fetchError } = await supabase
-        .from('profiles')
-        .select('balance, balance_ves, avatar_url, username')
-        .eq('id', userId)
-        .single();
+        const userProfile = await authRepo.getProfile(userId);
 
-      if (fetchError || !data) {
-        throw new Error(fetchError?.message || 'Failed to fetch profile');
+        setProfile(userProfile);
+        debug('useUserProfile: Profile fetched successfully');
+        return userProfile;
+      } catch (err) {
+        const fetchError = err instanceof Error ? err : new Error('Unknown error');
+        setError(fetchError);
+        debug('useUserProfile: Error', fetchError.message);
+        return null;
+      } finally {
+        setIsLoading(false);
       }
-
-      const userProfile: UserProfile = {
-        balance: data.balance ?? 0,
-        balance_ves: data.balance_ves ?? 0,
-        avatar_url: data.avatar_url ?? null,
-        username: data.username ?? null,
-      };
-
-      setProfile(userProfile);
-      debug('useUserProfile: Profile fetched successfully');
-      return userProfile;
-    } catch (err) {
-      const fetchError = err instanceof Error ? err : new Error('Unknown error');
-      setError(fetchError);
-      debug('useUserProfile: Error', fetchError.message);
-      return null;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
+    },
+    [authRepo],
+  );
 
   return { profile, isLoading, error, fetchProfile };
 }
