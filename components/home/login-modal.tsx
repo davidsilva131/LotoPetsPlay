@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Button } from '@/components/ui/button';
 import { loginSchema, type LoginFormData } from '@/lib/validations/login.schema';
-import type { LoginCredentials } from '@/src/domain/entities';
+import type { LoginCredentials } from '@/domain/types/auth';
 import { AuthError } from '@/src/domain/errors/AuthError';
 import { rateLimiter, getClientIdentifier } from '@/lib/utils/rate-limiter';
 import { showToast } from '@/lib/utils/toast';

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
-import type { RegisterData } from '@/src/domain/entities';
+import type { RegisterData } from '@/domain/types/auth';
 import {
   sanitizeDocumentNumber,
   sanitizePhoneNumber,

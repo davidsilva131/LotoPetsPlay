@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LoginUserUseCase } from '../LoginUserUseCase';
 import { IAuthRepository } from '@/domain/repositories/IAuthRepository';
 import type { AuthSession } from '@/domain/entities/AuthSession';
-import type { LoginCredentialsDTO } from '@/src/application/dto/auth/login-credentials.dto';
+import type { LoginCredentials } from '@/src/domain/types/auth';
 
 function createMockAuthRepository(): IAuthRepository {
   return {
@@ -17,7 +17,7 @@ function createMockAuthRepository(): IAuthRepository {
   };
 }
 
-const validCredentials: LoginCredentialsDTO = {
+const validCredentials: LoginCredentials = {
   emailOrUsername: 'test@example.com',
   password: 'password123',
 };

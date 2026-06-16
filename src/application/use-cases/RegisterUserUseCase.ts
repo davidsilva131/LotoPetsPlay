@@ -1,5 +1,5 @@
 ﻿import { IAuthRepository } from '../../domain/repositories/IAuthRepository';
-import type { RegisterDataDTO } from '../../application/dto/auth/register-data.dto';
+import type { RegisterData } from '../../domain/types/auth';
 import { AuthSession } from '../../domain/entities/AuthSession';
 import type { AuthErrorType } from '../../domain/errors/AuthError';
 
@@ -13,15 +13,7 @@ export interface RegisterUserResult {
 export class RegisterUserUseCase {
   constructor(private authRepository: IAuthRepository) {}
 
-  async execute(data: RegisterDataDTO): Promise<RegisterUserResult> {
-    if (data.password !== data.confirmPassword) {
-      return {
-        success: false,
-        error: 'Las contraseñas no coinciden',
-        errorType: 'UNKNOWN',
-      };
-    }
-
+  async execute(data: RegisterData): Promise<RegisterUserResult> {
     try {
       const session = await this.authRepository.signUp(data);
 

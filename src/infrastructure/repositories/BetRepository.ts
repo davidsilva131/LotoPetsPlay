@@ -3,19 +3,17 @@ import type { IBetRepository } from '@/src/domain/repositories/IBetRepository';
 import type { Bet } from '@/src/domain/entities/Bet';
 import type { GameSettings } from '@/src/domain/entities/BetSettings';
 import type {
-  BetHistoryFiltersDTO,
-  BetHistoryItemDTO,
-} from '@/application/dto/betting/bet-history.dto';
-import type { PaginatedResultDTO } from '@/application/dto/betting/pagination.dto';
-import type {
-  PlaceBetInputDTO,
-  PlaceBetOutputDTO,
-  PlaceMultipleBetsInputDTO,
-  PlaceMultipleBetsOutputDTO,
-} from '@/application/dto/betting/bet-requests.dto';
+  BetHistoryFilters,
+  BetHistoryItem,
+  PlaceBetInput,
+  PlaceBetOutput,
+  PlaceMultipleBetsInput,
+  PlaceMultipleBetsOutput,
+  PaginatedResult,
+} from '@/src/domain/types/betting';
 
 export class BetRepository implements IBetRepository {
-  async placeBet(request: PlaceBetInputDTO): Promise<PlaceBetOutputDTO> {
+  async placeBet(request: PlaceBetInput): Promise<PlaceBetOutput> {
     try {
       const { data, error } = await getSupabaseAdmin().rpc('place_bet', {
         p_user_id: request.userId,
@@ -129,7 +127,7 @@ export class BetRepository implements IBetRepository {
     }
   }
 
-  async placeMultipleBets(request: PlaceMultipleBetsInputDTO): Promise<PlaceMultipleBetsOutputDTO> {
+  async placeMultipleBets(request: PlaceMultipleBetsInput): Promise<PlaceMultipleBetsOutput> {
     try {
       const { data, error } = await getSupabaseAdmin().rpc('place_multiple_bets', {
         p_user_id: request.userId,
@@ -191,8 +189,8 @@ export class BetRepository implements IBetRepository {
 
   async getUserBetHistory(
     userId: string,
-    filters: BetHistoryFiltersDTO,
-  ): Promise<PaginatedResultDTO<BetHistoryItemDTO>> {
+    filters: BetHistoryFilters,
+  ): Promise<PaginatedResult<BetHistoryItem>> {
     const { page, limit, animal, isWinner, dateFrom, dateTo, minAmount, maxAmount } = filters;
     const offset = (page - 1) * limit;
 
@@ -250,7 +248,7 @@ export class BetRepository implements IBetRepository {
       };
     }
 
-    const bets: BetHistoryItemDTO[] = data.map((bet) => {
+    const bets: BetHistoryItem[] = data.map((bet) => {
       const betRecord = bet as unknown as Record<string, unknown>;
       return {
         id: betRecord.id as string,

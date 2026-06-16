@@ -1,4 +1,4 @@
-import type { DocumentType } from '@/domain/entities/RegisterData';
+import type { DocumentType } from '@/domain/entities/DocumentType';
 
 export interface RegisterDataDTO {
   firstName: string;

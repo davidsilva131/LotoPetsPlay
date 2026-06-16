@@ -17,7 +17,7 @@ import {
   requestPasswordResetSchema,
   type RequestPasswordResetInput,
 } from '@/lib/validations/reset-password.schema';
-import type { PasswordResetRequest } from '@/src/domain/entities';
+import type { PasswordResetRequestDTO as PasswordResetRequest } from '@/application/dto/auth/password-reset.dto';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;

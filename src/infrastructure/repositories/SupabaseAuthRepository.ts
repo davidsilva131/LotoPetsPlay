@@ -2,9 +2,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { translateSupabaseError } from '../services/SupabaseErrorTranslator';
 import type { IAuthRepository } from '../../domain/repositories/IAuthRepository';
-import type { LoginCredentialsDTO } from '../../application/dto/auth/login-credentials.dto';
-import type { RegisterDataDTO } from '../../application/dto/auth/register-data.dto';
-import type { UserProfileDTO } from '../../application/dto/auth/user-profile.dto';
+import type { LoginCredentials, RegisterData, UserProfile } from '../../domain/types/auth';
 import type { AuthSession } from '../../domain/entities/AuthSession';
 
 /**
@@ -45,7 +43,7 @@ export class SupabaseAuthRepository implements IAuthRepository {
    * Inicia sesión con email y contraseña.
    * Lanza AuthError si las credenciales son inválidas o el email no está confirmado.
    */
-  async signInWithPassword(credentials: LoginCredentialsDTO): Promise<AuthSession> {
+  async signInWithPassword(credentials: LoginCredentials): Promise<AuthSession> {
     const { data, error } = await supabase.auth.signInWithPassword({
       email: credentials.emailOrUsername,
       password: credentials.password,
@@ -63,14 +61,11 @@ export class SupabaseAuthRepository implements IAuthRepository {
    * Lanza AuthError si el email ya está registrado o los datos son inválidos.
    * No auto-login: el usuario debe iniciar sesión manualmente después de confirmar su email.
    */
-  async signUp(data: RegisterDataDTO): Promise<AuthSession> {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { confirmPassword: _confirmPassword, ...payload } = data;
-
+  async signUp(data: RegisterData): Promise<AuthSession> {
     const response = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(data),
     });
 
     const result = await response.json();
@@ -186,7 +181,7 @@ export class SupabaseAuthRepository implements IAuthRepository {
     return toAuthSession(data.session);
   }
 
-  async getProfile(userId: string): Promise<UserProfileDTO> {
+  async getProfile(userId: string): Promise<UserProfile> {
     const { data, error } = await supabase
       .from('profiles')
       .select('balance, balance_ves, avatar_url, username')
