@@ -6,4 +6,6 @@ export interface GameSettings {
   dogbletteMultiplier: number;
   approximationMultiplier: number;
   dogNumber: number;
+  dogbleteDay: number;
+  dogbleteHour: number;
 }

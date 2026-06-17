@@ -1,8 +1,11 @@
 'use client';
 
 import Image from 'next/image';
-import { useExchangeRateStore } from '@/lib/store/exchange-rate-store';
-import { formatUSD, formatVES, usdToVes } from '@/lib/utils/currency';
+import { useDogbletePool } from '@/lib/hooks/use-dogblete-pool';
+import { useDogbleteWinners } from '@/lib/hooks/use-dogblete-winners';
+import { formatUSD, formatVES } from '@/lib/utils/currency';
+import { format } from 'date-fns';
+import { es } from 'date-fns/locale';
 import {
   Drawer,
   DrawerContent,
@@ -14,12 +17,20 @@ import {
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  displayAmount: number;
 }
 
-export function DogbleteDrawer({ open, onOpenChange, displayAmount }: Props) {
-  const rate = useExchangeRateStore((s) => s.rate);
-  const vesEquivalent = rate ? usdToVes(displayAmount, rate) : null;
+export function DogbleteDrawer({ open, onOpenChange }: Props) {
+  const { displayUsd, displayVes, nextDogblete, lastResetReason } = useDogbletePool();
+  const { winners, isLoading } = useDogbleteWinners(1);
+
+  const lastWinner = winners[0];
+
+  const statusText =
+    lastResetReason === 'dogblete_win'
+      ? 'Piscina distribuida'
+      : lastResetReason === 'normal_perro_win'
+        ? 'Piscina reseteada'
+        : 'Piscina activa';
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -47,20 +58,48 @@ export function DogbleteDrawer({ open, onOpenChange, displayAmount }: Props) {
         <div className="px-4 pb-6 pt-2">
           <div className="bg-linear-to-b from-red-passion to-red-700 rounded-xl p-4 shadow-inner text-center relative overflow-hidden">
             <p className="text-2xl md:text-3xl font-black text-yellow-sun drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] tracking-tight">
-              {formatUSD(displayAmount)}
+              {formatUSD(displayUsd)}
             </p>
-            {vesEquivalent !== null && (
+            {displayVes > 0 && (
               <p className="text-sm md:text-base font-bold text-yellow-100/90 mt-1">
-                {formatVES(vesEquivalent)}
+                {formatVES(displayVes)}
               </p>
             )}
           </div>
 
-          <div className="mt-3 flex items-center justify-center gap-2">
-            <span className="size-2.5 rounded-full bg-green-500 shadow-lg shadow-green-500/50 animate-pulse" />
-            <p className="text-xs md:text-sm font-bold text-red-passion drop-shadow">
-              ¡En vivo ahora!
-            </p>
+          <div className="mt-4 space-y-3">
+            {nextDogblete && (
+              <div className="bg-black/20 rounded-lg p-3 text-center">
+                <p className="text-xs font-bold text-red-passion uppercase tracking-wide">
+                  Próximo Dogblete
+                </p>
+                <p className="text-sm font-bold text-black">
+                  {format(nextDogblete, "EEEE d 'de' MMMM, h:mm a", { locale: es })}
+                </p>
+              </div>
+            )}
+
+            <div className="flex items-center justify-center gap-2">
+              <span className="size-2.5 rounded-full bg-green-500 shadow-lg shadow-green-500/50 animate-pulse" />
+              <p className="text-xs md:text-sm font-bold text-red-passion drop-shadow">
+                {statusText}
+              </p>
+            </div>
+
+            <div className="bg-black/20 rounded-lg p-3">
+              <p className="text-xs font-bold text-red-passion uppercase tracking-wide mb-1">
+                Último ganador
+              </p>
+              {isLoading ? (
+                <p className="text-sm text-black/70">Cargando...</p>
+              ) : lastWinner ? (
+                <p className="text-sm font-bold text-black">
+                  🐕 Perro — Ganado: {formatUSD(lastWinner.totalPayout)}
+                </p>
+              ) : (
+                <p className="text-sm text-black/70">Aún no hay ganadores del Dogblete</p>
+              )}
+            </div>
           </div>
         </div>
       </DrawerContent>

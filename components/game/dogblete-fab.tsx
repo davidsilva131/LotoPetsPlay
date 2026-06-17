@@ -2,30 +2,24 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { usePausableInterval } from '@/lib/hooks/use-pausable-interval';
 import { useDraggable } from '@/lib/hooks/use-draggable';
 import { useDogbletePositionStore } from '@/lib/store/dogblete-position-store';
+import { useDogbletePool } from '@/lib/hooks/use-dogblete-pool';
+import { formatUSD } from '@/lib/utils/currency';
 import { cn } from '@/lib/utils';
 import { DogbleteDrawer } from './dogblete-drawer';
 
 const FAB_SIZE = 56;
 const INITIAL_MARGIN = 16;
 
-interface Props {
-  initialAmount?: number;
-}
-
-export function DogbleteFab({ initialAmount = 150000.0 }: Props) {
-  const [displayAmount, setDisplayAmount] = useState(initialAmount);
+export function DogbleteFab() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const x = useDogbletePositionStore((s) => s.x);
   const y = useDogbletePositionStore((s) => s.y);
   const setPosition = useDogbletePositionStore((s) => s.setPosition);
   const position = { x, y };
 
-  usePausableInterval(() => {
-    setDisplayAmount((prev) => prev + Math.random() * 100);
-  }, 3000);
+  const { displayUsd, lastResetReason } = useDogbletePool();
 
   const { isDragging, handlers } = useDraggable({
     position,
@@ -44,13 +38,11 @@ export function DogbleteFab({ initialAmount = 150000.0 }: Props) {
     }
   }, [position.x, position.y, setPosition]);
 
+  const wasResetRecently = lastResetReason !== null && lastResetReason !== undefined;
+
   return (
     <>
-      <DogbleteDrawer
-        open={isDrawerOpen}
-        onOpenChange={setIsDrawerOpen}
-        displayAmount={displayAmount}
-      />
+      <DogbleteDrawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen} />
 
       <button
         {...handlers}
@@ -64,7 +56,7 @@ export function DogbleteFab({ initialAmount = 150000.0 }: Props) {
           'fixed z-50 rounded-full touch-none select-none',
           'bg-linear-to-br from-yellow-sun via-yellow-400 to-orange-fire',
           'border-2 border-yellow-200 shadow-xl shadow-black/20',
-          'flex items-center justify-center',
+          'flex flex-col items-center justify-center',
           'transition-transform duration-150 ease-out',
           !isDrawerOpen && 'animate-pulse-subtle',
           isDragging && 'scale-95 cursor-grabbing',
@@ -80,14 +72,23 @@ export function DogbleteFab({ initialAmount = 150000.0 }: Props) {
         <Image
           src="/assets/LotoPetsPlay.svg"
           alt="Dogblete"
-          width={36}
-          height={36}
-          className="relative z-10 size-9 object-contain drop-shadow-md"
+          width={28}
+          height={28}
+          className="relative z-10 size-7 object-contain drop-shadow-md"
           priority
         />
 
+        <span className="relative z-10 text-[9px] font-black text-red-passion leading-none drop-shadow-sm">
+          {formatUSD(displayUsd)}
+        </span>
+
         {!isDrawerOpen && (
-          <span className="absolute -top-0.5 -right-0.5 z-20 size-3 rounded-full bg-green-500 shadow-lg shadow-green-500/50 animate-pulse" />
+          <span
+            className={cn(
+              'absolute -top-0.5 -right-0.5 z-20 size-3 rounded-full shadow-lg animate-pulse',
+              wasResetRecently ? 'bg-yellow-300' : 'bg-green-500 shadow-green-500/50',
+            )}
+          />
         )}
       </button>
     </>

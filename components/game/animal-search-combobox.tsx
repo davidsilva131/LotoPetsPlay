@@ -20,6 +20,7 @@ interface AnimalSearchComboboxProps {
   selectedAnimal: { number: string; name: string } | null;
   selectedAnimals?: Map<string, { number: string; name: string }>;
   isMultipleMode?: boolean;
+  dogNumber?: number;
   existingBets: Bet[];
   onSelect: (animal: { number: string; name: string }) => void;
   onToggleMultiple?: (animal: { number: string; name: string }) => void;
@@ -31,11 +32,13 @@ export function AnimalSearchCombobox({
   selectedAnimal,
   selectedAnimals,
   isMultipleMode = false,
+  dogNumber = 27,
   existingBets,
   onSelect,
   onToggleMultiple,
   onRemoveMultiple,
 }: AnimalSearchComboboxProps) {
+  const dogNumberString = String(dogNumber).padStart(2, '0');
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -117,7 +120,7 @@ export function AnimalSearchCombobox({
                   <span className="text-yellow-400 font-semibold">
                     {selectedAnimal.name} ({selectedAnimal.number})
                   </span>
-                  {selectedAnimal.number === '27' && (
+                  {selectedAnimal.number === dogNumberString && (
                     <span className="text-pink-400 text-xs bg-pink-900/40 px-2 py-0.5 rounded">
                       Dogblette 100x
                     </span>
@@ -147,7 +150,7 @@ export function AnimalSearchCombobox({
                 {filteredAnimals.map((animal) => {
                   const existingBet = getExistingBet(animal.number);
                   const hasBet = !!existingBet;
-                  const isDogblette = animal.number === '27';
+                  const isDogblette = animal.number === dogNumberString;
                   const isSelected = isAnimalSelected(animal.number);
 
                   return (

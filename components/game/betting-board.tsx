@@ -10,7 +10,7 @@ import { AnimalSearchCombobox } from './animal-search-combobox';
 import { useMediaQuery } from '@/lib/hooks/use-media-query';
 import { usePlaceMultipleBets } from '@/lib/hooks/use-place-multiple-bets';
 import { showToast } from '@/lib/utils/toast';
-import { formatCurrency, usdToVes, type Currency } from '@/lib/utils/currency';
+import { formatCurrency, usdToVes, vesToUsd, type Currency } from '@/lib/utils/currency';
 import { Switch } from '@/components/ui/switch';
 import Image from 'next/image';
 
@@ -22,6 +22,7 @@ interface BettingBoardProps {
   roundStatus: 'active' | 'finished' | 'pending' | string;
   roundId: string | null;
   gameSettings: GameSettings | null;
+  isDogbleteRound?: boolean;
   userBets: Bet[];
   totalBetInRound: number;
   isLoading: boolean;
@@ -97,6 +98,7 @@ export function BettingBoard({
   roundStatus,
   roundId,
   gameSettings,
+  isDogbleteRound = false,
   userBets,
   totalBetInRound,
   isLoading,
@@ -131,7 +133,11 @@ export function BettingBoard({
   const minBetUSD = gameSettings?.minBetAmount ?? 1;
   const maxBetUSD = gameSettings?.maxBetAmount ?? 500;
   const maxTotalPerRound = gameSettings?.maxTotalBetPerRound ?? 1000;
-  const remainingBudgetUSD = maxTotalPerRound - totalBetInRound;
+  const totalBetInUSD =
+    activeCurrency === 'VES' && exchangeRate
+      ? vesToUsd(totalBetInRound, exchangeRate)
+      : totalBetInRound;
+  const remainingBudgetUSD = maxTotalPerRound - totalBetInUSD;
 
   const minBet =
     activeCurrency === 'VES' && exchangeRate ? usdToVes(minBetUSD, exchangeRate) : minBetUSD;
@@ -142,7 +148,8 @@ export function BettingBoard({
       ? usdToVes(remainingBudgetUSD, exchangeRate)
       : remainingBudgetUSD;
 
-  const isDogblette = selectedAnimal?.number === '27';
+  const dogNumberString = String(gameSettings?.dogNumber ?? 27).padStart(2, '0');
+  const isDogblette = selectedAnimal?.number === dogNumberString;
   const multiplier = isDogblette
     ? (gameSettings?.dogbletteMultiplier ?? 100)
     : (gameSettings?.winMultiplier ?? 50);
@@ -415,6 +422,14 @@ export function BettingBoard({
 
   return (
     <div className="bg-[#0a0a1a] rounded-xl md:rounded-2xl p-3 md:p-6 border border-gray-700">
+      {isDogbleteRound && (
+        <div className="mb-4 p-3 bg-yellow-900/30 border border-yellow-500/50 rounded-lg text-center">
+          <span className="text-yellow-400 font-semibold">
+            🐕 ¡RONDA DOGBLETE! — El premio acumulado se juega esta ronda
+          </span>
+        </div>
+      )}
+
       {!bettingEnabled && (
         <div className="mb-4 p-3 bg-red-900/30 border border-red-500/50 rounded-lg text-center">
           <span className="text-red-400 font-semibold">
@@ -461,6 +476,7 @@ export function BettingBoard({
           selectedAnimal={selectedAnimal}
           selectedAnimals={selectedAnimals}
           isMultipleMode={isMultipleMode}
+          dogNumber={gameSettings?.dogNumber}
           existingBets={userBets}
           onSelect={({ number, name }) => {
             setSelectedAnimal({ number, name });
