@@ -122,6 +122,8 @@ export function makeGameSettings(overrides?: Partial<GameSettings>): GameSetting
     dogbletteMultiplier: 10,
     approximationMultiplier: 3,
     dogNumber: 13,
+    dogbleteDay: 6,
+    dogbleteHour: 20,
     ...overrides,
   };
 }
