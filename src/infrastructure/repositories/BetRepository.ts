@@ -120,7 +120,9 @@ export class BetRepository implements IBetRepository {
         winMultiplier: settings['win_multiplier'] ?? 50,
         dogbletteMultiplier: settings['dogblette_multiplier'] ?? 100,
         approximationMultiplier: settings['approximation_multiplier'] ?? 5,
-        dogNumber: settings['dog_number'] ?? 28,
+        dogNumber: settings['dog_number'] ?? 27,
+        dogbleteDay: settings['dogblete_day'] ?? 6,
+        dogbleteHour: settings['dogblete_hour'] ?? 20,
       };
     } catch {
       return this.getDefaultSettings();
@@ -286,7 +288,9 @@ export class BetRepository implements IBetRepository {
       winMultiplier: 50,
       dogbletteMultiplier: 100,
       approximationMultiplier: 5,
-      dogNumber: 28,
+      dogNumber: 27,
+      dogbleteDay: 6,
+      dogbleteHour: 20,
     };
   }
 }
