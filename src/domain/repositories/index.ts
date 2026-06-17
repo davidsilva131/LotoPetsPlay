@@ -12,4 +12,6 @@ export type { IBalanceSubscriptionPort } from './IBalanceSubscriptionPort';
 export type { IPresencePort } from './IPresencePort';
 export type { IAuthSessionQueryPort } from './IAuthSessionQueryPort';
 export type { IBetSubscriptionPort } from './IBetSubscriptionPort';
+export type { IDogbletePoolRepository } from './IDogbletePoolRepository';
+export type { IDogbleteWinnerRepository } from './IDogbleteWinnerRepository';
 export type { AuthSession, AuthSessionUserMetadata } from '../entities/AuthSession';

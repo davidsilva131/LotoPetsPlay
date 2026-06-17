@@ -7,4 +7,6 @@ export { DocumentType } from './RegisterData';
 export type { ExchangeRate } from './ExchangeRate';
 export type { Bet } from './Bet';
 export type { GameSettings } from './BetSettings';
+export type { DogbletePool } from './DogbletePool';
+export type { DogbleteWinner } from './DogbleteWinner';
 export type { AuthSession, AuthSessionUserMetadata } from './AuthSession';
