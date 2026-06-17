@@ -1,6 +1,7 @@
 ﻿'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { isDogbleteRound } from '@/lib/utils/dogblete';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
@@ -86,6 +87,15 @@ export default function HomePage() {
   const handleCloseWinnerModal = useCallback(() => {
     setShowWinnerModal(false);
   }, []);
+
+  const isDogbleteRoundValue = useMemo(() => {
+    if (!gameSettings) return false;
+    return isDogbleteRound(
+      currentRound?.start_time,
+      gameSettings.dogbleteDay,
+      gameSettings.dogbleteHour,
+    );
+  }, [currentRound?.start_time, gameSettings]);
 
   const handlePlaceBet = useCallback(
     async (animalNumber: string, animalName: string, amount: number) => {
@@ -234,6 +244,7 @@ export default function HomePage() {
               roundStatus={currentRound?.status || 'pending'}
               roundId={currentRound?.id || null}
               gameSettings={gameSettings}
+              isDogbleteRound={isDogbleteRoundValue}
               userBets={userBets}
               totalBetInRound={totalBetInRound}
               isLoading={isPlacingBet}
