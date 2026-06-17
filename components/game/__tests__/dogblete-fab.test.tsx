@@ -7,6 +7,20 @@ import { render } from '@/lib/test/test-utils';
 import { useDogbletePositionStore } from '@/lib/store/dogblete-position-store';
 import { DogbleteFab } from '../dogblete-fab';
 
+vi.mock('@/lib/hooks/use-dogblete-pool', () => ({
+  useDogbletePool: vi.fn().mockReturnValue({
+    poolUsd: 100,
+    poolVes: 5000,
+    displayUsd: 200,
+    displayVes: 10000,
+    nextDogblete: null,
+    lastResetAt: null,
+    lastResetReason: null,
+    isLoading: false,
+    error: null,
+  }),
+}));
+
 vi.mock('@/lib/hooks/use-pausable-interval', () => ({
   usePausableInterval: vi.fn(),
 }));
@@ -64,6 +78,24 @@ describe('DogbleteFab', () => {
     render(<DogbleteFab />);
 
     expect(screen.queryByText(/jackpot/i)).not.toBeInTheDocument();
+  });
+
+  it('muestra monto real del pool en el FAB', () => {
+    render(<DogbleteFab />);
+
+    expect(screen.getByText('$200,00')).toBeInTheDocument();
+  });
+
+  it('no usa intervalo simulado para incrementar monto', async () => {
+    const { usePausableInterval } = await import('@/lib/hooks/use-pausable-interval');
+    render(<DogbleteFab />);
+
+    const calls = vi.mocked(usePausableInterval).mock.calls;
+    const hasRandomIncrement = calls.some(
+      ([callback]) =>
+        callback.toString().includes('Math.random') || callback.toString().includes('random'),
+    );
+    expect(hasRandomIncrement).toBe(false);
   });
 
   it('arrastre cierra el Drawer si esta abierto', async () => {
