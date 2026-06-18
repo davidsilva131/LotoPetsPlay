@@ -1,0 +1,55 @@
+name: 🐛 Bug Report
+description: Report a bug to help us improve the platform
+title: "[Bug] "
+labels: ["bug", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 🐞 What happened?
+      description: Describe the bug clearly
+      placeholder: When I try to place a bet, I get an error...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 📋 Steps to reproduce
+      description: How can we reproduce this?
+      placeholder: |
+        1. Go to /home
+        2. Click on an animal
+        3. Enter amount
+        4. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ✅ Expected behavior
+      description: What should happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 🌐 Environment
+      description: |
+        Examples:
+          - Device: Desktop / Mobile
+          - Browser: Chrome 125
+          - OS: Windows 11
+      placeholder: Device, browser, OS
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 📸 Screenshots / Logs
+      description: If applicable, add screenshots or console logs
+    validations:
+      required: false
