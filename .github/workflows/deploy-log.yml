@@ -2,7 +2,7 @@ name: Deploy Logs
 
 on:
   push:
-    branches: [main, master, production]
+    branches: [DEV, QA, PROD, main, master, production]
 
 permissions:
   contents: read
