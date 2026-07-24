@@ -16,13 +16,20 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-const ADMIN_EMAIL = process.env.ADMIN_SEED_EMAIL || 'admin@lotopetsplay.com';
-const ADMIN_PASSWORD = process.env.ADMIN_SEED_PASSWORD || 'AdminS3cur3!';
+const adminEmail = process.env.ADMIN_SEED_EMAIL;
+const adminPassword = process.env.ADMIN_SEED_PASSWORD;
 
 if (!supabaseUrl || !supabaseServiceRoleKey) {
   console.error(
     'Missing required env vars: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY',
+  );
+  process.exit(1);
+}
+
+if (!adminEmail || !adminPassword) {
+  console.error(
+    'Missing required env vars: ADMIN_SEED_EMAIL, ADMIN_SEED_PASSWORD.\n' +
+      'Set these in .env.local to create the initial admin user.',
   );
   process.exit(1);
 }
@@ -33,7 +40,7 @@ const supabase = createClient(supabaseUrl, supabaseServiceRoleKey, {
 
 async function seedAdmin() {
   console.log('Seeding admin user...');
-  console.log(`  Email: ${ADMIN_EMAIL}`);
+  console.log(`  Email: ${adminEmail}`);
 
   // 1. Check if user already exists
   const { data: existingUsers, error: listError } =
@@ -45,7 +52,7 @@ async function seedAdmin() {
   }
 
   const existingAdmin = existingUsers.users.find(
-    (u) => u.email === ADMIN_EMAIL,
+    (u) => u.email === adminEmail,
   );
 
   if (existingAdmin) {
@@ -85,8 +92,8 @@ async function seedAdmin() {
   // 2. Create the admin user via Admin API
   const { data: authData, error: createError } =
     await supabase.auth.admin.createUser({
-      email: ADMIN_EMAIL,
-      password: ADMIN_PASSWORD,
+      email: adminEmail,
+      password: adminPassword,
       email_confirm: true,
       user_metadata: {
         first_name: 'Admin',
@@ -152,4 +159,7 @@ async function seedAdmin() {
   console.log('  4. Set up TOTP MFA on first login');
 }
 
-seedAdmin();
+seedAdmin().catch((err: unknown) => {
+  console.error('Seed failed:', err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});
