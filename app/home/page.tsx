@@ -108,8 +108,11 @@ export default function HomePage() {
     pendingWinnerRef.current = addPendingWinner;
   }, []);
 
+  const didRedirectRef = useRef(false);
+
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isLoading && !isAuthenticated && !didRedirectRef.current) {
+      didRedirectRef.current = true;
       router.replace('/');
     }
   }, [isLoading, isAuthenticated, router]);
