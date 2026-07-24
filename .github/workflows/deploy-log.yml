@@ -1,0 +1,118 @@
+name: Deploy Logs
+
+on:
+  push:
+    branches: [main, master, production]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-log:
+    name: Notify Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate deploy log
+        id: log
+        run: |
+          # Get commit info
+          COMMIT_COUNT=$(git rev-list HEAD..origin/main --count 2>/dev/null || echo "1")
+          LATEST_COMMIT=$(git log -1 --pretty=format:'%h')
+          COMMIT_MSG=$(git log -1 --pretty=format:'%s')
+          BRANCH="${{ github.ref_name }}"
+          AUTHOR=$(git log -1 --pretty=format:'%an')
+          CHANGED_FILES=$(git diff HEAD~1..HEAD --name-only 2>/dev/null | head -20 | tr '\n' ', ' | sed 's/,$//')
+          ALL_MSGS=$(git log -1 --pretty=format:'%b' 2>/dev/null || echo "")
+
+          # Technical summary
+          TECH_SUMMARY="**Branch:** \`${BRANCH}\`
+          **Commit:** \`${LATEST_COMMIT}\` by ${AUTHOR}
+          **Mensaje:** ${COMMIT_MSG}
+          **Archivos modificados:** ${CHANGED_FILES:-N/A}"
+
+          # Non-technical summary (try to extract from commit body or use default)
+          if [ -n "$ALL_MSGS" ]; then
+            NON_TECH="${ALL_MSGS}"
+          else
+            NON_TECH="Se realizó un despliegue a producción con las siguientes actualizaciones: ${COMMIT_MSG}"
+          fi
+
+          # Escape for JSON
+          TECH_SUMMARY=$(echo "$TECH_SUMMARY" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read()))')
+          NON_TECH=$(echo "$NON_TECH" | python3 -c 'import sys,json; print(json.dumps(sys.stdin.read()))')
+
+          echo "tech_summary=${TECH_SUMMARY}" >> $GITHUB_OUTPUT
+          echo "non_tech=${NON_TECH}" >> $GITHUB_OUTPUT
+          echo "branch=${BRANCH}" >> $GITHUB_OUTPUT
+          echo "commit=${LATEST_COMMIT}" >> $GITHUB_OUTPUT
+          echo "author=${AUTHOR}" >> $GITHUB_OUTPUT
+          echo "commit_msg=${COMMIT_MSG}" >> $GITHUB_OUTPUT
+
+      - name: Send to Discord
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
+          TECH_SUMMARY: ${{ steps.log.outputs.tech_summary }}
+          NON_TECH: ${{ steps.log.outputs.non_tech }}
+          BRANCH: ${{ steps.log.outputs.branch }}
+          COMMIT: ${{ steps.log.outputs.commit }}
+          AUTHOR: ${{ steps.log.outputs.author }}
+          COMMIT_MSG: ${{ steps.log.outputs.commit_msg }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          COMMIT_URL: ${{ github.server_url }}/${{ github.repository }}/commit/${{ steps.log.outputs.commit }}
+        run: |
+          python3 -c "
+          import os, json, urllib.request
+
+          tech = json.loads(os.environ['TECH_SUMMARY'])
+          non_tech = json.loads(os.environ['NON_TECH'])
+          branch = os.environ['BRANCH']
+          commit = os.environ['COMMIT']
+          author = os.environ['AUTHOR']
+          msg = os.environ['COMMIT_MSG']
+          repo_url = os.environ['REPO_URL']
+          commit_url = os.environ['COMMIT_URL']
+
+          embed = {
+              'title': f'🚀 Deploy a Producción — {branch}',
+              'color': 0x57F287,
+              'fields': [
+                  {
+                      'name': '🔧 Resumen Técnico',
+                      'value': tech,
+                      'inline': False
+                  },
+                  {
+                      'name': '📢 Qué hay de nuevo',
+                      'value': non_tech,
+                      'inline': False
+                  },
+                  {
+                      'name': '📊 Detalles',
+                      'value': f'**Autor:** {author}\n**Commit:** [{commit}]({commit_url})\n**Repositorio:** [{repo_url}]({repo_url})',
+                      'inline': False
+                  }
+              ],
+              'footer': {'text': f'LotoPetsPlay — {branch} branch'},
+              'timestamp': '${{ github.event.head_commit.timestamp }}'
+          }
+
+          payload = {
+              'content': None,
+              'embeds': [embed],
+              'username': 'Deploy Bot',
+              'avatar_url': 'https://cdn-icons-png.flaticon.com/512/1164/1164856.png'
+          }
+
+          data = json.dumps(payload).encode('utf-8')
+          req = urllib.request.Request(
+              os.environ['WEBHOOK_URL'],
+              data=data,
+              headers={'Content-Type': 'application/json'}
+          )
+          urllib.request.urlopen(req)
+          print('Deploy log enviado a Discord ✅')
+          "

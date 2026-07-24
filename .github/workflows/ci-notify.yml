@@ -1,0 +1,79 @@
+name: CI Status
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    name: Notify CI Status
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion != 'skipped' }}
+    steps:
+      - name: Send CI Status to Discord
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_CI_WEBHOOK }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          python3 -c "
+          import os, json, urllib.request
+
+          conclusion = os.environ['CONCLUSION']
+          repo = os.environ['REPO']
+          run_id = os.environ['RUN_ID']
+          branch = os.environ['BRANCH']
+          run_url = os.environ['RUN_URL']
+
+          if conclusion == 'success':
+              color = 0x57F287
+              icon = '✅'
+              status = 'Exitoso'
+          elif conclusion == 'failure':
+              color = 0xED4245
+              icon = '❌'
+              status = 'Fallido'
+          elif conclusion == 'cancelled':
+              color = 0xFFA500
+              icon = '⚠️'
+              status = 'Cancelado'
+          else:
+              color = 0x99AAB5
+              icon = '⏹️'
+              status = conclusion
+
+          embed = {
+              'title': f'{icon} CI Pipeline — {status}',
+              'color': color,
+              'fields': [
+                  {
+                      'name': '📋 Detalles',
+                      'value': f'**Repositorio:** {repo}\n**Branch:** \`{branch}\`\n**Resultado:** {status}\n**Run ID:** {run_id}',
+                      'inline': False
+                  }
+              ],
+              'footer': {'text': 'LotoPetsPlay — CI Pipeline'}
+          }
+
+          payload = {
+              'content': f'[Ver resultado del pipeline]({run_url})',
+              'embeds': [embed],
+              'username': 'CI Bot'
+          }
+
+          data = json.dumps(payload).encode('utf-8')
+          req = urllib.request.Request(
+              os.environ['WEBHOOK_URL'],
+              data=data,
+              headers={'Content-Type': 'application/json'}
+          )
+          urllib.request.urlopen(req)
+          print(f'CI status ({status}) enviado a Discord ✅')
+          "
