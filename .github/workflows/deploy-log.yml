@@ -35,7 +35,7 @@ jobs:
           author = os.environ.get("AUTHOR", "unknown")
           sha = os.environ.get("COMMIT_SHA", "")
           commit_url = os.environ.get("COMMIT_URL", "")
-          repo_url = os.environ.get("REPO_URL", "").split("/")[0] + "//" + os.environ.get("REPO_URL", "").split("/")[2] + "/" + os.environ.get("GITHUB_REPOSITORY", "")
+          repo_url = "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "F1shing-Bugs/LotoPetsPlay")
 
           # Get changed files
           try:
