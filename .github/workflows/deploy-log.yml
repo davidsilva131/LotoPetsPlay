@@ -30,15 +30,6 @@ jobs:
           echo "sha=$SHA" >> $GITHUB_OUTPUT
           echo "changed=$CHANGED" >> $GITHUB_OUTPUT
 
-      - name: Debug webhook URL
-        run: |
-          echo "Webhook URL length: ${#WEBHOOK_URL}"
-          echo "Starts with https: $(echo $WEBHOOK_URL | grep -c '^https://')"
-          echo "Contains /api/webhooks/: $(echo $WEBHOOK_URL | grep -c '/api/webhooks/')"
-          echo "URL prefix (first 50 chars): ${WEBHOOK_URL:0:50}***"
-        env:
-          WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
-
       - name: Send simple test message
         env:
           WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
