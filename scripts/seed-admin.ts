@@ -7,10 +7,14 @@
  * Requirements:
  *   - NEXT_PUBLIC_SUPABASE_URL in .env.local
  *   - SUPABASE_SERVICE_ROLE_KEY in .env.local
- *   - ADMIN_SEED_EMAIL, ADMIN_SEED_PASSWORD in .env.local (or defaults)
+ *   - ADMIN_SEED_EMAIL, ADMIN_SEED_PASSWORD in .env.local
  *
  * Idempotent: skips if admin user already exists.
+ *
+ * eslint-disable no-console — This is a CLI script; console output is intentional.
  */
+
+/* eslint-disable no-console */
 
 import { createClient } from '@supabase/supabase-js';
 

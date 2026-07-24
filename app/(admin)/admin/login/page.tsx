@@ -36,7 +36,6 @@ export default function AdminLoginPage() {
     register: registerCredentials,
     handleSubmit: handleCredentialsSubmit,
     formState: { errors: credentialsErrors },
-    reset: resetCredentials,
   } = useForm<AdminLoginFormData>({
     resolver: zodResolver(adminLoginSchema),
     mode: 'onBlur',
@@ -74,7 +73,6 @@ export default function AdminLoginPage() {
         return;
       }
 
-      // Verify captcha server-side
       const captchaResponse = await fetch('/api/admin/captcha-verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -107,7 +105,6 @@ export default function AdminLoginPage() {
       }
 
       if (authData.session) {
-        // Check if user has admin role
         const { data: profile, error: profileError } = await supabase
           .from('profiles')
           .select('role')
@@ -121,18 +118,15 @@ export default function AdminLoginPage() {
           return;
         }
 
-        // List enrolled MFA factors
         const { data: mfaData, error: mfaListError } = await supabase.auth.mfa.listFactors();
 
         if (mfaListError || !mfaData?.totp || mfaData.totp.length === 0) {
-          // No MFA factors enrolled — redirect to enrollment
           setAuthenticated(authData.session.user.id, authData.session.user.email ?? '');
           await startEnrollment(data.email, data.password);
           setIsLoading(false);
           return;
         }
 
-        // Has TOTP factors — challenge the first one
         const firstFactor = mfaData.totp[0];
 
         const { data: challengeData, error: challengeError } = await supabase.auth.mfa.challenge({
@@ -145,7 +139,6 @@ export default function AdminLoginPage() {
           return;
         }
 
-        // Store challenge info for step 2
         setMfaChallenge(challengeData.id, firstFactor.id);
         showToast.info('Se requiere verificación 2FA', 'Ingresa tu código de autenticador');
         setStep('totp');
@@ -161,7 +154,6 @@ export default function AdminLoginPage() {
     try {
       const supabase = createClient();
 
-      // Sign in to get session for enrollment
       const { data: signInData, error: signInError } =
         await supabase.auth.signInWithPassword({
           email,
@@ -173,7 +165,6 @@ export default function AdminLoginPage() {
         return;
       }
 
-      // Enroll TOTP factor
       const { data: enrollData, error: enrollError } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
       });
@@ -203,7 +194,6 @@ export default function AdminLoginPage() {
     try {
       const supabase = createClient();
 
-      // Challenge the factor
       const { data: challengeData, error: challengeError } =
         await supabase.auth.mfa.challenge({
           factorId: enrollmentFactorId,
@@ -215,7 +205,6 @@ export default function AdminLoginPage() {
         return;
       }
 
-      // Verify the code
       const { data: verifyData, error: verifyError } = await supabase.auth.mfa.verify({
         challengeId: challengeData.id,
         factorId: enrollmentFactorId,
@@ -297,7 +286,7 @@ export default function AdminLoginPage() {
             Ingresa el código de 6 dígitos de tu aplicación autenticadora
           </p>
 
-          <form onSubmit={handleTotpSubmit(handleVerifyEnrollment)} className="space-y-6">
+          <form onSubmit={handleTotpSubmit(handleTotpVerify)} className="space-y-6">
             <Input
               {...registerTotp('code')}
               label="Código TOTP"
@@ -409,11 +398,9 @@ export default function AdminLoginPage() {
     );
   }
 
-  // Default: credentials step
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-4">
       <div className="w-full max-w-md">
-        {/* Admin branding */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-violet-600 to-blue-600 rounded-2xl mb-4 shadow-lg shadow-violet-600/30">
             <Shield className="w-8 h-8 text-white" />
@@ -446,7 +433,6 @@ export default function AdminLoginPage() {
               autoComplete="current-password"
             />
 
-            {/* Cloudflare Turnstile */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-300">Verificación de seguridad</label>
               {TURNSTILE_SITEKEY ? (
@@ -496,7 +482,6 @@ export default function AdminLoginPage() {
           </form>
         </div>
 
-        {/* Security notice */}
         <div className="mt-6 text-center">
           <p className="text-xs text-slate-500 flex items-center justify-center gap-1">
             <Lock className="w-3 h-3" />
