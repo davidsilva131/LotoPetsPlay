@@ -16,65 +16,66 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Send to Discord
+      - name: Gather info
+        id: info
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          AUTHOR="${{ github.event.head_commit.author.name || github.actor }}"
+          MSG="${{ github.event.head_commit.message }}"
+          SHA="${{ github.event.head_commit.id }}"
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | head -20 | tr '\n' ', ' | sed 's/,$//' || echo "N/A")
+          echo "branch=$BRANCH" >> $GITHUB_OUTPUT
+          echo "author=$AUTHOR" >> $GITHUB_OUTPUT
+          echo "msg=$MSG" >> $GITHUB_OUTPUT
+          echo "sha=$SHA" >> $GITHUB_OUTPUT
+          echo "changed=$CHANGED" >> $GITHUB_OUTPUT
+
+      - name: Debug webhook URL
+        run: |
+          echo "Webhook URL length: ${#WEBHOOK_URL}"
+          echo "Starts with https: $(echo $WEBHOOK_URL | grep -c '^https://')"
+          echo "Contains /api/webhooks/: $(echo $WEBHOOK_URL | grep -c '/api/webhooks/')"
+          echo "URL prefix (first 50 chars): ${WEBHOOK_URL:0:50}***"
         env:
           WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
-          BRANCH: ${{ github.ref_name }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-          AUTHOR: ${{ github.event.head_commit.author.name }}
-          COMMIT_SHA: ${{ github.event.head_commit.id }}
-          COMMIT_URL: ${{ github.event.head_commit.url }}
-          REPO_URL: ${{ github.event.head_commit.tree_id }}
-          CHANGED_FILES: ${{ toJson(github.event.head_commit.added) }}
+
+      - name: Send simple test message
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
         run: |
-          python3 << 'PYEOF'
-          import os, json, urllib.request, subprocess
+          RESPONSE=$(curl -s -w "\nHTTP_CODE:%{http_code}" -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d '{"content":"✅ Test: Deploy Logs funciona"}')
+          echo "$RESPONSE"
 
-          branch = os.environ.get("BRANCH", "unknown")
-          msg = os.environ.get("COMMIT_MSG", "")
-          author = os.environ.get("AUTHOR", "unknown")
-          sha = os.environ.get("COMMIT_SHA", "")
-          commit_url = os.environ.get("COMMIT_URL", "")
-          repo_url = "https://github.com/" + os.environ.get("GITHUB_REPOSITORY", "F1shing-Bugs/LotoPetsPlay")
+      - name: Send deploy embed
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
+          BRANCH: ${{ steps.info.outputs.branch }}
+          AUTHOR: ${{ steps.info.outputs.author }}
+          MSG: ${{ steps.info.outputs.msg }}
+          SHA: ${{ steps.info.outputs.sha }}
+          CHANGED: ${{ steps.info.outputs.changed }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Strip conventional commit prefix for non-tech message
+          CLEAN_MSG="$MSG"
+          for prefix in "feat: " "fix: " "chore: " "docs: " "style: " "refactor: " "test: " "ci: " "perf: " "revert: "; do
+            case "$MSG" in
+              ${prefix}*) CLEAN_MSG="${MSG#$prefix}" ;;
+            esac
+          done
 
-          # Get changed files
-          try:
-            result = subprocess.run(
-              ["git", "diff", "--name-only", "HEAD~1", "HEAD"],
-              capture_output=True, text=True, timeout=10
-            )
-            changed = result.stdout.strip().replace("\n", ", ") or "N/A"
-          except:
-            changed = "N/A"
+          NON_TECH="Se actualizó LotoPetsPlay: ${CLEAN_MSG}"
+          TECH="**Branch:** \`${BRANCH}\`
+          **Commit:** \`${SHA}\` por ${AUTHOR}
+          **Mensaje:** ${MSG}
+          **Archivos:** ${CHANGED}"
 
-          # Build non-tech description
-          # Remove conventional commit prefix for readability
-          clean_msg = msg
-          for prefix in ["feat:", "fix:", "chore:", "docs:", "style:", "refactor:", "test:", "ci:", "perf:", "revert:"]:
-            if msg.lower().startswith(prefix):
-              clean_msg = msg[len(prefix):].strip()
-              break
+          ESCAPED_TECH=$(echo "$TECH" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read()))")
+          ESCAPED_NONTECH=$(echo "$NON_TECH" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read()))")
 
-          non_tech = f"Se actualizó LotoPetsPlay con: {clean_msg}"
-
-          tech = f"**Branch:** `{branch}`\n**Commit:** [`{sha[:7]}`]({commit_url}) por {author}\n**Mensaje:** {msg}\n**Archivos cambiados:** {changed}"
-
-          payload = {
-            "embeds": [{
-              "title": f"🚀 Deploy a {branch}",
-              "color": 5763719,
-              "fields": [
-                {"name": "🔧 Resumen Técnico", "value": tech, "inline": False},
-                {"name": "📢 Qué hay de nuevo", "value": non_tech, "inline": False}
-              ],
-              "footer": {"text": f"LotoPetsPlay — {branch} branch"}
-            }],
-            "username": "Deploy Bot"
-          }
-
-          url = os.environ["WEBHOOK_URL"]
-          data = json.dumps(payload).encode("utf-8")
-          req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-          resp = urllib.request.urlopen(req)
-          print(f"OK — status {resp.status}")
-          PYEOF
+          RESPONSE=$(curl -s -w "\nHTTP_CODE:%{http_code}" -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"username\":\"Deploy Bot\",\"embeds\":[{\"title\":\"🚀 Deploy a ${BRANCH}\",\"color\":5763719,\"fields\":[{\"name\":\"🔧 Resumen Técnico\",\"value\":${ESCAPED_TECH},\"inline\":false},{\"name\":\"📢 Qué hay de nuevo\",\"value\":${ESCAPED_NONTECH},\"inline\":false}],\"footer\":{\"text\":\"LotoPetsPlay — ${BRANCH} branch\"}}]}")
+          echo "$RESPONSE"
