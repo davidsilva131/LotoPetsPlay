@@ -7,6 +7,12 @@ const PROTECTED_PAGE_ROUTES = ['/home', '/profile', '/recharge'];
 
 const PROTECTED_API_ROUTES = ['/api/bets', '/api/payu/create-payment'];
 
+/** Rutas de admin que requieren sesión + rol admin. */
+const ADMIN_ROUTES = ['/admin'];
+
+/** Rutas públicas dentro del grupo /admin (no requieren auth). */
+const ADMIN_PUBLIC_ROUTES = ['/admin/login'];
+
 const CSP_HEADER = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.supabase.co https://*.payulatam.com https://*.google-analytics.com https://*.googletagmanager.com https://connect.facebook.net",
@@ -55,7 +61,23 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isProtected = isProtectedPage(pathname) || isProtectedApi(pathname);
+
+  // Admin public routes — allow without auth check
+  const isAdminPublicRoute = ADMIN_PUBLIC_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+
+  if (isAdminPublicRoute) {
+    return applySecurityHeaders(NextResponse.next({ request: { headers: request.headers } }));
+  }
+
+  // Admin protected routes — require session + admin role
+  const isAdminRoute = ADMIN_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+
+  const isProtected =
+    isProtectedPage(pathname) || isProtectedApi(pathname) || isAdminRoute;
 
   if (!isProtected) {
     return applySecurityHeaders(NextResponse.next({ request: { headers: request.headers } }));
@@ -111,8 +133,26 @@ export async function proxy(request: NextRequest) {
         NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 }),
       );
     }
+    if (isAdminRoute) {
+      const loginUrl = new URL('/admin/login', request.url);
+      return applySecurityHeaders(NextResponse.redirect(loginUrl));
+    }
     const redirectUrl = new URL('/', request.url);
     return applySecurityHeaders(NextResponse.redirect(redirectUrl));
+  }
+
+  // Admin routes: verify role
+  if (isAdminRoute) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single();
+
+    if (profile?.role !== 'admin') {
+      const loginUrl = new URL('/admin/login', request.url);
+      return applySecurityHeaders(NextResponse.redirect(loginUrl));
+    }
   }
 
   return applySecurityHeaders(supabaseResponse);

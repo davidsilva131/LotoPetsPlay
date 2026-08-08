@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { StructuredData } from '@/components/seo/structured-data';
@@ -16,8 +16,11 @@ export function HomeContent() {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useAuthStore();
 
+  const didRedirectRef = useRef(false);
+
   useEffect(() => {
-    if (!isLoading && isAuthenticated) {
+    if (!isLoading && isAuthenticated && !didRedirectRef.current) {
+      didRedirectRef.current = true;
       router.replace('/home');
     }
   }, [isAuthenticated, isLoading, router]);

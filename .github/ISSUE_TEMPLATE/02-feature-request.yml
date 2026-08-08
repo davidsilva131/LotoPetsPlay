@@ -1,0 +1,54 @@
+name: ✨ Feature Request
+description: Suggest a new feature or improvement
+title: "[Feature] "
+labels: ["enhancement", "status:ready"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Please describe it clearly.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 🎯 Problem / Motivation
+      description: What problem does this solve? Why is this needed?
+      placeholder: Users currently cannot...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: 💡 Proposed Solution
+      description: How should this work?
+      placeholder: Add a button that...
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 🔄 Alternatives considered
+      description: Other approaches you've thought about
+    validations:
+      required: false
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 📂 Scope
+      description: Which area does this affect?
+      options:
+        - Payments (PayU, Binance, PagoMóvil)
+        - Game (Roulette, Betting, Rounds)
+        - Auth & Users
+        - Admin Panel
+        - UI / UX
+        - Infrastructure / DevOps
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 📎 Additional context
+      description: Links, references, screenshots
+    validations:
+      required: false

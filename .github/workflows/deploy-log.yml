@@ -1,0 +1,73 @@
+name: Deploy Logs
+
+on:
+  push:
+    branches: [DEV, QA, PROD, main, master, production]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-log:
+    name: Notify Deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gather info
+        id: info
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          AUTHOR="${{ github.event.head_commit.author.name || github.actor }}"
+          MSG="${{ github.event.head_commit.message }}"
+          SHA="${{ github.event.head_commit.id }}"
+          CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | head -20 | tr '\n' ', ' | sed 's/,$//' || echo "N/A")
+          MSG="${MSG%%$'\n'*}"  # ponytail: GITHUB_OUTPUT rechaza valores multi-línea
+          echo "branch=$BRANCH" >> $GITHUB_OUTPUT
+          echo "author=$AUTHOR" >> $GITHUB_OUTPUT
+          echo "msg=$MSG" >> $GITHUB_OUTPUT
+          echo "sha=$SHA" >> $GITHUB_OUTPUT
+          echo "changed=$CHANGED" >> $GITHUB_OUTPUT
+
+      - name: Send simple test message
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
+        run: |
+          RESPONSE=$(curl -s -w "\nHTTP_CODE:%{http_code}" -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d '{"content":"✅ Test: Deploy Logs funciona"}')
+          echo "$RESPONSE"
+
+      - name: Send deploy embed
+        env:
+          WEBHOOK_URL: ${{ secrets.DISCORD_DEPLOY_WEBHOOK }}
+          BRANCH: ${{ steps.info.outputs.branch }}
+          AUTHOR: ${{ steps.info.outputs.author }}
+          MSG: ${{ steps.info.outputs.msg }}
+          SHA: ${{ steps.info.outputs.sha }}
+          CHANGED: ${{ steps.info.outputs.changed }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Strip conventional commit prefix for non-tech message
+          CLEAN_MSG="$MSG"
+          for prefix in "feat: " "fix: " "chore: " "docs: " "style: " "refactor: " "test: " "ci: " "perf: " "revert: "; do
+            case "$MSG" in
+              ${prefix}*) CLEAN_MSG="${MSG#$prefix}" ;;
+            esac
+          done
+
+          NON_TECH="Se actualizó LotoPetsPlay: ${CLEAN_MSG}"
+          TECH="**Branch:** \`${BRANCH}\`
+          **Commit:** \`${SHA}\` por ${AUTHOR}
+          **Mensaje:** ${MSG}
+          **Archivos:** ${CHANGED}"
+
+          ESCAPED_TECH=$(echo "$TECH" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read()))")
+          ESCAPED_NONTECH=$(echo "$NON_TECH" | python3 -c "import sys,json; print(json.dumps(sys.stdin.read()))")
+
+          RESPONSE=$(curl -s -w "\nHTTP_CODE:%{http_code}" -X POST "$WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d "{\"username\":\"Deploy Bot\",\"embeds\":[{\"title\":\"🚀 Deploy a ${BRANCH}\",\"color\":5763719,\"fields\":[{\"name\":\"🔧 Resumen Técnico\",\"value\":${ESCAPED_TECH},\"inline\":false},{\"name\":\"📢 Qué hay de nuevo\",\"value\":${ESCAPED_NONTECH},\"inline\":false}],\"footer\":{\"text\":\"LotoPetsPlay — ${BRANCH} branch\"}}]}")
+          echo "$RESPONSE"
