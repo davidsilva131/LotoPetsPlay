@@ -24,6 +24,7 @@ jobs:
           MSG="${{ github.event.head_commit.message }}"
           SHA="${{ github.event.head_commit.id }}"
           CHANGED=$(git diff --name-only HEAD~1 HEAD 2>/dev/null | head -20 | tr '\n' ', ' | sed 's/,$//' || echo "N/A")
+          MSG="${MSG%%$'\n'*}"  # ponytail: GITHUB_OUTPUT rechaza valores multi-línea
           echo "branch=$BRANCH" >> $GITHUB_OUTPUT
           echo "author=$AUTHOR" >> $GITHUB_OUTPUT
           echo "msg=$MSG" >> $GITHUB_OUTPUT
