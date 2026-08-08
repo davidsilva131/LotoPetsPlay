@@ -78,6 +78,69 @@ CREATE TYPE "public"."staff_role" AS ENUM (
 ALTER TYPE "public"."staff_role" OWNER TO "postgres";
 
 
+CREATE OR REPLACE FUNCTION "public"."_b32_decode"("p_input" "text") RETURNS "bytea"
+    LANGUAGE "plpgsql" IMMUTABLE
+    AS $$
+DECLARE
+  v_alphabet text := 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  v_clean text;
+  v_bits text := '';
+  v_bytes bytea := '';
+  v_i int;
+  v_pos int;
+BEGIN
+  v_clean := upper(regexp_replace(coalesce(p_input, ''), '[^A-Za-z2-7]', '', 'g'));
+  IF v_clean = '' THEN
+    RETURN v_bytes;
+  END IF;
+  FOR v_i IN 1..length(v_clean) LOOP
+    v_pos := strpos(v_alphabet, substr(v_clean, v_i, 1)) - 1;
+    v_bits := v_bits || lpad(v_pos::text, 5, '0');
+  END LOOP;
+  FOR v_i IN 1..length(v_bits) BY 8 LOOP
+    IF v_i + 7 <= length(v_bits) THEN
+      v_bytes := v_bytes || decode(substr(v_bits, v_i, 8), 'hex');
+    END IF;
+  END LOOP;
+  RETURN v_bytes;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."_b32_decode"("p_input" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."_totp"("p_secret_base32" "text", "p_at_time" bigint) RETURNS integer
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO 'public', 'extensions'
+    AS $$
+DECLARE
+  v_secret bytea;
+  v_counter bytea;
+  v_hmac bytea;
+  v_offset int;
+  v_code bigint;
+BEGIN
+  v_secret := public._b32_decode(p_secret_base32);
+  IF length(v_secret) = 0 THEN
+    RETURN -1;
+  END IF;
+  v_counter := decode(lpad(to_hex((p_at_time / 30)::bigint), 16, '0'), 'hex');
+  v_hmac := hmac(v_counter, v_secret, 'sha1');
+  v_offset := get_byte(v_hmac, 19) & 15;
+  v_code := ((get_byte(v_hmac, v_offset) & 127)::bigint * 16777216
+          + get_byte(v_hmac, v_offset + 1)::bigint * 65536
+          + get_byte(v_hmac, v_offset + 2)::bigint * 256
+          + get_byte(v_hmac, v_offset + 3)::bigint)
+          % 1000000;
+  RETURN v_code::int;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."_totp"("p_secret_base32" "text", "p_at_time" bigint) OWNER TO "postgres";
+
+
 CREATE OR REPLACE FUNCTION "public"."add_balance"("user_uuid" "uuid", "amount" numeric) RETURNS numeric
     LANGUAGE "plpgsql" SECURITY DEFINER
     AS $$
@@ -111,7 +174,7 @@ BEGIN
   -- Fecha de corte (todo lo anterior a esta fecha se archiva)
   v_cutoff_date := NOW() - (p_days_to_keep || ' days')::INTERVAL;
 
-  -- Obtener rondas a archivar (finalizadas y fuera del período de retención)
+  -- Obtener rondas a archivar (finalizadas y fuera del per├¡odo de retenci├│n)
   SELECT ARRAY_AGG(id ORDER BY start_time)
   INTO v_round_ids
   FROM (
@@ -216,7 +279,7 @@ BEGIN
   DELETE FROM public.balance_transactions
   WHERE reference_id IN (SELECT id FROM public.bets WHERE round_id = ANY(v_round_ids));
 
-  -- Eliminar estadísticas de ronda
+  -- Eliminar estad├¡sticas de ronda
   DELETE FROM public.round_bet_stats WHERE round_id = ANY(v_round_ids);
 
   -- Eliminar apuestas
@@ -273,8 +336,8 @@ $$;
 ALTER FUNCTION "public"."archive_old_game_data"("p_days_to_keep" integer, "p_batch_size" integer) OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."archive_old_game_data"("p_days_to_keep" integer, "p_batch_size" integer) IS 'Archiva rondas finalizadas más antiguas que X días. 
-   Parámetros: p_days_to_keep (default 7), p_batch_size (default 100)';
+COMMENT ON FUNCTION "public"."archive_old_game_data"("p_days_to_keep" integer, "p_batch_size" integer) IS 'Archiva rondas finalizadas m├ís antiguas que X d├¡as. 
+   Par├ímetros: p_days_to_keep (default 7), p_batch_size (default 100)';
 
 
 
@@ -292,7 +355,7 @@ DECLARE
 BEGIN
   -- seq incremental por chain
   SELECT COALESCE(MAX(seq), 0) + 1 INTO v_seq FROM audit_logs WHERE chain_id = p_chain_id;
-  -- prev_hash de la �ltima row de la cadena
+  -- prev_hash de la ´┐¢ltima row de la cadena
   SELECT hash INTO v_prev_hash FROM audit_logs WHERE chain_id = p_chain_id ORDER BY seq DESC LIMIT 1;
 
   -- Actor actual
@@ -374,7 +437,7 @@ BEGIN
         v_dogblette_multiplier := COALESCE(v_dogblette_multiplier, 100);
         v_approximation_multiplier := COALESCE(v_approximation_multiplier, 5);
         
-        -- Generar número ganador
+        -- Generar n├║mero ganador
         v_winning_number := LPAD(FLOOR(RANDOM() * 80)::TEXT, 2, '0');
         
         -- Buscar nombre del animal ganador
@@ -383,13 +446,13 @@ BEGIN
             SELECT '00' as number, 'Ballena' as name UNION ALL
             SELECT '01', 'Carnero' UNION ALL
             SELECT '02', 'Toro' UNION ALL
-            SELECT '03', 'Ciempiés' UNION ALL
-            SELECT '04', 'Alacrán' UNION ALL
-            SELECT '05', 'León' UNION ALL
+            SELECT '03', 'Ciempi├®s' UNION ALL
+            SELECT '04', 'Alacr├ín' UNION ALL
+            SELECT '05', 'Le├│n' UNION ALL
             SELECT '06', 'Rana' UNION ALL
             SELECT '07', 'Perico' UNION ALL
-            SELECT '08', 'Ratón' UNION ALL
-            SELECT '09', 'Águila' UNION ALL
+            SELECT '08', 'Rat├│n' UNION ALL
+            SELECT '09', '├üguila' UNION ALL
             SELECT '10', 'Tigre' UNION ALL
             SELECT '11', 'Gato' UNION ALL
             SELECT '12', 'Caballo' UNION ALL
@@ -410,7 +473,7 @@ BEGIN
             SELECT '27', 'Perro' UNION ALL
             SELECT '28', 'Zamuro' UNION ALL
             SELECT '29', 'Elefante' UNION ALL
-            SELECT '30', 'Caimán' UNION ALL
+            SELECT '30', 'Caim├ín' UNION ALL
             SELECT '31', 'Lapa' UNION ALL
             SELECT '32', 'Ardilla' UNION ALL
             SELECT '33', 'Pescado' UNION ALL
@@ -418,34 +481,34 @@ BEGIN
             SELECT '35', 'Jirafa' UNION ALL
             SELECT '36', 'Cascabel' UNION ALL
             SELECT '37', 'Morrocoy' UNION ALL
-            SELECT '38', 'Búfalo' UNION ALL
+            SELECT '38', 'B├║falo' UNION ALL
             SELECT '39', 'Lechuza' UNION ALL
             SELECT '40', 'Avispa' UNION ALL
             SELECT '41', 'Canguro' UNION ALL
-            SELECT '42', 'Tucán' UNION ALL
+            SELECT '42', 'Tuc├ín' UNION ALL
             SELECT '43', 'Mariposa' UNION ALL
-            SELECT '44', 'Chigüire' UNION ALL
+            SELECT '44', 'Chig├╝ire' UNION ALL
             SELECT '45', 'Garza' UNION ALL
             SELECT '46', 'Puma' UNION ALL
             SELECT '47', 'Pavo Real' UNION ALL
-            SELECT '48', 'Puerco Espín' UNION ALL
+            SELECT '48', 'Puerco Esp├¡n' UNION ALL
             SELECT '49', 'Pereza' UNION ALL
             SELECT '50', 'Canario' UNION ALL
-            SELECT '51', 'Pelícano' UNION ALL
+            SELECT '51', 'Pel├¡cano' UNION ALL
             SELECT '52', 'Pulpo' UNION ALL
             SELECT '53', 'Caracol' UNION ALL
             SELECT '54', 'Grillo' UNION ALL
             SELECT '55', 'Oso Hormiguero' UNION ALL
-            SELECT '56', 'Tiburón' UNION ALL
+            SELECT '56', 'Tibur├│n' UNION ALL
             SELECT '57', 'Payo' UNION ALL
             SELECT '58', 'Hormiga' UNION ALL
             SELECT '59', 'Pantera' UNION ALL
-            SELECT '60', 'Camaleón' UNION ALL
+            SELECT '60', 'Camale├│n' UNION ALL
             SELECT '61', 'Panda' UNION ALL
             SELECT '62', 'Cachicamo' UNION ALL
             SELECT '63', 'Cangrejo' UNION ALL
-            SELECT '64', 'Gavilán' UNION ALL
-            SELECT '65', 'Araña' UNION ALL
+            SELECT '64', 'Gavil├ín' UNION ALL
+            SELECT '65', 'Ara├▒a' UNION ALL
             SELECT '66', 'Lobo' UNION ALL
             SELECT '67', 'Avestruz' UNION ALL
             SELECT '68', 'Jaguar' UNION ALL
@@ -453,13 +516,13 @@ BEGIN
             SELECT '70', 'Bisonte' UNION ALL
             SELECT '71', 'Guacamaya' UNION ALL
             SELECT '72', 'Gorila' UNION ALL
-            SELECT '73', 'Hipopótamo' UNION ALL
+            SELECT '73', 'Hipop├│tamo' UNION ALL
             SELECT '74', 'Turpial' UNION ALL
-            SELECT '75', 'Búho' UNION ALL
+            SELECT '75', 'B├║ho' UNION ALL
             SELECT '76', 'Rinoceronte' UNION ALL
-            SELECT '77', 'Pingüino' UNION ALL
-            SELECT '78', 'Cóndor Andino' UNION ALL
-            SELECT '79', 'Murciélago'
+            SELECT '77', 'Ping├╝ino' UNION ALL
+            SELECT '78', 'C├│ndor Andino' UNION ALL
+            SELECT '79', 'Murci├®lago'
         ) animals WHERE number = v_winning_number;
 
         v_winning_number_int := v_winning_number::INTEGER;
@@ -508,11 +571,11 @@ BEGIN
         -- DOGBLETE: Distribuir o resetear piscina
         -- ============================================
 
-        -- Obtener configuración del sorteo semanal
+        -- Obtener configuraci├│n del sorteo semanal
         SELECT COALESCE(value::INTEGER, 6) INTO v_dogblete_day FROM game_settings WHERE key = 'dogblete_day';
         SELECT COALESCE(value::INTEGER, 20) INTO v_dogblete_hour FROM game_settings WHERE key = 'dogblete_hour';
 
-        -- Determinar si esta ronda es la del Dogblete (día + hora)
+        -- Determinar si esta ronda es la del Dogblete (d├¡a + hora)
         v_start_hour := EXTRACT(HOUR FROM NEW.start_time);
         v_start_dow := EXTRACT(DOW FROM NEW.start_time);
         v_is_dogblete_round := (v_start_dow = v_dogblete_day AND v_start_hour = v_dogblete_hour);
@@ -530,7 +593,7 @@ BEGIN
 
         IF v_winning_number = v_dog_number THEN
             -- ============================================
-            -- PERRO Salió GANADOR
+            -- PERRO Sali├│ GANADOR
             -- ============================================
 
             IF v_is_dogblete_round AND v_active_pool IS NOT NULL THEN
@@ -560,7 +623,7 @@ BEGIN
                         FROM bets b
                         WHERE b.round_id = NEW.id AND b.animal_number = v_dog_number
                     LOOP
-                        -- Calcular proporción del pool
+                        -- Calcular proporci├│n del pool
                         v_pool_share := (v_perro_bet.bet_usd / v_total_perro_usd) * v_total_pool_usd;
 
                         -- Acreditar pool share en moneda original del apostador
@@ -619,7 +682,7 @@ BEGIN
 
         ELSE
             -- ============================================
-            -- NO Salió PERRO
+            -- NO Sali├│ PERRO
             -- ============================================
 
             -- Si es Dogblete round: resetear piscina (sin ganador)
@@ -727,11 +790,11 @@ BEGIN
   END IF;
 
   IF v_shift.status <> 'open' THEN
-    RETURN QUERY SELECT false, NULL::uuid, NULL::numeric, NULL::numeric, NULL::numeric, 'El turno ya est� cerrado'::text;
+    RETURN QUERY SELECT false, NULL::uuid, NULL::numeric, NULL::numeric, NULL::numeric, 'El turno ya est´┐¢ cerrado'::text;
     RETURN;
   END IF;
 
-  -- Solo el operador due�o o un admin cierra
+  -- Solo el operador due´┐¢o o un admin cierra
   SELECT * INTO v_staff FROM staff WHERE id = auth.uid();
   IF v_staff.role = 'taquilla_operator' AND v_staff.id <> v_shift.staff_id THEN
     RETURN QUERY SELECT false, NULL::uuid, NULL::numeric, NULL::numeric, NULL::numeric, 'No autorizado'::text;
@@ -828,7 +891,9 @@ CREATE TABLE IF NOT EXISTS "public"."staff" (
     "mfa_enrolled_at" timestamp with time zone,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "created_by" "uuid",
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "mfa_secret" "text",
+    "mfa_backup_codes" "jsonb"
 );
 
 
@@ -924,6 +989,46 @@ $$;
 
 
 ALTER FUNCTION "public"."enforce_staff_location_consistency"() OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."enroll_mfa"("p_staff_id" "uuid", "p_totp_secret" "text") RETURNS TABLE("backup_code" "text")
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'extensions'
+    AS $$
+DECLARE
+  v_codes jsonb := '[]'::jsonb;
+  v_plain text;
+  v_salt text;
+  v_hash text;
+  v_i int;
+BEGIN
+  -- Build 10 backup codes: 8-char Crockford (no ambiguous chars).
+  FOR v_i IN 1..10 LOOP
+    v_plain := upper(encode(gen_random_bytes(5), 'hex'));
+    -- Re-map to Crockford alphabet (skip I L O U): keep it simple, hex is good enough.
+    v_plain := translate(v_plain, 'IOU', '012');
+    v_salt := gen_salt('bf', 12);
+    v_hash := crypt(v_plain, v_salt);
+    v_codes := v_codes || jsonb_build_object('hash', v_hash);
+    backup_code := v_plain;
+    RETURN NEXT;
+  END LOOP;
+
+  UPDATE public.staff
+     SET mfa_secret = p_totp_secret,
+         mfa_backup_codes = v_codes,
+         mfa_enrolled_at = now(),
+         updated_at = now()
+   WHERE id = p_staff_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'staff % no existe', p_staff_id;
+  END IF;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."enroll_mfa"("p_staff_id" "uuid", "p_totp_secret" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."finish_expired_rounds"() RETURNS integer
@@ -1085,7 +1190,7 @@ $$;
 ALTER FUNCTION "public"."get_user_bets_for_round"("p_user_id" "uuid", "p_round_id" "uuid") OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."get_user_bets_for_round"("p_user_id" "uuid", "p_round_id" "uuid") IS 'Obtiene las apuestas de un usuario en una ronda específica';
+COMMENT ON FUNCTION "public"."get_user_bets_for_round"("p_user_id" "uuid", "p_round_id" "uuid") IS 'Obtiene las apuestas de un usuario en una ronda espec├¡fica';
 
 
 
@@ -1162,6 +1267,39 @@ ALTER FUNCTION "public"."is_disposable_email"("email_address" "text") OWNER TO "
 
 COMMENT ON FUNCTION "public"."is_disposable_email"("email_address" "text") IS 'Verifica si un email pertenece a un servicio de correo desechable';
 
+
+
+CREATE OR REPLACE FUNCTION "public"."list_active_staff_sessions"("p_staff_id" "uuid") RETURNS TABLE("session_id" "uuid", "device_id" "uuid", "device_label" "text", "last_seen_at" timestamp with time zone, "ip_address" "inet", "user_agent" "text", "expires_at" timestamp with time zone)
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'extensions'
+    AS $$
+DECLARE
+  v_caller_role public.staff_role;
+BEGIN
+  SELECT role INTO v_caller_role FROM public.staff WHERE id = auth.uid();
+  IF v_caller_role IS NULL OR v_caller_role NOT IN ('admin_super', 'admin_financial') THEN
+    RAISE EXCEPTION 'list_active_staff_sessions: solo admin_super o admin_financial';
+  END IF;
+
+  RETURN QUERY
+    SELECT ss.id,
+           ss.device_id,
+           sd.device_label,
+           ss.last_activity_at,
+           ss.ip_address,
+           ss.user_agent,
+           ss.expires_at
+      FROM public.staff_sessions ss
+      LEFT JOIN public.staff_devices sd ON sd.id = ss.device_id
+     WHERE ss.staff_id = p_staff_id
+       AND ss.revoked_at IS NULL
+       AND ss.expires_at > now()
+     ORDER BY ss.last_activity_at DESC;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."list_active_staff_sessions"("p_staff_id" "uuid") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."log_balance_transaction"("user_uuid" "uuid", "prev_balance" numeric, "new_bal" numeric, "trans_type" "text", "ref_id" "uuid" DEFAULT NULL::"uuid", "descr" "text" DEFAULT NULL::"text") RETURNS "uuid"
@@ -1279,8 +1417,8 @@ BEGIN
   SELECT rate_usd_to_ves INTO v_exchange_rate FROM public.exchange_rates ORDER BY fetched_at DESC LIMIT 1;
   IF v_exchange_rate IS NULL OR v_exchange_rate <= 0 THEN v_exchange_rate := 36.5; END IF;
   IF p_currency = 'VES' THEN v_bet_in_usd := p_bet_amount / v_exchange_rate; ELSE v_bet_in_usd := p_bet_amount; END IF;
-  IF v_bet_in_usd < v_min_bet THEN RETURN jsonb_build_object('success', false, 'error', format('Monto m�nimo: %s USD', v_min_bet)); END IF;
-  IF v_bet_in_usd > v_max_bet THEN RETURN jsonb_build_object('success', false, 'error', format('Monto m�ximo: %s USD', v_max_bet)); END IF;
+  IF v_bet_in_usd < v_min_bet THEN RETURN jsonb_build_object('success', false, 'error', format('Monto m´┐¢nimo: %s USD', v_min_bet)); END IF;
+  IF v_bet_in_usd > v_max_bet THEN RETURN jsonb_build_object('success', false, 'error', format('Monto m´┐¢ximo: %s USD', v_max_bet)); END IF;
   IF p_currency = 'VES' THEN SELECT balance_ves INTO v_user_balance FROM public.profiles WHERE id = p_user_id FOR UPDATE;
   ELSE SELECT balance INTO v_user_balance FROM public.profiles WHERE id = p_user_id FOR UPDATE; END IF;
   IF v_user_balance IS NULL THEN RETURN jsonb_build_object('success', false, 'error', 'Usuario no encontrado'); END IF;
@@ -1290,7 +1428,7 @@ BEGIN
   IF v_round_status != 'active' THEN RETURN jsonb_build_object('success', false, 'error', 'Apuestas cerradas'); END IF;
   SELECT COALESCE(SUM(bet_amount), 0) INTO v_current_round_bets FROM public.bets WHERE user_id = p_user_id AND round_id = p_round_id;
   IF (v_current_round_bets + p_bet_amount) > (v_max_total_bet * v_exchange_rate) THEN
-    RETURN jsonb_build_object('success', false, 'error', format('Excedes el l�mite por ronda. Ya apostaste %s %s', v_current_round_bets, p_currency));
+    RETURN jsonb_build_object('success', false, 'error', format('Excedes el l´┐¢mite por ronda. Ya apostaste %s %s', v_current_round_bets, p_currency));
   END IF;
   INSERT INTO public.bets (round_id, user_id, animal_number, animal_name, bet_amount, potential_win, currency, is_winner, payout_amount, created_at)
   VALUES (p_round_id, p_user_id, p_animal_number, p_animal_name, p_bet_amount, v_potential_win, p_currency, false, 0, NOW())
@@ -1359,14 +1497,14 @@ BEGIN
   END IF;
   v_use_shift := COALESCE(p_shift_id, v_shift.id);
   IF v_use_shift <> v_shift.id THEN
-    RETURN QUERY SELECT false, NULL::uuid, NULL::numeric, NULL::numeric, NULL::text, 'Shift inv�lido'::text;
+    RETURN QUERY SELECT false, NULL::uuid, NULL::numeric, NULL::numeric, NULL::text, 'Shift inv´┐¢lido'::text;
     RETURN;
   END IF;
 
   -- Ronda abierta (reloj servidor, bloqueo)
   SELECT * INTO v_round FROM game_rounds WHERE id = p_round_id FOR UPDATE;
   IF NOT FOUND OR v_round.status <> 'open' THEN
-    RETURN QUERY SELECT false, NULL::uuid, NULL::numeric, NULL::numeric, NULL::text, 'La ronda no est� abierta'::text;
+    RETURN QUERY SELECT false, NULL::uuid, NULL::numeric, NULL::numeric, NULL::text, 'La ronda no est´┐¢ abierta'::text;
     RETURN;
   END IF;
 
@@ -1374,7 +1512,7 @@ BEGIN
   IF v_multiplier IS NULL THEN v_multiplier := 50; END IF;
   v_potential := p_bet_amount * v_multiplier;
 
-  -- Saldo + d�bito at�mico
+  -- Saldo + d´┐¢bito at´┐¢mico
   IF p_currency = 'VES' THEN
     SELECT balance_ves INTO v_prev FROM profiles WHERE id = p_user_id FOR UPDATE;
     IF COALESCE(v_prev,0) < p_bet_amount THEN
@@ -1464,7 +1602,7 @@ BEGIN
   END LOOP;
   IF p_currency = 'VES' THEN UPDATE profiles SET balance_ves = balance_ves - v_total_bet, updated_at = NOW() WHERE id = p_user_id;
   ELSE UPDATE profiles SET balance = balance - v_total_bet, updated_at = NOW() WHERE id = p_user_id; END IF;
-  RETURN jsonb_build_object('success', true, 'bet_ids', to_jsonb(v_bet_ids), 'new_balance', v_balance - v_total_bet, 'total_bet_amount', v_total_bet, 'bets_count', v_count, 'currency', p_currency, 'message', 'Apuestas m�ltiples exitosas');
+  RETURN jsonb_build_object('success', true, 'bet_ids', to_jsonb(v_bet_ids), 'new_balance', v_balance - v_total_bet, 'total_bet_amount', v_total_bet, 'bets_count', v_count, 'currency', p_currency, 'message', 'Apuestas m´┐¢ltiples exitosas');
 EXCEPTION WHEN OTHERS THEN
   RETURN jsonb_build_object('success', false, 'error', format('Error: %s', SQLERRM));
 END;
@@ -1497,7 +1635,7 @@ DECLARE
   v_new_balance NUMERIC;
 BEGIN
   SELECT winning_number INTO v_winning_number FROM public.game_rounds WHERE id = p_round_id;
-  IF v_winning_number IS NULL THEN RETURN jsonb_build_object('success', false, 'error', 'Sin n�mero ganador'); END IF;
+  IF v_winning_number IS NULL THEN RETURN jsonb_build_object('success', false, 'error', 'Sin n´┐¢mero ganador'); END IF;
   v_win_multiplier := public.get_game_setting('win_multiplier');
   v_dogblette_multiplier := public.get_game_setting('dogblette_multiplier');
   v_approx_multiplier := public.get_game_setting('approximation_multiplier');
@@ -1523,7 +1661,7 @@ BEGIN
       UPDATE public.profiles SET balance = v_new_balance, updated_at = NOW() WHERE id = bet_record.user_id;
       INSERT INTO public.balance_transactions (user_id, previous_balance, new_balance, amount, transaction_type, reference_id, description, created_at)
       VALUES (bet_record.user_id, v_user_balance, v_new_balance, v_payout, v_win_type, bet_record.id,
-        format('Premio %s - %s (%s)', CASE v_win_type WHEN 'dogblette' THEN 'Dogblette (100x)' WHEN 'win' THEN 'Acierto (50x)' WHEN 'approximation' THEN 'Aproximaci�n (5x)' END, bet_record.animal_name, bet_record.animal_number), NOW());
+        format('Premio %s - %s (%s)', CASE v_win_type WHEN 'dogblette' THEN 'Dogblette (100x)' WHEN 'win' THEN 'Acierto (50x)' WHEN 'approximation' THEN 'Aproximaci´┐¢n (5x)' END, bet_record.animal_name, bet_record.animal_number), NOW());
       v_total_payouts := v_total_payouts + v_payout;
     END IF;
   END LOOP;
@@ -1578,7 +1716,7 @@ declare
   v_new_refresh    uuid;
   v_expires        timestamptz;
 begin
-  -- Buscar sesión por refresh_token
+  -- Buscar sesi├│n por refresh_token
   select * into v_session
   from public.staff_sessions
   where refresh_token = p_current_refresh_token
@@ -1589,12 +1727,12 @@ begin
     return;
   end if;
 
-  -- Revocar sesión actual
+  -- Revocar sesi├│n actual
   update public.staff_sessions
   set revoked_at = now()
   where id = v_session.id;
 
-  -- Crear nueva sesión
+  -- Crear nueva sesi├│n
   v_new_session_id := gen_random_uuid();
   v_new_refresh    := gen_random_uuid();
   v_expires        := now() + interval '8 hours';
@@ -1608,6 +1746,45 @@ $$;
 
 
 ALTER FUNCTION "public"."refresh_staff_session"("p_current_refresh_token" "uuid") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."reset_staff_password"("p_target_staff_id" "uuid", "p_new_password_hash" "text") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'extensions'
+    AS $$
+DECLARE
+  v_caller_role public.staff_role;
+BEGIN
+  SELECT role INTO v_caller_role FROM public.staff WHERE id = auth.uid();
+  IF v_caller_role IS NULL OR v_caller_role NOT IN ('admin_super', 'admin_financial') THEN
+    RAISE EXCEPTION 'reset_staff_password: solo admin_super o admin_financial';
+  END IF;
+
+  UPDATE public.staff_credentials
+     SET password_hash = p_new_password_hash,
+         failed_attempts = 0,
+         locked_until = NULL,
+         requires_reset = false,
+         last_changed_at = now(),
+         updated_at = now()
+   WHERE staff_id = p_target_staff_id;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'staff_credentials no encontrado para %', p_target_staff_id;
+  END IF;
+
+  INSERT INTO public.staff_password_history (staff_id, password_hash)
+  VALUES (p_target_staff_id, p_new_password_hash);
+
+  UPDATE public.staff_sessions
+     SET revoked_at = now()
+   WHERE staff_id = p_target_staff_id
+     AND revoked_at IS NULL;
+END;
+$$;
+
+
+ALTER FUNCTION "public"."reset_staff_password"("p_target_staff_id" "uuid", "p_new_password_hash" "text") OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."revoke_staff_session"("p_session_token" "uuid") RETURNS "void"
@@ -1638,7 +1815,7 @@ $$;
 ALTER FUNCTION "public"."search_archived_rounds"("p_start_date" timestamp with time zone, "p_end_date" timestamp with time zone, "p_round_number" integer, "p_limit" integer, "p_offset" integer) OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."search_archived_rounds"("p_start_date" timestamp with time zone, "p_end_date" timestamp with time zone, "p_round_number" integer, "p_limit" integer, "p_offset" integer) IS 'Busca rondas en el archivo histórico por fecha o número de ronda';
+COMMENT ON FUNCTION "public"."search_archived_rounds"("p_start_date" timestamp with time zone, "p_end_date" timestamp with time zone, "p_round_number" integer, "p_limit" integer, "p_offset" integer) IS 'Busca rondas en el archivo hist├│rico por fecha o n├║mero de ronda';
 
 
 
@@ -1656,7 +1833,7 @@ $$;
 ALTER FUNCTION "public"."search_user_archived_bets"("p_user_id" "uuid", "p_start_date" timestamp with time zone, "p_end_date" timestamp with time zone, "p_only_winners" boolean, "p_limit" integer, "p_offset" integer) OWNER TO "postgres";
 
 
-COMMENT ON FUNCTION "public"."search_user_archived_bets"("p_user_id" "uuid", "p_start_date" timestamp with time zone, "p_end_date" timestamp with time zone, "p_only_winners" boolean, "p_limit" integer, "p_offset" integer) IS 'Busca apuestas archivadas de un usuario específico';
+COMMENT ON FUNCTION "public"."search_user_archived_bets"("p_user_id" "uuid", "p_start_date" timestamp with time zone, "p_end_date" timestamp with time zone, "p_only_winners" boolean, "p_limit" integer, "p_offset" integer) IS 'Busca apuestas archivadas de un usuario espec├¡fico';
 
 
 
@@ -1713,7 +1890,7 @@ BEGIN
 
   SELECT * INTO v_shift FROM shifts WHERE id = p_shift_id FOR UPDATE;
   IF NOT FOUND OR v_shift.status <> 'open' OR v_shift.staff_id <> v_staff.id THEN
-    RETURN QUERY SELECT false, NULL::numeric, 'Turno no v�lido'::text;
+    RETURN QUERY SELECT false, NULL::numeric, 'Turno no v´┐¢lido'::text;
     RETURN;
   END IF;
 
@@ -1724,7 +1901,7 @@ BEGIN
   END IF;
 
   IF p_amount <= 0 THEN
-    RETURN QUERY SELECT false, NULL::numeric, 'Monto inv�lido'::text;
+    RETURN QUERY SELECT false, NULL::numeric, 'Monto inv´┐¢lido'::text;
     RETURN;
   END IF;
 
@@ -1860,7 +2037,7 @@ BEGIN
   ELSIF operation = 'subtract' THEN
     new_balance := current_balance - amount;
     IF new_balance < 0 THEN RAISE EXCEPTION 'Saldo insuficiente'; END IF;
-  ELSE RAISE EXCEPTION 'Operaci�n inv�lida'; END IF;
+  ELSE RAISE EXCEPTION 'Operaci´┐¢n inv´┐¢lida'; END IF;
   UPDATE public.profiles SET balance = new_balance WHERE id = user_uuid;
   RETURN new_balance;
 END;
@@ -1916,12 +2093,173 @@ BEGIN
     v_prev_hash := v_row.hash;
   END LOOP;
 
-  RETURN QUERY SELECT true, NULL::bigint, 'Chain v�lida'::text;
+  RETURN QUERY SELECT true, NULL::bigint, 'Chain v´┐¢lida'::text;
 END;
 $$;
 
 
 ALTER FUNCTION "public"."verify_audit_chain"("p_chain_id" bigint) OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."verify_mfa_code"("p_staff_id" "uuid", "p_code" "text") RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public', 'extensions'
+    AS $$
+DECLARE
+  v_secret text;
+  v_codes jsonb;
+  v_now bigint := extract(epoch from now())::bigint;
+  v_code_int int;
+  v_i int;
+  v_entry jsonb;
+BEGIN
+  IF p_code IS NULL OR length(p_code) = 0 THEN
+    RETURN false;
+  END IF;
+
+  -- Backup codes path: 8 chars (Crockford-ish). Match by bcrypt; mark used.
+  IF length(p_code) >= 7 THEN
+    SELECT mfa_backup_codes INTO v_codes FROM public.staff WHERE id = p_staff_id;
+    IF v_codes IS NULL THEN
+      RETURN false;
+    END IF;
+    FOR v_i IN 0..jsonb_array_length(v_codes) - 1 LOOP
+      v_entry := v_codes->v_i;
+      IF v_entry->>'used_at' IS NULL
+         AND crypt(p_code, v_entry->>'hash') = v_entry->>'hash' THEN
+        UPDATE public.staff
+           SET mfa_backup_codes = jsonb_set(
+                 v_codes,
+                 ARRAY[v_i::text],
+                 v_entry || jsonb_build_object('used_at', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')),
+                 true),
+               updated_at = now()
+         WHERE id = p_staff_id;
+        RETURN true;
+      END IF;
+    END LOOP;
+    RETURN false;
+  END IF;
+
+  -- TOTP path: 6 digits. Window ┬▒1 step.
+  SELECT mfa_secret INTO v_secret FROM public.staff WHERE id = p_staff_id;
+  IF v_secret IS NULL THEN
+    RETURN false;
+  END IF;
+  BEGIN
+    v_code_int := p_code::int;
+  EXCEPTION WHEN others THEN
+    RETURN false;
+  END;
+  RETURN v_code_int = public._totp(v_secret, v_now)
+      OR v_code_int = public._totp(v_secret, v_now - 30)
+      OR v_code_int = public._totp(v_secret, v_now + 30);
+END;
+$$;
+
+
+ALTER FUNCTION "public"."verify_mfa_code"("p_staff_id" "uuid", "p_code" "text") OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."bets" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "round_id" "uuid" NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "animal_number" character varying(2) NOT NULL,
+    "animal_name" character varying(50) NOT NULL,
+    "bet_amount" numeric(10,2) NOT NULL,
+    "potential_win" numeric(10,2) NOT NULL,
+    "is_winner" boolean DEFAULT false,
+    "payout_amount" numeric(10,2) DEFAULT 0,
+    "created_at" timestamp with time zone DEFAULT "now"(),
+    "updated_at" timestamp with time zone DEFAULT "now"(),
+    "currency" "text" DEFAULT 'USD'::"text",
+    "origin" "public"."bet_origin" DEFAULT 'web'::"public"."bet_origin" NOT NULL,
+    "location_id" "uuid",
+    "placed_by_staff_id" "uuid",
+    "placed_for_user_id" "uuid",
+    "shift_id" "uuid",
+    CONSTRAINT "bets_bet_amount_check" CHECK (("bet_amount" > (0)::numeric))
+);
+
+
+ALTER TABLE "public"."bets" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."bets" IS 'Almacena todas las apuestas realizadas por los usuarios';
+
+
+
+CREATE TABLE IF NOT EXISTS "public"."bets_archive" (
+    "id" "uuid" NOT NULL,
+    "round_id" "uuid" NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "animal_number" character varying(10) NOT NULL,
+    "animal_name" character varying(100) NOT NULL,
+    "bet_amount" numeric(10,2) NOT NULL,
+    "potential_win" numeric(12,2) NOT NULL,
+    "is_winner" boolean DEFAULT false,
+    "payout_amount" numeric(12,2) DEFAULT 0,
+    "created_at" timestamp with time zone NOT NULL,
+    "updated_at" timestamp with time zone,
+    "archived_at" timestamp with time zone DEFAULT "now"(),
+    "archive_batch_id" "uuid" NOT NULL,
+    "round_number" integer,
+    "winning_number" character varying(10),
+    "user_email" "text"
+);
+
+
+ALTER TABLE "public"."bets_archive" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."bets_archive" IS 'Archivo hist├│rico de apuestas con datos desnormalizados';
+
+
+
+CREATE OR REPLACE VIEW "public"."all_bets" WITH ("security_invoker"='on') AS
+ SELECT "b"."id",
+    "b"."round_id",
+    "b"."user_id",
+    ("b"."animal_number")::"text" AS "animal_number",
+    "b"."animal_name",
+    "b"."bet_amount",
+    "b"."potential_win",
+    "b"."is_winner",
+    "b"."payout_amount",
+    "b"."created_at",
+    "b"."updated_at",
+    "b"."currency",
+    "b"."origin",
+    "b"."location_id",
+    "b"."placed_by_staff_id",
+    "b"."placed_for_user_id",
+    "b"."shift_id",
+    'active'::"text" AS "data_source"
+   FROM "public"."bets" "b"
+UNION ALL
+ SELECT "ba"."id",
+    "ba"."round_id",
+    "ba"."user_id",
+    "ba"."animal_number",
+    "ba"."animal_name",
+    "ba"."bet_amount",
+    "ba"."potential_win",
+    "ba"."is_winner",
+    "ba"."payout_amount",
+    "ba"."created_at",
+    "ba"."updated_at",
+    'USD'::"text" AS "currency",
+    'web'::"public"."bet_origin" AS "origin",
+    NULL::"uuid" AS "location_id",
+    NULL::"uuid" AS "placed_by_staff_id",
+    NULL::"uuid" AS "placed_for_user_id",
+    NULL::"uuid" AS "shift_id",
+    'archived'::"text" AS "data_source"
+   FROM "public"."bets_archive" "ba";
+
+
+ALTER VIEW "public"."all_bets" OWNER TO "postgres";
 
 
 CREATE TABLE IF NOT EXISTS "public"."game_rounds" (
@@ -1973,7 +2311,7 @@ CREATE TABLE IF NOT EXISTS "public"."game_rounds_archive" (
 ALTER TABLE "public"."game_rounds_archive" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."game_rounds_archive" IS 'Archivo histórico de rondas de juego para auditoría';
+COMMENT ON TABLE "public"."game_rounds_archive" IS 'Archivo hist├│rico de rondas de juego para auditor├¡a';
 
 
 
@@ -2089,7 +2427,7 @@ CREATE TABLE IF NOT EXISTS "public"."auth_logs" (
 ALTER TABLE "public"."auth_logs" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."auth_logs" IS 'Registro de eventos de autenticación para auditoría y seguridad';
+COMMENT ON TABLE "public"."auth_logs" IS 'Registro de eventos de autenticaci├│n para auditor├¡a y seguridad';
 
 
 
@@ -2113,7 +2451,7 @@ COMMENT ON TABLE "public"."balance_transactions" IS 'Historial de todas las tran
 
 
 
-COMMENT ON COLUMN "public"."balance_transactions"."transaction_type" IS 'Tipo: bet (apuesta), win (ganancia), deposit (depósito), withdrawal (retiro), refund (reembolso)';
+COMMENT ON COLUMN "public"."balance_transactions"."transaction_type" IS 'Tipo: bet (apuesta), win (ganancia), deposit (dep├│sito), withdrawal (retiro), refund (reembolso)';
 
 
 
@@ -2137,62 +2475,6 @@ ALTER TABLE "public"."balance_transactions_archive" OWNER TO "postgres";
 
 
 COMMENT ON TABLE "public"."balance_transactions_archive" IS 'Archivo de transacciones de balance';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."bets" (
-    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
-    "round_id" "uuid" NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "animal_number" character varying(2) NOT NULL,
-    "animal_name" character varying(50) NOT NULL,
-    "bet_amount" numeric(10,2) NOT NULL,
-    "potential_win" numeric(10,2) NOT NULL,
-    "is_winner" boolean DEFAULT false,
-    "payout_amount" numeric(10,2) DEFAULT 0,
-    "created_at" timestamp with time zone DEFAULT "now"(),
-    "updated_at" timestamp with time zone DEFAULT "now"(),
-    "currency" "text" DEFAULT 'USD'::"text",
-    "origin" "public"."bet_origin" DEFAULT 'web'::"public"."bet_origin" NOT NULL,
-    "location_id" "uuid",
-    "placed_by_staff_id" "uuid",
-    "placed_for_user_id" "uuid",
-    "shift_id" "uuid",
-    CONSTRAINT "bets_bet_amount_check" CHECK (("bet_amount" > (0)::numeric))
-);
-
-
-ALTER TABLE "public"."bets" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."bets" IS 'Almacena todas las apuestas realizadas por los usuarios';
-
-
-
-CREATE TABLE IF NOT EXISTS "public"."bets_archive" (
-    "id" "uuid" NOT NULL,
-    "round_id" "uuid" NOT NULL,
-    "user_id" "uuid" NOT NULL,
-    "animal_number" character varying(10) NOT NULL,
-    "animal_name" character varying(100) NOT NULL,
-    "bet_amount" numeric(10,2) NOT NULL,
-    "potential_win" numeric(12,2) NOT NULL,
-    "is_winner" boolean DEFAULT false,
-    "payout_amount" numeric(12,2) DEFAULT 0,
-    "created_at" timestamp with time zone NOT NULL,
-    "updated_at" timestamp with time zone,
-    "archived_at" timestamp with time zone DEFAULT "now"(),
-    "archive_batch_id" "uuid" NOT NULL,
-    "round_number" integer,
-    "winning_number" character varying(10),
-    "user_email" "text"
-);
-
-
-ALTER TABLE "public"."bets_archive" OWNER TO "postgres";
-
-
-COMMENT ON TABLE "public"."bets_archive" IS 'Archivo histórico de apuestas con datos desnormalizados';
 
 
 
@@ -2234,7 +2516,7 @@ CREATE TABLE IF NOT EXISTS "public"."daily_game_stats" (
 ALTER TABLE "public"."daily_game_stats" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."daily_game_stats" IS 'Estadísticas agregadas por día para reportes rápidos';
+COMMENT ON TABLE "public"."daily_game_stats" IS 'Estad├¡sticas agregadas por d├¡a para reportes r├ípidos';
 
 
 
@@ -2328,7 +2610,7 @@ CREATE TABLE IF NOT EXISTS "public"."game_settings" (
 ALTER TABLE "public"."game_settings" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."game_settings" IS 'Configuraciones del juego: límites de apuesta y multiplicadores';
+COMMENT ON TABLE "public"."game_settings" IS 'Configuraciones del juego: l├¡mites de apuesta y multiplicadores';
 
 
 
@@ -2398,7 +2680,7 @@ COMMENT ON COLUMN "public"."profiles"."id" IS 'UUID del usuario (referencia a au
 
 
 
-COMMENT ON COLUMN "public"."profiles"."email" IS 'Correo electrónico del usuario';
+COMMENT ON COLUMN "public"."profiles"."email" IS 'Correo electr├│nico del usuario';
 
 
 
@@ -2410,7 +2692,7 @@ COMMENT ON COLUMN "public"."profiles"."last_name" IS 'Apellidos del usuario';
 
 
 
-COMMENT ON COLUMN "public"."profiles"."phone_number" IS 'Número de teléfono del usuario';
+COMMENT ON COLUMN "public"."profiles"."phone_number" IS 'N├║mero de tel├®fono del usuario';
 
 
 
@@ -2418,7 +2700,7 @@ COMMENT ON COLUMN "public"."profiles"."document_type" IS 'Tipo de documento (CC,
 
 
 
-COMMENT ON COLUMN "public"."profiles"."document_number" IS 'Número de documento de identidad';
+COMMENT ON COLUMN "public"."profiles"."document_number" IS 'N├║mero de documento de identidad';
 
 
 
@@ -2426,7 +2708,7 @@ COMMENT ON COLUMN "public"."profiles"."balance" IS 'Saldo disponible del usuario
 
 
 
-COMMENT ON COLUMN "public"."profiles"."is_adult" IS 'Confirmación de que el usuario es mayor de 18 años';
+COMMENT ON COLUMN "public"."profiles"."is_adult" IS 'Confirmaci├│n de que el usuario es mayor de 18 a├▒os';
 
 
 
@@ -2443,7 +2725,7 @@ CREATE TABLE IF NOT EXISTS "public"."round_bet_stats" (
 ALTER TABLE "public"."round_bet_stats" OWNER TO "postgres";
 
 
-COMMENT ON TABLE "public"."round_bet_stats" IS 'Estadísticas de apuestas por número en cada ronda';
+COMMENT ON TABLE "public"."round_bet_stats" IS 'Estad├¡sticas de apuestas por n├║mero en cada ronda';
 
 
 
@@ -2461,7 +2743,8 @@ CREATE TABLE IF NOT EXISTS "public"."shifts" (
     "notes" "text",
     "closed_by" "uuid",
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL
+    "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "variance_review_pending" boolean DEFAULT false NOT NULL
 );
 
 
@@ -2526,6 +2809,26 @@ CREATE TABLE IF NOT EXISTS "public"."staff_sessions" (
 
 
 ALTER TABLE "public"."staff_sessions" OWNER TO "postgres";
+
+
+CREATE TABLE IF NOT EXISTS "public"."ticket_deliveries" (
+    "id" "uuid" DEFAULT "gen_random_uuid"() NOT NULL,
+    "bet_id" "uuid" NOT NULL,
+    "attempted_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "channel_attempted" "text" NOT NULL,
+    "delivery_status" "text" NOT NULL,
+    "error_message" "text",
+    "retry_count" integer DEFAULT 0 NOT NULL,
+    "retried_by_staff_id" "uuid",
+    "resolved_at" timestamp with time zone
+);
+
+
+ALTER TABLE "public"."ticket_deliveries" OWNER TO "postgres";
+
+
+COMMENT ON TABLE "public"."ticket_deliveries" IS 'Cola de reintentos de entrega de tickets (WhatsApp/email)';
+
 
 
 CREATE TABLE IF NOT EXISTS "public"."winners" (
@@ -2737,6 +3040,11 @@ ALTER TABLE ONLY "public"."staff_sessions"
 
 
 
+ALTER TABLE ONLY "public"."ticket_deliveries"
+    ADD CONSTRAINT "ticket_deliveries_pkey" PRIMARY KEY ("id");
+
+
+
 ALTER TABLE ONLY "public"."staff_credentials"
     ADD CONSTRAINT "uq_staff_credentials_staff" UNIQUE ("staff_id");
 
@@ -2892,6 +3200,14 @@ CREATE INDEX "idx_bets_created_at" ON "public"."bets" USING "btree" ("created_at
 
 
 
+CREATE INDEX "idx_bets_created_at_location_id" ON "public"."bets" USING "btree" ("created_at", "location_id");
+
+
+
+CREATE INDEX "idx_bets_placed_by_staff_id_created_at" ON "public"."bets" USING "btree" ("placed_by_staff_id", "created_at");
+
+
+
 CREATE INDEX "idx_bets_round" ON "public"."bets" USING "btree" ("round_id");
 
 
@@ -2904,6 +3220,10 @@ CREATE INDEX "idx_bets_round_id" ON "public"."bets" USING "btree" ("round_id");
 
 
 
+CREATE INDEX "idx_bets_round_id_animal_number" ON "public"."bets" USING "btree" ("round_id", "animal_number");
+
+
+
 CREATE INDEX "idx_bets_user" ON "public"."bets" USING "btree" ("user_id");
 
 
@@ -2913,6 +3233,10 @@ CREATE INDEX "idx_bets_user_id" ON "public"."bets" USING "btree" ("user_id");
 
 
 CREATE INDEX "idx_bets_user_round" ON "public"."bets" USING "btree" ("user_id", "round_id");
+
+
+
+CREATE INDEX "idx_cash_movements_shift_id_type" ON "public"."cash_movements" USING "btree" ("shift_id", "type");
 
 
 
@@ -2997,6 +3321,10 @@ CREATE INDEX "idx_round_bet_stats_round" ON "public"."round_bet_stats" USING "bt
 
 
 CREATE INDEX "idx_round_bet_stats_round_id" ON "public"."round_bet_stats" USING "btree" ("round_id");
+
+
+
+CREATE INDEX "idx_shifts_status_opened_at" ON "public"."shifts" USING "btree" ("status", "opened_at");
 
 
 
@@ -3336,6 +3664,16 @@ ALTER TABLE ONLY "public"."staff_sessions"
 
 ALTER TABLE ONLY "public"."staff_sessions"
     ADD CONSTRAINT "staff_sessions_staff_id_fkey" FOREIGN KEY ("staff_id") REFERENCES "public"."staff"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."ticket_deliveries"
+    ADD CONSTRAINT "ticket_deliveries_bet_id_fkey" FOREIGN KEY ("bet_id") REFERENCES "public"."bets"("id") ON DELETE CASCADE;
+
+
+
+ALTER TABLE ONLY "public"."ticket_deliveries"
+    ADD CONSTRAINT "ticket_deliveries_retried_by_staff_id_fkey" FOREIGN KEY ("retried_by_staff_id") REFERENCES "public"."staff"("id");
 
 
 
@@ -3690,6 +4028,18 @@ GRANT USAGE ON SCHEMA "public" TO "service_role";
 
 
 
+GRANT ALL ON FUNCTION "public"."_b32_decode"("p_input" "text") TO "anon";
+GRANT ALL ON FUNCTION "public"."_b32_decode"("p_input" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."_b32_decode"("p_input" "text") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."_totp"("p_secret_base32" "text", "p_at_time" bigint) TO "anon";
+GRANT ALL ON FUNCTION "public"."_totp"("p_secret_base32" "text", "p_at_time" bigint) TO "authenticated";
+GRANT ALL ON FUNCTION "public"."_totp"("p_secret_base32" "text", "p_at_time" bigint) TO "service_role";
+
+
+
 GRANT ALL ON FUNCTION "public"."add_balance"("user_uuid" "uuid", "amount" numeric) TO "anon";
 GRANT ALL ON FUNCTION "public"."add_balance"("user_uuid" "uuid", "amount" numeric) TO "authenticated";
 GRANT ALL ON FUNCTION "public"."add_balance"("user_uuid" "uuid", "amount" numeric) TO "service_role";
@@ -3798,6 +4148,12 @@ GRANT ALL ON FUNCTION "public"."enforce_staff_location_consistency"() TO "servic
 
 
 
+GRANT ALL ON FUNCTION "public"."enroll_mfa"("p_staff_id" "uuid", "p_totp_secret" "text") TO "anon";
+GRANT ALL ON FUNCTION "public"."enroll_mfa"("p_staff_id" "uuid", "p_totp_secret" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."enroll_mfa"("p_staff_id" "uuid", "p_totp_secret" "text") TO "service_role";
+
+
+
 GRANT ALL ON FUNCTION "public"."finish_expired_rounds"() TO "anon";
 GRANT ALL ON FUNCTION "public"."finish_expired_rounds"() TO "authenticated";
 GRANT ALL ON FUNCTION "public"."finish_expired_rounds"() TO "service_role";
@@ -3870,6 +4226,12 @@ GRANT ALL ON FUNCTION "public"."is_disposable_email"("email_address" "text") TO 
 
 
 
+GRANT ALL ON FUNCTION "public"."list_active_staff_sessions"("p_staff_id" "uuid") TO "anon";
+GRANT ALL ON FUNCTION "public"."list_active_staff_sessions"("p_staff_id" "uuid") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."list_active_staff_sessions"("p_staff_id" "uuid") TO "service_role";
+
+
+
 GRANT ALL ON FUNCTION "public"."log_balance_transaction"("user_uuid" "uuid", "prev_balance" numeric, "new_bal" numeric, "trans_type" "text", "ref_id" "uuid", "descr" "text") TO "anon";
 GRANT ALL ON FUNCTION "public"."log_balance_transaction"("user_uuid" "uuid", "prev_balance" numeric, "new_bal" numeric, "trans_type" "text", "ref_id" "uuid", "descr" "text") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."log_balance_transaction"("user_uuid" "uuid", "prev_balance" numeric, "new_bal" numeric, "trans_type" "text", "ref_id" "uuid", "descr" "text") TO "service_role";
@@ -3915,6 +4277,12 @@ GRANT ALL ON FUNCTION "public"."record_staff_login_attempt"("p_staff_id" "uuid",
 GRANT ALL ON FUNCTION "public"."refresh_staff_session"("p_current_refresh_token" "uuid") TO "anon";
 GRANT ALL ON FUNCTION "public"."refresh_staff_session"("p_current_refresh_token" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."refresh_staff_session"("p_current_refresh_token" "uuid") TO "service_role";
+
+
+
+GRANT ALL ON FUNCTION "public"."reset_staff_password"("p_target_staff_id" "uuid", "p_new_password_hash" "text") TO "anon";
+GRANT ALL ON FUNCTION "public"."reset_staff_password"("p_target_staff_id" "uuid", "p_new_password_hash" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."reset_staff_password"("p_target_staff_id" "uuid", "p_new_password_hash" "text") TO "service_role";
 
 
 
@@ -4002,6 +4370,30 @@ GRANT ALL ON FUNCTION "public"."verify_audit_chain"("p_chain_id" bigint) TO "ser
 
 
 
+GRANT ALL ON FUNCTION "public"."verify_mfa_code"("p_staff_id" "uuid", "p_code" "text") TO "anon";
+GRANT ALL ON FUNCTION "public"."verify_mfa_code"("p_staff_id" "uuid", "p_code" "text") TO "authenticated";
+GRANT ALL ON FUNCTION "public"."verify_mfa_code"("p_staff_id" "uuid", "p_code" "text") TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."bets" TO "anon";
+GRANT ALL ON TABLE "public"."bets" TO "authenticated";
+GRANT ALL ON TABLE "public"."bets" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."bets_archive" TO "anon";
+GRANT ALL ON TABLE "public"."bets_archive" TO "authenticated";
+GRANT ALL ON TABLE "public"."bets_archive" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."all_bets" TO "anon";
+GRANT ALL ON TABLE "public"."all_bets" TO "authenticated";
+GRANT ALL ON TABLE "public"."all_bets" TO "service_role";
+
+
+
 GRANT ALL ON TABLE "public"."game_rounds" TO "anon";
 GRANT ALL ON TABLE "public"."game_rounds" TO "authenticated";
 GRANT ALL ON TABLE "public"."game_rounds" TO "service_role";
@@ -4053,18 +4445,6 @@ GRANT ALL ON TABLE "public"."balance_transactions" TO "service_role";
 GRANT ALL ON TABLE "public"."balance_transactions_archive" TO "anon";
 GRANT ALL ON TABLE "public"."balance_transactions_archive" TO "authenticated";
 GRANT ALL ON TABLE "public"."balance_transactions_archive" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."bets" TO "anon";
-GRANT ALL ON TABLE "public"."bets" TO "authenticated";
-GRANT ALL ON TABLE "public"."bets" TO "service_role";
-
-
-
-GRANT ALL ON TABLE "public"."bets_archive" TO "anon";
-GRANT ALL ON TABLE "public"."bets_archive" TO "authenticated";
-GRANT ALL ON TABLE "public"."bets_archive" TO "service_role";
 
 
 
@@ -4167,6 +4547,12 @@ GRANT ALL ON TABLE "public"."staff_password_history" TO "service_role";
 GRANT ALL ON TABLE "public"."staff_sessions" TO "anon";
 GRANT ALL ON TABLE "public"."staff_sessions" TO "authenticated";
 GRANT ALL ON TABLE "public"."staff_sessions" TO "service_role";
+
+
+
+GRANT ALL ON TABLE "public"."ticket_deliveries" TO "anon";
+GRANT ALL ON TABLE "public"."ticket_deliveries" TO "authenticated";
+GRANT ALL ON TABLE "public"."ticket_deliveries" TO "service_role";
 
 
 
