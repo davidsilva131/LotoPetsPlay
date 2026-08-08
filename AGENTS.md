@@ -37,6 +37,13 @@ supabase/     — Migrations, seed, types
 - shadcn/ui components customized in `components/`
 - Tailwind v4: `@theme` in globals.css, `cn()` utility for merging
 
+### Branch hygiene
+
+- **One ticket, one branch.** A new wayfinder / chore / fix ticket always starts on a fresh branch named after the ticket scope. Do not commit ticket work onto the branch that was already checked out — that branch belongs to whoever created it.
+- **Wayfinder tickets** branch off `DEV` with the prefix `wayfinder/`, matching the existing pattern (`wayfinder/G3-admin-reports`, `wayfinder/T1.2-pull-remote-schema`). Example: `wayfinder/T1.3-g1-g2-g3-gaps`.
+- **Before committing,** run `git branch --show-current` and confirm the branch name matches the ticket scope. If it does not, create the right branch (e.g. `git branch wayfinder/<id>-<slug>` from the current HEAD) and reset the original branch back to where you found it before any of your work.
+- Never rebase, force-push, or rewrite commits on `DEV`, `QA`, `PROD`, or any branch you did not create.
+
 ## Skills Usage
 
 ### Setup (run once)
