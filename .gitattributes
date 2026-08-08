@@ -1,0 +1,4 @@
+# Force LF for shell scripts so `bash -n` and runtime work on any host.
+# Windows checkouts still get CRLF for text files via core.autocrlf, but the
+# files below must stay LF so bash, sh, and the Supabase CLI can execute them.
+*.sh  text eol=lf
