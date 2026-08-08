@@ -53,3 +53,7 @@ next-env.d.ts
 
 #plans
 /plans
+
+# Supabase CLI local state (created by `supabase link`; not for commit)
+supabase/.branches
+supabase/.temp
