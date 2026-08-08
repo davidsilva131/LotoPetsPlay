@@ -1043,6 +1043,7 @@ export type Database = {
           status: Database["public"]["Enums"]["shift_status"]
           updated_at: string
           variance: number | null
+          variance_review_pending: boolean
         }
         Insert: {
           closed_at?: string | null
@@ -1059,6 +1060,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["shift_status"]
           updated_at?: string
           variance?: number | null
+          variance_review_pending?: boolean
         }
         Update: {
           closed_at?: string | null
@@ -1075,6 +1077,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["shift_status"]
           updated_at?: string
           variance?: number | null
+          variance_review_pending?: boolean
         }
         Relationships: [
           {
@@ -1110,7 +1113,9 @@ export type Database = {
           is_active: boolean
           last_name: string
           location_id: string | null
+          mfa_backup_codes: Json | null
           mfa_enrolled_at: string | null
+          mfa_secret: string | null
           phone_number: string | null
           role: Database["public"]["Enums"]["staff_role"]
           updated_at: string
@@ -1124,7 +1129,9 @@ export type Database = {
           is_active?: boolean
           last_name: string
           location_id?: string | null
+          mfa_backup_codes?: Json | null
           mfa_enrolled_at?: string | null
+          mfa_secret?: string | null
           phone_number?: string | null
           role: Database["public"]["Enums"]["staff_role"]
           updated_at?: string
@@ -1138,7 +1145,9 @@ export type Database = {
           is_active?: boolean
           last_name?: string
           location_id?: string | null
+          mfa_backup_codes?: Json | null
           mfa_enrolled_at?: string | null
+          mfa_secret?: string | null
           phone_number?: string | null
           role?: Database["public"]["Enums"]["staff_role"]
           updated_at?: string
@@ -1338,6 +1347,57 @@ export type Database = {
           },
         ]
       }
+      ticket_deliveries: {
+        Row: {
+          attempted_at: string
+          bet_id: string
+          channel_attempted: string
+          delivery_status: string
+          error_message: string | null
+          id: string
+          resolved_at: string | null
+          retried_by_staff_id: string | null
+          retry_count: number
+        }
+        Insert: {
+          attempted_at?: string
+          bet_id: string
+          channel_attempted: string
+          delivery_status: string
+          error_message?: string | null
+          id?: string
+          resolved_at?: string | null
+          retried_by_staff_id?: string | null
+          retry_count?: number
+        }
+        Update: {
+          attempted_at?: string
+          bet_id?: string
+          channel_attempted?: string
+          delivery_status?: string
+          error_message?: string | null
+          id?: string
+          resolved_at?: string | null
+          retried_by_staff_id?: string | null
+          retry_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ticket_deliveries_bet_id_fkey"
+            columns: ["bet_id"]
+            isOneToOne: false
+            referencedRelation: "bets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ticket_deliveries_retried_by_staff_id_fkey"
+            columns: ["retried_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "staff"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       winners: {
         Row: {
           animal_name: string
@@ -1394,6 +1454,29 @@ export type Database = {
       }
     }
     Views: {
+      all_bets: {
+        Row: {
+          animal_name: string | null
+          animal_number: string | null
+          bet_amount: number | null
+          created_at: string | null
+          currency: string | null
+          data_source: string | null
+          id: string | null
+          is_winner: boolean | null
+          location_id: string | null
+          origin: Database["public"]["Enums"]["bet_origin"] | null
+          payout_amount: number | null
+          placed_by_staff_id: string | null
+          placed_for_user_id: string | null
+          potential_win: number | null
+          round_id: string | null
+          shift_id: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
       all_game_rounds: {
         Row: {
           created_at: string | null
@@ -1413,6 +1496,11 @@ export type Database = {
       }
     }
     Functions: {
+      _b32_decode: { Args: { p_input: string }; Returns: string }
+      _totp: {
+        Args: { p_at_time: number; p_secret_base32: string }
+        Returns: number
+      }
       add_balance: {
         Args: { amount: number; user_uuid: string }
         Returns: number
@@ -1470,7 +1558,9 @@ export type Database = {
           is_active: boolean
           last_name: string
           location_id: string | null
+          mfa_backup_codes: Json | null
           mfa_enrolled_at: string | null
+          mfa_secret: string | null
           phone_number: string | null
           role: Database["public"]["Enums"]["staff_role"]
           updated_at: string
@@ -1491,6 +1581,12 @@ export type Database = {
       emergency_cleanup: {
         Args: { p_keep_last_n_rounds?: number }
         Returns: Json
+      }
+      enroll_mfa: {
+        Args: { p_staff_id: string; p_totp_secret: string }
+        Returns: {
+          backup_code: string
+        }[]
       }
       finish_expired_rounds: { Args: never; Returns: number }
       get_active_round: { Args: never; Returns: string }
@@ -1528,6 +1624,18 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_disposable_email: { Args: { email_address: string }; Returns: boolean }
+      list_active_staff_sessions: {
+        Args: { p_staff_id: string }
+        Returns: {
+          device_id: string
+          device_label: string
+          expires_at: string
+          ip_address: unknown
+          last_seen_at: string
+          session_id: string
+          user_agent: string
+        }[]
+      }
       log_balance_transaction: {
         Args: {
           descr?: string
@@ -1603,6 +1711,10 @@ export type Database = {
           refresh_token: string
           session_token: string
         }[]
+      }
+      reset_staff_password: {
+        Args: { p_new_password_hash: string; p_target_staff_id: string }
+        Returns: undefined
       }
       revoke_staff_session: {
         Args: { p_session_token: string }
@@ -1701,6 +1813,10 @@ export type Database = {
           message: string
           ok: boolean
         }[]
+      }
+      verify_mfa_code: {
+        Args: { p_code: string; p_staff_id: string }
+        Returns: boolean
       }
     }
     Enums: {
