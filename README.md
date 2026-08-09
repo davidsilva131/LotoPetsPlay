@@ -159,6 +159,9 @@ pnpm start        # Inicia servidor de producción
 # Calidad
 pnpm lint         # Ejecuta ESLint
 pnpm type-check   # Verifica tipos TypeScript
+
+# Schema
+bash scripts/verify-schema-sync.sh   # Falla si la DB remota drifted de supabase/migrations/
 ```
 
 ---
